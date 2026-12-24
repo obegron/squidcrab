@@ -11,9 +11,10 @@ for (const def of LEVELS) {
   for (const j of jobs) { if (!j.ok) fail(`${j.kind} at ${j.a.toFixed(0)} cannot be crossed`); for (const p of j.lost) fail(`${p.k} at ${p.s.toFixed(1)} is unreachable`); }
   for (const it of def.items) {
     const [k, s] = it; if (k === 'gate' && !foes.some(e => e[1] >= it[2] && e[1] <= it[3])) fail(`gate at ${s} guards nobody`);
-    if ((FOES.includes(k) || k === 'check') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
+    if ((FOES.includes(k) || k === 'check' || k === 'razor') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
     if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
   }
+  for (const [k, s, , y, , h] of def.items) if (k === 'float' && y + h > def.surface - 3.5) fail(`lift at ${s} swims out of the water`);
   if (def.shore) { // some of it stands out of the water, so what lives where has to add up
     for (const it of def.items) { const [k, s] = it, y = path.floor(s) - def.surface; if (SWIM.includes(k) && y > -3.2) fail(`${k} at ${s} is stranded`); if (k === 'gull' && y < 0) fail(`gull at ${s} is under water`); if (k === 'surf' && (y < 0 || path.floor(it[2]) < def.surface || path.floor(it[2]) > def.surface + 3)) fail(`waves at ${s} have no beach to run up`); if (['leaf', 'coral', 'bounce', 'bounceon'].includes(k) && it[3] > def.surface - .5) fail(`${k} at ${s} grows out of the water`); }
     for (const [a, b] of def.gaps) { const l = Math.min(path.floor(a), path.floor(b)) - def.surface, h = Math.max(path.floor(a), path.floor(b)) - def.surface; if (l < .8 && h > -1) fail(`gap at ${a} is half in the water`); }

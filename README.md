@@ -44,6 +44,7 @@ On dry land only the snow crab and the mantis shrimp can walk. A swimmer that re
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
+- `src/drift.js`: currents (`stream` along the path, `drift` across it), the lift jelly (`float`) and the razor clam.
 - `src/gfx.js`: water, light, particles, post-processing and quality tiers.
 - `src/world.js`: turns level data into terrain, platforms and scenery.
 

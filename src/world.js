@@ -7,6 +7,7 @@ import { POWERS } from './data.js';
 import './wilds.js';
 import { Sea } from './sea.js';
 import { dressRig, pile, pipe, tunnel, Chamber, jet, metal } from './rig.js';
+import { flow, lift } from './drift.js';
 import { river, shore, litter, stream, FALLEN } from './places.js';
 make.fallen = FALLEN;
 
@@ -109,7 +110,7 @@ export class World {
     const col = (x, y1, z, rr, y0, extra) => { const c = { x, z, r: rr, y0, y1, px: x, py: y1, pz: z, ...extra }; this.solid.push(c); return c; };
     const trail = (x, y, z) => this.pearls.push({ x, y, z, x0: x, y0: y, z0: z, on: true });
     for (const it of D.items) {
-      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { stream(this, geo, s, it[2], it[3]); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
+      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { if (id === 'river') stream(this, geo, s, it[2], it[3]); else flow(this, s, it[2], it[3], false); continue; } if (k === 'drift') { flow(this, s, it[2], it[3], true); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
       const w = p.P(s, u), gap = p.gap(s), gy = this.ground(w.x, w.z), y = k === 'moon' || k === 'power' ? Math.max(it[3], gy + 1.1) : it[3];
       if (k === 'rock' && this.rig) { const R = it[4], deep = gap ? y - p.low(s) + 19 : y - gy + 2.5; this.mesh(pile(R, deep, r), metal(), w.x, y, w.z); col(w.x, y, w.z, R, y - deep, { block: deep > 8, still: true }); }
       else if (k === 'rock') {
@@ -133,6 +134,8 @@ export class World {
         this.movers.push({ c, step: (m, dt) => { const q = .5 - .5 * Math.cos(this.t / T * Math.PI * 2 + s); P.lerpVectors(A, B, q); if (raft) P.y += this.sea.level(P.x, P.z, U.uTime.value) - D.surface; c.x = P.x; c.y1 = P.y; c.y0 = P.y - .6; c.z = P.z; const vx = P.x - last.x, vz = P.z - last.z; if (raft) { gp.rotation.x = Math.sin(this.t * 1.3 + s) * .05; gp.rotation.z = Math.sin(this.t * 1.1) * .06; } if (!raft && Math.hypot(vx, vz) > dt * .3) { const ty = Math.atan2(vx, vz); yaw += Math.atan2(Math.sin(ty - yaw), Math.cos(ty - yaw)) * Math.min(1, dt * 2.5); } last.copy(P); gp.position.set(P.x, P.y - (ray ? .1 * R * .5 : 0), P.z); gp.rotation.y = yaw; if (ray) body.scale.y = R * (1 + Math.sin(this.t * 2) * .25); for (const [f, sx, sz] of parts) { f.rotation.z = Math.sin(this.t * 2.2 + (sz < 0 ? 1 : 0)) * .4 * sx; f.rotation.y = Math.cos(this.t * 2.2) * .25 * sx; } } });
       } else if (k === 'log') { const [, , , , L, W, yaw] = it, a = w.a + yaw * Math.PI / 180, bone = this.trench; this.mesh(geo(this.rig ? 'bigpipe' : 'log', L, W), this.rig ? metal() : bone ? std(0xc8ccd8, { roughness: .8 }, { bump: 1 }) : rockM, w.x, y, w.z, -a); this.solid.push({ x: w.x, z: w.z, a, hx: W * .46, hz: L / 2, y0: y - W * .85, y1: y, still: true }); }
       else if (k === 'bounce' || k === 'bounceon') { const v = k === 'bounce' ? it[3] : it[4], by = k === 'bounce' ? gy : y, c = id === 'trench' ? 0x5ae0ff : 0xff7fb8, me = this.mesh(geo('anemone'), std(0xffffff, { vertexColors: true, color: c, emissive: c, emissiveIntensity: .12 }, { sway: 'soft', rim: .4 }), w.x, by - .1, w.z, 0, 1.45); const b = { x: w.x, y: by + 1, z: w.z, r: 1.7, v, me, sq: 0 }; this.bounces.push(b); this.anim.push(dt => { b.sq = damp(b.sq, 0, 5, dt); me.scale.set(1.45 * (1 + b.sq * .3), 1.45 * (1 - b.sq * .5), 1.45 * (1 + b.sq * .3)); }); }
+      else if (k === 'float') lift(this, w.x, y, w.z, it[4], it[5]);
+      else if (k === 'razor') this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, c: col(w.x, gy, w.z, .5, gy - 1, { off: true }) });
       else if (k === 'vent') { this.vents.push({ x: w.x, z: w.z, y: gap ? y : gy, h: it[4], r: 1.7 }); }
       else if (k === 'pearls') { const [, s0, u0, s1, u1, n, y0, y1] = it; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, q = p.P(lerp(s0, s1, t), lerp(u0, u1, t)); trail(q.x, Math.max(lerp(y0, y1, t), this.ground(q.x, q.z) + .8), q.z); } }
       else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') this.moons.push(this.makeMoon(w.x, y, w.z)); else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a });

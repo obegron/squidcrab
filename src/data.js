@@ -47,5 +47,7 @@ export const HINTS = {
   land: 'Only Skadi and Pavo can go ashore. The swimmers wait for you in the water', surf: 'Big waves sweep this beach. Jump them, or get up on a rock',
   sea: 'Back under water. {swap} brings the swimmers in again', stream: 'The river runs hard here. It carries you one way and fights you the other',
   chamber: 'A diver’s pressure chamber. It fills your hearts and tide, then opens the far hatch', jet: 'Burst pipes blow across the deck. Go when they stop for breath',
+  drift: 'The current runs sideways here. Lean into it when you jump', lane: 'A fast lane. Jump along it and the water carries you far',
+  float: 'This jelly swims up when you stand on it. Get off before it tires', razor: 'Two holes in the sand hide a razor clam. Step back when it stirs, then use it as a step',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };

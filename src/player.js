@@ -68,7 +68,7 @@ export class Player {
     if (!this.puff && !this.hover) this.tide = Math.min(100, this.tide + dt * 10 * (1 + .35 * this.sk('tide'))); this.tide = Math.max(0, this.tide);
     // Ride whatever we are standing on.
     if (this.on) { this.pos.x += this.on.dx || 0; this.pos.y += this.on.dy || 0; this.pos.z += this.on.dz || 0; this.on.rider = true; }
-    for (const c of W.streams) if (this.s > c.s0 && this.s < c.s1 && this.dash <= 0) { const a = W.path.at(this.s).a, k = c.v * Math.min(1, (this.s - c.s0) / 3, (c.s1 - this.s) / 3) * dt; this.pos.x += Math.sin(a) * k; this.pos.z -= Math.cos(a) * k; }
+    for (const c of W.streams) if (this.s > c.s0 && this.s < c.s1 && this.dash <= 0) { const a = W.path.at(this.s).a, k = c.v * Math.min(1, (this.s - c.s0) / 3, (c.s1 - this.s) / 3) * (this.on ? .3 : 1) * dt; /* a foothold breaks the current */ this.pos.x += (c.side ? Math.cos(a) : Math.sin(a)) * k; this.pos.z += (c.side ? Math.sin(a) : -Math.cos(a)) * k; }
     for (const j of W.jets) if (j.on && this.dash <= 0) { const x = this.pos.x - j.x, z = this.pos.z - j.z, f = x * j.dx + z * j.dz, q = Math.abs(-x * j.dz + z * j.dx); if (f > 0 && f < j.len && q < 1.15 && Math.abs(this.pos.y + .6 - j.y) < 1.5) { const k = 1 - f / j.len * .5; this.vel.x = damp(this.vel.x, j.dx * 19 * k, 22, dt); this.vel.z = damp(this.vel.z, j.dz * 19 * k, 22, dt); this.charge = 0; } }
     const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
     if (this.dbuf > 0 && this.dcd <= 0 && !this.slam && (this.grounded || this.adash > 0 || this.power.rush)) {
