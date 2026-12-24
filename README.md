@@ -9,16 +9,18 @@ A third-person undersea platformer for the browser. No build step: plain ES modu
 
 Needs Node 18+ to serve the files and a browser with WebGL 2.
 
-| | Keyboard and mouse | Gamepad |
-|---|---|---|
-| Move, look | WASD, mouse | Sticks |
-| Jump (twice) | Space | A |
-| Attack | Click or J | X |
-| Special | Right-click or K | B or RT |
-| Dash | Shift | Y or LT |
-| Change hero | Q, E | LB, RB |
-| Camera behind hero | R | Press right stick |
-| Skills, pause | Tab, Esc | View, Menu |
+| | Keyboard and mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move, look | WASD, mouse | Sticks | Left thumb, drag on the right |
+| Jump (twice) | Space | A | Jump |
+| Attack | Click or J | X | Attack |
+| Special | Right-click or K | B or RT | Special |
+| Dash | Shift | Y or LT | Dash |
+| Change hero | Q, E | LB, RB | Swap |
+| Camera behind hero | R | Press right stick | Double-tap the right side |
+| Skills, pause | Tab, Esc | View, Menu | Pause button, top right |
+
+The controls follow whatever you last used. On a phone, hold it sideways for the widest view. Where the browser allows it, the game goes full screen and turns by itself. You can switch that off in Settings.
 
 ## The dives
 
@@ -41,6 +43,7 @@ On dry land only the snow crab and the mantis shrimp can walk. A swimmer that re
 - `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`: behaviour. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
+- `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
 - `src/gfx.js`: water, light, particles, post-processing and quality tiers.
 - `src/world.js`: turns level data into terrain, platforms and scenery.
 

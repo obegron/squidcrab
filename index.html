@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Squidcrab</title>
 <meta name="claude:search" content="Squidcrab is a 3D underwater platform game played in the browser with a gamepad or with keyboard and mouse. You run, jump and fight through a kelp forest, a beach with breaking waves, mangrove roots, a flooded rainforest, a coral reef, an oil rig and a deep-sea trench as a snow crab, cuttlefish, mantis shrimp or pufferfish. It has seven boss fights, power-ups and a skill screen paid for with pearls. A third-person action platformer.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/" } }</script>
@@ -16,6 +16,15 @@
   <div id="who"><img id="face" alt=""><div><div id="hearts" role="img" aria-label="Hearts"></div><div id="tide"><i></i></div><div id="powers"></div></div></div>
   <div id="purse"><span class="pearl"></span><b id="pearls">0</b></div>
   <div id="bossbar" hidden><span></span><div><i></i><i></i></div></div>
+</div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <div class="tb jump" data-k="jump" role="button">Jump</div>
+  <div class="tb attack" data-k="attack" role="button">Attack</div>
+  <div class="tb special" data-k="special" role="button">Special</div>
+  <div class="tb dash" data-k="dash" role="button">Dash</div>
+  <div class="tb swap" data-k="next" role="button" aria-label="Swap hero">Swap</div>
+  <div class="tb pause" data-k="pause" role="button" aria-label="Pause"><svg viewBox="0 0 20 20" width="20" height="20"><path d="M4 2h4v16H4zM12 2h4v16h-4z" fill="currentColor"/></svg></div>
 </div>
 <div id="hint" role="status" hidden></div>
 <div id="toast" role="status"></div>
