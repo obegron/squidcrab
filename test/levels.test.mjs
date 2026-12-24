@@ -1,0 +1,27 @@
+// Proves each level can be finished: every gap and cliff has a chain of jumps, every gate has a guard,
+// nothing stands over a hole, the ground is never too steep, and the path never runs into itself.
+import { LEVELS } from '../src/levels.js';
+import { Path } from '../src/path.js';
+import { solve, platforms } from './solve.mjs';
+
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha'];
+for (const def of LEVELS) {
+  const path = new Path(def), ys = def.floor.map(f => f[1]), jobs = solve(path), foes = def.items.filter(i => FOES.includes(i[0]));
+  console.log(`${def.name}: ${path.len} m long, ${(Math.max(...ys) - Math.min(...ys)).toFixed(0)} m between lowest and highest ground, ${jobs.length} crossings`);
+  for (const j of jobs) { if (!j.ok) fail(`${j.kind} at ${j.a.toFixed(0)} cannot be crossed`); for (const p of j.lost) fail(`${p.k} at ${p.s.toFixed(1)} is unreachable`); }
+  for (const it of def.items) {
+    const [k, s] = it; if (k === 'gate' && !foes.some(e => e[1] >= it[2] && e[1] <= it[3])) fail(`gate at ${s} guards nobody`);
+    if ((FOES.includes(k) || k === 'check') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
+    if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
+  }
+  if (def.shore) { // some of it stands out of the water, so what lives where has to add up
+    for (const it of def.items) { const [k, s] = it, y = path.floor(s) - def.surface; if (SWIM.includes(k) && y > -3.2) fail(`${k} at ${s} is stranded`); if (k === 'gull' && y < 0) fail(`gull at ${s} is under water`); if (k === 'surf' && (y < 0 || path.floor(it[2]) < def.surface || path.floor(it[2]) > def.surface + 3)) fail(`waves at ${s} have no beach to run up`); if (['leaf', 'coral', 'bounce', 'bounceon'].includes(k) && it[3] > def.surface - .5) fail(`${k} at ${s} grows out of the water`); }
+    for (const [a, b] of def.gaps) { const l = Math.min(path.floor(a), path.floor(b)) - def.surface, h = Math.max(path.floor(a), path.floor(b)) - def.surface; if (l < .8 && h > -1) fail(`gap at ${a} is half in the water`); }
+    if (!ys.some(y => y > def.surface + 1) || !ys.some(y => y < def.surface - 4)) fail('a shoreline needs both land and water');
+  } else if (Math.max(...ys) > def.surface - 7) fail('ground comes too close to the surface');
+  for (let s = 2; s < path.len - path.R; s += .5) { if (path.gapMask(s - 1) || path.gapMask(s + 1)) continue; const cliff = def.climbs.some(([a, b]) => s > a - 2 && s < b + 2) || Math.abs(path.floor(s + 3) - path.floor(s - 2)) > 4; if (cliff) continue; const a = path.P(s), b = path.P(s + 1), d = Math.abs(path.height(b.x, b.z) - path.height(a.x, a.z)); if (d > 1.05) { fail(`ground at ${s} is too steep (${d.toFixed(2)})`); break; } }
+  for (let i = 0; i < path.pts.length; i += 8) for (let k = i + 160; k < path.pts.length; k += 8) if (Math.hypot(path.pts[i].x - path.pts[k].x, path.pts[i].z - path.pts[k].z) < 45) { fail(`path meets itself near ${i / 2} and ${k / 2}`); i = 1e9; break; }
+  for (const p of platforms(path)) for (const [x, , z] of p.pts) { const n = path.nearest(x, z), over = Math.abs(n.u) - path.width(n.s) - path.edge; if (over > 0) fail(`${p.k} at ${p.s.toFixed(1)} is ${over.toFixed(1)} m out of reach at the side`); }
+  if (def.items.filter(i => i[0] === 'moon').length !== 3) fail(`expected 3 moon shells, found ${def.items.filter(i => i[0] === 'moon').length}`);
+}
+console.log(bad ? `${bad} problem(s)` : 'All levels can be finished.'); process.exit(bad ? 1 : 0);

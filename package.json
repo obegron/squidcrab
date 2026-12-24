@@ -1,0 +1,8 @@
+{
+  "name": "squidcrab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An undersea 3D platformer for the browser",
+  "scripts": { "start": "node serve.mjs", "test": "node test/levels.test.mjs" }
+}

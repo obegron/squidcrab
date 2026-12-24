@@ -1,0 +1,31 @@
+// Finds a chain of jumps across every gap and up every cliff, or reports that there isn't one.
+import { JUMP } from '../src/data.js';
+const G = JUMP.gravity, v1 = JUMP.first, v2 = JUMP.second, rise = v => v * v / (2 * G), top = rise(v1) + rise(v2);
+/** Horizontal reach of a full double jump landing dy higher, with 20% kept in reserve. */
+export const reach = dy => dy > top - .5 ? -1 : .8 * JUMP.speed * (v1 / G + v2 / G + Math.sqrt(2 * (top - dy) / G));
+
+export function rootPoints(path, it, n = 10) { // the walkable line along the top of a root
+  const [, s0, u0, y0, s1, u1, y1, lift] = it, a = path.P(s0, u0), b = path.P(s1, u1), out = []; for (let i = 0; i <= n; i++) { const t = i / n; out.push([a.x + (b.x - a.x) * t, y0 + (y1 - y0) * t + lift * 4 * t * (1 - t), a.z + (b.z - a.z) * t]); } return out;
+}
+export function platforms(path) {
+  const out = [], bounce = path.def.items.filter(i => i[0] === 'bounceon' || i[0] === 'vent');
+  for (const it of path.def.items) {
+    const [k, s, u, y] = it, w = path.P(s, u), p = { it, k, s, u, r: it[4], pts: [[w.x, y, w.z]], lift: 0 };
+    if (k === 'log') p.r = it[5] / 2; else if (k === 'move') { const e = path.P(s + it[5], u + it[6]); p.pts.push([e.x, y + it[7], e.z]); p.s1 = s + it[5]; }
+    else if (k === 'root') { p.pts = rootPoints(path, it); p.r = it[8]; p.s1 = it[4]; } else if (k === 'bounce') { p.pts = [[w.x, path.floor(s), w.z]]; p.r = 1.6; p.lift = it[3] ** 2 / (2 * G); }
+    else if (!['rock', 'knot', 'coral', 'leaf'].includes(k)) continue;
+    const b = bounce.find(b => Math.abs(b[1] - s) < 1 && Math.abs(b[2] - u) < 1); if (b) p.lift = b[0] === 'vent' ? b[4] : b[4] ** 2 / (2 * G); out.push(p);
+  }
+  return out;
+}
+export function solve(path) {
+  const all = platforms(path), jobs = [...path.def.gaps.map(([a, b]) => ({ kind: 'gap', a, b, from: a - 6, to: b + 3 })), ...path.def.climbs.map(([a, b]) => ({ kind: 'cliff', a, b, from: a - 18, to: b }))].sort((x, y) => x.a - y.a);
+  for (const j of jobs) {
+    const ground = (s, us) => ({ s, r: 0, lift: 0, pts: us.map(u => { const p = path.P(s, u); return [p.x, path.floor(s), p.z]; }) }), us = [-5, -2.5, 0, 2.5, 5], start = ground(j.a, us), goal = ground(j.b, us); if (j.kind === 'cliff') for (let s = j.from; s < j.a - 1; s += 2) start.pts.push(...ground(s, us).pts);
+    const nodes = [...all.filter(p => p.s > j.from && p.s < j.to), goal], prev = new Map([[start, null]]), cost = new Map([[start, 0]]), q = new Set([start]); // easiest route first: many small hops beat one long leap
+    const hop = (n, m) => { let best = Infinity; for (const p of n.pts) for (const o of m.pts) { const d = Math.max(0, Math.hypot(p[0] - o[0], p[2] - o[2]) - n.r - m.r), up = Math.max(-4, o[1] - p[1] - n.lift); if (d <= reach(up)) best = Math.min(best, .2 + d * d + 2 * Math.max(0, up) ** 2); } return best; };
+    while (q.size) { const n = [...q].reduce((a, b) => cost.get(b) < cost.get(a) ? b : a); q.delete(n); if (n !== goal) for (const m of nodes) { const c = cost.get(n) + hop(n, m); if (c < (cost.get(m) ?? Infinity)) { cost.set(m, c); prev.set(m, n); q.add(m); } } }
+    j.ok = prev.has(goal); j.lost = nodes.filter(m => !prev.has(m) && m !== goal); j.chain = []; if (j.ok) for (let n = prev.get(goal); n && n !== start; n = prev.get(n)) j.chain.unshift(n);
+  }
+  return jobs;
+}

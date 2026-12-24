@@ -1,0 +1,51 @@
+// Tuning, heroes, skills and power-ups.
+export const JUMP = { gravity: 24, first: 10.6, second: 9.4, speed: 8.4, coyote: .12, buffer: .14 };
+
+export const HEROES = {
+  crab: { name: 'Skadi', kind: 'Snow crab', land: true, color: '#ff8a5c', speed: 8.4, dmg: 1.25, armor: .2, special: 'Anchor Slam', cost: 30, text: 'Tough and heavy. Three-hit pincer combo, then drops like an anchor.' },
+  cuttle: { name: 'Sepia', kind: 'Cuttlefish', color: '#c9a2ff', speed: 9, dmg: 1, special: 'Ink Cloak', cost: 35, text: 'Hold jump to hover. Her ink stuns, and nothing can see her inside it. She eats pearls for tide and a little health.' },
+  mantis: { name: 'Pavo', kind: 'Mantis shrimp', land: true, color: '#4be3a4', speed: 9.4, dmg: .9, special: 'Cavitation Punch', cost: 35, text: 'Hold special to wind up. The punch boils the water in front of him.' },
+  puffer: { name: 'Fugu', kind: 'Pufferfish', color: '#ffd34d', speed: 7.9, dmg: 1, special: 'Puff Up', cost: 40, text: 'Hold special to inflate and float. Let go to fire every spine at once.' },
+};
+/** What one pearl does for Sepia. She gets hers from further off, too: her tentacles do the reaching. */
+export const EAT = { tide: 7, hp: .1, reach: 1.3 };
+export const HERO_IDS = Object.keys(HEROES);
+
+export const SKILLS = {
+  shell: { who: null, name: 'Thicker shell', text: 'One more heart.', max: 3, cost: [30, 60, 110] },
+  tide: { who: null, name: 'Tide reserve', text: 'Tide refills 35% faster.', max: 2, cost: [35, 80] },
+  current: { who: null, name: 'Swift current', text: 'Dash recovers sooner.', max: 2, cost: [30, 70] },
+  sense: { who: null, name: 'Pearl sense', text: 'Pearls drift to you from further away.', max: 1, cost: [25] },
+  wake: { who: 'crab', name: 'Wide wake', text: 'Anchor Slam reaches half as far again.', max: 1, cost: [45] },
+  pincer: { who: 'crab', name: 'Iron pincers', text: 'The third pincer hit deals double.', max: 1, cost: [60] },
+  frost: { who: 'crab', name: 'Frost anchor', text: 'Slams freeze small enemies solid.', max: 1, cost: [90] },
+  jet: { who: 'cuttle', name: 'Long jet', text: 'Dash further, and twice in the air.', max: 1, cost: [45] },
+  cloud: { who: 'cuttle', name: 'Black cloud', text: 'Ink lasts longer and burns.', max: 1, cost: [60] },
+  mirror: { who: 'cuttle', name: 'Mirror skin', text: 'Your first hit out of cloak deals triple.', max: 1, cost: [90] },
+  coil: { who: 'mantis', name: 'Quick coil', text: 'The punch charges 40% faster.', max: 1, cost: [45] },
+  tap: { who: 'mantis', name: 'Double tap', text: 'Every jab lands twice.', max: 1, cost: [60] },
+  sono: { who: 'mantis', name: 'Sonic bubble', text: 'A full punch sends a shock down the line.', max: 1, cost: [90] },
+  breath: { who: 'puffer', name: 'Big breath', text: 'Floating costs 40% less tide.', max: 1, cost: [45] },
+  quills: { who: 'puffer', name: 'Quillstorm', text: 'Twice as many spines.', max: 1, cost: [60] },
+  toxin: { who: 'puffer', name: 'Toxin', text: 'Spines keep hurting after they land.', max: 1, cost: [90] },
+};
+
+export const POWERS = {
+  shield: { name: 'Bubble shield', color: 0x7fe9ff, time: 0, text: 'Takes the next hit for you' },
+  fury: { name: 'Riptide', color: 0xff5a4e, time: 14, text: 'Double damage' },
+  rush: { name: 'Gulf stream', color: 0x6dff9d, time: 12, text: 'Faster, with endless dashes' },
+  magnet: { name: 'Lodestone', color: 0xffcf4a, time: 20, text: 'Pearls come to you, worth double' },
+  heart: { name: 'Heart', color: 0xff7d9c, time: 0, text: 'One heart back' },
+};
+
+// Shown once each, when first useful. {tokens} become keys or pad buttons.
+export const HINTS = {
+  move: '{move} to move, {look} to look around', jump: '{jump} to jump, and again in the water for a second kick',
+  attack: '{attack} to attack. Dropping on soft enemies works too', special: '{special} for your special. {swap} changes hero',
+  eat: 'Sepia eats pearls. Each one refills some tide and heals her a little, and you still keep it to spend',
+  bounce: 'Anemones bounce you. They never run out', dash: '{dash} to dash. Nothing can touch you while you do',
+  land: 'Only Skadi and Pavo can go ashore. The swimmers wait for you in the water', surf: 'Big waves sweep this beach. Jump them, or get up on a rock',
+  sea: 'Back under water. {swap} brings the swimmers in again', stream: 'The river runs hard here. It carries you one way and fights you the other',
+  chamber: 'A diver’s pressure chamber. It fills your hearts and tide, then opens the far hatch', jet: 'Burst pipes blow across the deck. Go when they stop for breath',
+  skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
+};

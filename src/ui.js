@@ -1,0 +1,82 @@
+// HUD and menus. Plain DOM, driven by the same input as the game so a pad works everywhere.
+import * as THREE from 'three';
+import { HEROES, HERO_IDS, SKILLS, POWERS, HINTS } from './data.js';
+import { LEVELS, isOpen } from './levels.js';
+const byId = id => Math.max(0, LEVELS.findIndex(l => l.id === id));
+import { TIERS } from './gfx.js';
+import { LABEL } from './input.js';
+import { V } from './flora.js';
+
+const $ = id => document.getElementById(id), hex = c => '#' + c.toString(16).padStart(6, '0');
+const SCREENS = ['title', 'pause', 'levels', 'skills', 'settings', 'controls', 'win'];
+const HEART = 'M15 27C5 20 1.5 14.5 2.6 9 3.7 3.5 11 2 15 8c4-6 11.3-4.5 12.4 1C28.5 14.5 25 20 15 27Z';
+export class UI {
+  constructor(game) {
+    this.game = game; this.stack = []; this.faces = {}; this.tt = this.ht = this.bt = 0; this.rep = 0;
+    document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) this.act(b); });
+    addEventListener('keydown', e => { if (this.top && (e.code === 'Enter' || e.code === 'Space') && e.target.tagName === 'BUTTON') e.preventDefault(); });
+    document.addEventListener('mouseover', e => { const b = e.target.closest?.('button'); if (b && this.top && game.input.device === 'key') b.focus({ preventScroll: true }); });
+    $('setlist').addEventListener('input', e => { const k = e.target.dataset.set; if (k) { game.save.s.set[k] = +e.target.value; game.applySettings(); } });
+    $('setlist').addEventListener('change', () => game.save.commit(s => { s.set = { ...game.save.s.set }; }));
+  }
+  /** Real portraits, rendered once from the actual models. */
+  portraits() {
+    const g = this.game.gfx, r = g.r, P = this.game.player, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 50), sun = new THREE.DirectionalLight(0xffffff, 3.6); sun.position.set(2, 4, 4); sc.add(sun, new THREE.HemisphereLight(0xbfeaff, 0x3a5a60, 2.4)); r.setPixelRatio(1); r.setSize(220, 220, false);
+    const bg = { crab: 0x0e5f6b, cuttle: 0x5a3f8a, mantis: 0x8a3f2e, puffer: 0x1c5f95 }; for (const id of HERO_IDS) { const m = P.models[id]; g.scene.remove(m.g); sc.add(m.g); m.g.visible = true; m.g.position.set(0, 0, 0); m.g.rotation.y = 0; const s = { pos: V(), vel: V(), yaw: 0, speed: 0, vy: 0, grounded: true, turn: 0, atk: -1, combo: 0, charge: 0, dash: 0, under: () => 0 }; for (let i = 0; i < 30; i++) m.update(.03, s); const z = { crab: [.72, 5.1], cuttle: [.95, 4.5], mantis: [.86, 4], puffer: [.82, 3.5] }[id]; cam.position.set(1.5, z[0] + 1.1, z[1]); cam.lookAt(0, z[0], .15); r.setClearColor(bg[id], 1); r.render(sc, cam); this.faces[id] = r.domElement.toDataURL('image/png'); m.g.visible = false; g.scene.add(m.g); if (m.legs) for (const l of m.legs) l.foot = null; } r.setClearColor(0, 1); g.resize();
+  }
+  // ---- screens ----
+  get top() { return this.stack[this.stack.length - 1]; }
+  show() { for (const s of SCREENS) $(s).hidden = s !== this.top; const t = this.top; $('hud').hidden = !!t || this.game.state === 'load'; if (!t) { document.activeElement?.blur(); return; } this.fill(t); ($(t).querySelector('[data-first]') || $(t).querySelector('button, input'))?.focus({ preventScroll: true }); }
+  open(s) { if (s !== this.top) this.stack.push(s); this.show(); }
+  back() { if (this.stack.length > 1) { this.stack.pop(); this.game.sound.play('ui'); this.show(); } else if (this.top === 'pause') this.game.resume(); }
+  title() { this.stack = ['title']; $('load').classList.add('out'); $('banner').className = ''; this.show(); }
+  play() { this.stack = []; $('load').classList.add('out'); this.show(); }
+  loading(def, p) { const l = $('load'); if (p < 1) l.classList.remove('out'); $('loadname').textContent = 'Diving to ' + def.name; $('loadbar').style.transform = `scaleX(${p})`; $('hud').hidden = true; this.stack = []; for (const s of SCREENS) $(s).hidden = true; $('hint').hidden = true; }
+  btn(a, t, x = '') { return `<button data-act="${a}" ${x}>${t}</button>`; }
+  fill(t) {
+    const g = this.game, S = g.save.s;
+    if (t === 'title') { const L = LEVELS[byId(S.at.level)], go = S.at.check >= 0 || S.cleared.length; $('titlenav').innerHTML = this.btn('play', go ? 'Continue in ' + L.name : 'Play') + this.btn('levels', 'Choose a dive') + this.btn('skills', 'Skills') + this.btn('controls', 'Controls') + this.btn('settings', 'Settings'); }
+    if (t === 'pause') $('pausenav').innerHTML = this.btn('resume', 'Back to the water') + this.btn('skills', 'Skills') + this.btn('controls', 'Controls') + this.btn('settings', 'Settings') + this.btn('check', 'Return to the last clam') + this.btn('quit', 'Leave this dive');
+    if (t === 'levels') $('levelgrid').innerHTML = LEVELS.map((l, i) => { const open = isOpen(l, S), m = (S.moons[l.id] || []).filter(Boolean).length, p = l.pal; return `<button data-act="level" data-i="${i}" aria-disabled="${!open}" style="--g:linear-gradient(${hex(p.glow)}, ${hex(p.mid)} 45%, ${hex(p.deep)})">${l.name}<span>${open ? l.blurb : 'Beat ' + LEVELS[byId(l.after)].bossName.replace(/^The/, 'the') + ' first'}</span><span>${m} of 3 moon shells${S.cleared.includes(l.id) ? ', boss beaten' : ''}</span></button>`; }).join('');
+    if (t === 'skills') this.skills();
+    if (t === 'settings') { const s = S.set, r = (k, n, a, b, st) => `<label class="row">${n}<input type="range" id="set-${k}" data-set="${k}" min="${a}" max="${b}" step="${st}" value="${s[k]}"></label>`, b = (k, n, v) => `<div class="row"><span>${n}</span><button data-act="toggle" data-k="${k}">${v}</button></div>`; $('setlist').innerHTML = r('music', 'Music', 0, 1, .1) + r('sfx', 'Effects', 0, 1, .1) + r('sens', 'Camera speed', .3, 2.5, .1) + b('invert', 'Invert camera up and down', s.invert ? 'On' : 'Off') + b('flash', 'Impact flashes', s.flash ? 'On' : 'Off') + b('tier', 'Graphics', s.tier === 'auto' ? 'Automatic' : TIERS[s.tier].name) + `<div class="row"><span>Erase all progress</span><button data-act="wipe">${this.sure ? 'Press again to erase' : 'Erase'}</button></div>`; }
+    if (t === 'controls') { const k = LABEL.key, p = LABEL[g.input.device === 'ps' ? 'ps' : 'pad'], rows = [['Move', 'move'], ['Look', 'look'], ['Jump, twice in a row', 'jump'], ['Attack', 'attack'], ['Special', 'special'], ['Dash', 'dash'], ['Change hero', 'swap'], ['Skills', 'skills']], cap = s => s[0].toUpperCase() + s.slice(1); $('keys').innerHTML = '<tr><th></th><th>Keyboard and mouse</th><th>Gamepad</th></tr>' + rows.map(([n, a]) => `<tr><td>${n}</td><td>${cap(k[a])}${a === 'attack' ? ' or J' : a === 'special' ? ' or K' : ''}</td><td>${cap(p[a])}</td></tr>`).join('') + '<tr><td>Camera behind hero</td><td>R</td><td>Press right stick</td></tr><tr><td>Pause</td><td>Esc or P</td><td>Menu</td></tr>'; }
+  }
+  skills() {
+    const g = this.game, S = g.save.s, foc = document.activeElement?.dataset?.k, by = {}; $('skillpearls').textContent = g.pearls; for (const k in SKILLS) (by[SKILLS[k].who || 'all'] ||= []).push(k); const from = { mantis: 'the Urchin Baron', puffer: 'Mudjaw' };
+    $('skillgrid').innerHTML = ['all', ...HERO_IDS].map(w => { const H = HEROES[w], open = !H || S.heroes.includes(w), head = H ? `<h3><img src="${this.faces[w]}" alt="" style="${open ? '' : 'filter:brightness(.15)'}"><span>${open ? H.name : 'Unknown'}<small>${open ? H.kind : 'Beat ' + from[w]}</small></span></h3>` : '<h3>Everyone</h3>'; return `<div>${head}${by[w].map(k => { const s = SKILLS[k], n = S.skills[k] || 0, done = n >= s.max; return `<button data-act="buy" data-k="${k}" class="${done ? 'done' : ''}" aria-disabled="${!done && (!open || g.pearls < s.cost[n])}"><em>${done ? 'Learned' : s.cost[n]}</em>${s.name}${s.max > 1 ? ` ${n}/${s.max}` : ''}<span>${s.text}</span></button>`; }).join('')}</div>`; }).join(''); if (foc) $('skillgrid').querySelector(`[data-k=${foc}]`)?.focus({ preventScroll: true });
+  }
+  refresh() { if (this.top) this.fill(this.top); }
+  act(b) {
+    const g = this.game, a = b.dataset.act; if (b.getAttribute('aria-disabled') === 'true') { g.sound.play('no'); return; } g.sound.play('ok'); if (a !== 'wipe') this.sure = false;
+    ({
+      play: () => { g.input.lock(); g.load(byId(g.save.s.at.level), g.save.s.at.check); }, level: () => g.load(+b.dataset.i), resume: () => g.resume(), back: () => this.back(), quit: () => g.load(g.level, -1, true).then(() => this.title()), check: () => { g.respawn(); g.resume(); }, next: () => g.load((g.level + 1) % LEVELS.length), again: () => g.load(g.level), home: () => g.load(byId(g.save.s.at.level), -1, true).then(() => this.title()),
+      buy: () => { g.bank(); if (g.save.buy(b.dataset.k)) { g.sound.play('buy'); if (b.dataset.k === 'shell') { g.player.hp++; this.hearts(); } this.skills(); if (!g.save.ok) this.toast('Learned, but this browser won’t keep it after you close the tab'); } else g.sound.play('no'); },
+      toggle: () => { const k = b.dataset.k; g.save.commit(s => { if (k === 'tier') { const o = ['auto', 0, 1, 2, 3]; s.set.tier = o[(o.indexOf(s.set.tier) + 1) % o.length]; } else s.set[k] = !s.set[k]; }); g.applySettings(); this.fill('settings'); $('setlist').querySelector(`[data-k=${k}]`).focus(); },
+      wipe: () => { if (!this.sure) { this.sure = true; this.fill('settings'); $('setlist').querySelector('[data-act=wipe]').focus(); return; } this.sure = false; g.pending = 0; g.save.wipe(); g.load(0, -1, true).then(() => this.title()); },
+    })[a]?.() ?? (['levels', 'skills', 'settings', 'controls'].includes(a) && this.open(a));
+  }
+  win(news) { const g = this.game, last = g.level === LEVELS.length - 1, H = HEROES[news], m = (g.save.s.moons[g.world.def.id] || []).filter(Boolean).length; $('wintitle').textContent = last ? 'The sea is quiet again' : g.world.def.bossName + ' is beaten'; $('winbody').innerHTML = `<p>${g.stats.pearls} pearls gathered on this dive, and ${m} of 3 moon shells found here.</p>` + (H ? `<div class="new"><img src="${this.faces[news]}" alt=""><div><h3>${H.name} joins you</h3><p>${H.kind}. ${H.text}</p></div></div>` : ''); $('winnav').innerHTML = (last ? '' : this.btn('next', 'Dive to ' + LEVELS[g.level + 1].name)) + this.btn('skills', 'Spend pearls') + this.btn('home', last ? 'Finish' : 'Title screen') + this.btn('again', 'Play it again'); this.stack = ['win']; this.show(); }
+  // ---- hud ----
+  hearts() { const p = this.game.player, n = p.maxHp, h = Math.max(0, p.hp); $('hearts').innerHTML = Array.from({ length: n }, (_, i) => { const f = Math.max(0, Math.min(1, h - i)); return `<svg viewBox="0 0 30 30"><path d="${HEART}" fill="#05222b" stroke="#f3f7ea" stroke-width="2"/><path d="${HEART}" fill="#ff5f6b" style="clip-path:inset(0 ${100 - f * 100}% 0 0)"/></svg>`; }).join(''); $('hearts').classList.toggle('low', h <= 1.3); $('hearts').setAttribute('aria-label', `${Math.ceil(h)} of ${n} hearts`); }
+  hero() { $('face').src = this.faces[this.game.player.id]; $('face').style.boxShadow = `0 0 0 4px ${this.game.player.hero.color}, 0 4px 14px rgb(0 20 28 / .5)`; }
+  noTide() { const t = $('tide'); t.classList.remove('no'); void t.offsetWidth; t.classList.add('no'); }
+  boss(b) { const e = $('bossbar'); if (!b || b.dead) { e.hidden = true; return; } if (e.hidden) { e.hidden = false; e.firstElementChild.textContent = this.game.world.def.bossName; } for (const i of e.querySelectorAll('i')) i.style.transform = `scaleX(${Math.max(0, b.hp / b.max)})`; }
+  toast(t, key) { if (key && this.tk === key && this.tt > 1.2) return; this.tk = key; $('toast').textContent = t; $('toast').className = 'on'; this.tt = 2.6; }
+  hint(k, again) { const g = this.game; if ((g.save.s.hints[k] && !again) || this.hk) return; g.save.commit(s => { s.hints[k] = true; }); this.hk = k; this.ht = 7; this.hd = null; }
+  banner(h, p, foe) { const b = $('banner'); b.querySelector('h2').textContent = h; b.querySelector('p').textContent = p; b.className = 'on' + (foe ? ' foe' : ''); this.bt = foe ? 2.6 : 3.8; }
+  frame(dt) {
+    const g = this.game, inp = g.input;
+    if (this.tt > 0 && (this.tt -= dt) <= 0) $('toast').className = ''; if (this.bt > 0 && (this.bt -= dt) <= 0) $('banner').className = '';
+    if (this.hk) { this.ht -= dt; if (this.hd !== inp.device) { this.hd = inp.device; $('hint').innerHTML = HINTS[this.hk].replace(/\{(\w+)\}/g, (_, a) => `<kbd>${inp.label(a)}</kbd>`); } $('hint').hidden = !!this.top || g.state === 'load'; if (this.ht <= 0) { this.hk = null; $('hint').hidden = true; } }
+    if (!this.top && g.world) { const p = g.player; $('tide').firstElementChild.style.transform = `scaleX(${p.tide / 100})`; if (this.lp !== g.pearls) $('pearls').textContent = this.lp = g.pearls; const w = Object.entries(p.power).map(([k, t]) => `<span style="--c:${hex(POWERS[k].color)}">${t > 1e6 ? POWERS[k].name : Math.ceil(t)}</span>`).join(''); if (w !== this.lw) $('powers').innerHTML = this.lw = w; $('bossbar').classList.toggle('open', !!g.boss?.vul); }
+    if (this.top === 'title') { const t = (inp.pad ? 'Gamepad connected.' : 'Plays with a gamepad, or keyboard and mouse.') + (inp.device !== 'key' && g.sound.c?.state !== 'running' ? ' Click once or press a key for sound.' : ''); if ($('mode').textContent !== t) $('mode').textContent = t; }
+    if (this.top) this.nav(dt);
+  }
+  nav(dt) {
+    const g = this.game, inp = g.input; if (inp.hit('ok')) { const b = document.activeElement; if (b?.tagName === 'BUTTON' && $(this.top).contains(b)) { this.act(b); return; } } if (inp.hit('back') || (this.top === 'pause' && inp.hit('pause'))) { this.back(); return; }
+    let x = 0, y = 0; if (inp.now.left || inp.x < -.5) x = -1; else if (inp.now.right || inp.x > .5) x = 1; if (inp.now.up || inp.y < -.5) y = -1; else if (inp.now.down || inp.y > .5) y = 1; if (!x && !y) { this.rep = 0; this.held = false; return; } if (this.rep > 0) { this.rep -= dt; return; } this.rep = this.held ? .13 : .42; this.held = true; const list = [...$(this.top).querySelectorAll('button, input')], c = document.activeElement; if (!list.includes(c)) { list[0]?.focus(); return; }
+    if (c.type === 'range' && x) { c.value = +c.value + x * +c.step; c.dispatchEvent(new Event('input', { bubbles: true })); c.dispatchEvent(new Event('change', { bubbles: true })); return; }
+    const r = c.getBoundingClientRect(), cx = r.x + r.width / 2, cy = r.y + r.height / 2; let best = null, bd = 1e9; for (const e of list) { if (e === c) continue; const q = e.getBoundingClientRect(), dx = q.x + q.width / 2 - cx, dy = q.y + q.height / 2 - cy, along = y ? dy * y : dx * x, gap = y ? Math.max(0, q.x - r.right, r.x - q.right) : Math.max(0, q.y - r.bottom, r.y - q.bottom); if (along < 6) continue; const d = along + gap * 4 + Math.abs(y ? dx : dy) * .12; if (d < bd) { bd = d; best = e; } } if (best) { best.focus({ preventScroll: false }); best.scrollIntoView({ block: 'nearest' }); g.sound.play('ui'); }
+  }
+}
