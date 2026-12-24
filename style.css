@@ -77,6 +77,9 @@ kbd { font: 700 15px/1 Albert, sans-serif; display: inline-block; padding: 5px 9
 h1 { font-size: clamp(58px, 12vw, 158px); letter-spacing: -.01em; }
 #load p { font-size: 20px; margin: 18px 0 12px; }
 #fail p { max-width: 60ch; margin-top: 16px; }
+#fail nav { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+#fail button { background: rgb(243 247 234 / .14); }
+#fail button:hover, #fail button:focus { background: var(--foam); }
 .bar { width: min(420px, 80vw); height: 14px; border-radius: 9px; background: var(--deep); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--coral); transform-origin: 0 0; transform: scaleX(0); transition: transform .2s; }
 .screen { position: fixed; z-index: 3; }

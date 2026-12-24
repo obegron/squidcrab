@@ -20,7 +20,7 @@ Needs Node 18+ to serve the files and a browser with WebGL 2.
 | Camera behind hero | R | Press right stick | Double-tap the right side |
 | Skills, pause | Tab, Esc | View, Menu | Pause button, top right |
 
-The controls follow whatever you last used. On a phone, hold it sideways for the widest view. Where the browser allows it, the game goes full screen and turns by itself. You can switch that off in Settings.
+The controls follow whatever you last used. Phones and tablets need to be recent high-end ones: the levels draw millions of triangles a frame, and a mid-range Galaxy A52 couldn't run it. On a phone, hold it sideways for the widest view. Where the browser allows it, the game goes full screen and turns by itself. You can switch that off in Settings.
 
 ## The dives
 
