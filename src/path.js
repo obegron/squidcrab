@@ -88,3 +88,14 @@ export class Path {
     return k > 0 ? lerp(h, this.low(n.s) - 17, k) : h;
   }
 }
+
+/** Height of the roof over a point beside the path, or 1e3 where there is only water above. */
+export function roofY(path, x, z, n) {
+  for (const [k, s0, s1, h] of path.def.items) {
+    if (k !== 'cave' || n.s < s0 - 2.2 || n.s > s1 + 2.2) continue; let top = -1e9; for (let d = -15; d <= 15; d += 3) top = Math.max(top, path.floor(clamp(n.s + d, s0, s1)) - Math.max(0, Math.abs(d) - 7) * .7);
+    const a = Math.abs(n.u), w = path.width(n.s), e = Math.min(n.s - s0, s1 - n.s), out = smooth(1.6, -2.2, e), lip = out * 17; // the mouth of a cave: the roof turns up into a rock face
+    return top + h - Math.pow(a / (w + 9), 2) * h * .5 * (1 - out) + noise3(x * .13, 3, z * .13) * 1.7 + noise3(x * .42, 8, z * .42) * .5 + lip;
+  } return 1e3;
+}
+/** 0 out in the light, 1 well inside a cave. */
+export function caveK(path, s) { let k = 0; for (const it of path.def.items) if (it[0] === 'cave') k = Math.max(k, smooth(it[1] - 3, it[1] + 10, s) * (1 - smooth(it[2] - 10, it[2] + 3, s))); return k; }

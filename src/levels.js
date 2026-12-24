@@ -3,6 +3,8 @@
 import { keyed } from './path.js';
 
 const PAL = {
+  mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1 },
+  lake: { ink: .3, deep: 0x04424e, mid: 0x1fa49a, glow: 0xd4fbe6, salt: 0x3f9a62, sun: 0xfff4d8, sunI: 2.8, amb: .95, fog: .0105, sandA: 0xb4ab8e, sandB: 0x7e7862, rock: 0x8d8c84, moss: 0x74836a, sunDir: [.34, 1, -.4], sunSeen: [.32, .44, -1], rays: 1, caustic: .95 },
   kelp: { deep: 0x032b3c, mid: 0x0b7488, glow: 0x9be8dc, sun: 0xffe6a6, sunI: 3.1, amb: .8, fog: .0135, sandA: 0xcdb587, sandB: 0x877652, rock: 0x74676c, moss: 0x7a4a5e, sunDir: [.3, 1, -.62], sunSeen: [.42, .36, -1], rays: 1, caustic: .95 },
   mangrove: { ink: .14, deep: 0x0a2620, mid: 0x2c7360, glow: 0xe4eeb0, sun: 0xffe2a0, sunI: 3.2, amb: .95, fog: .0145, sandA: 0x9a8058, sandB: 0x5a4630, rock: 0x4a3826, moss: 0x5f6a2c, sunDir: [-.35, 1, -.5], sunSeen: [-.36, .4, -1], rays: .85, caustic: 1.25 },
   shore: { ink: .26, deep: 0x06405c, mid: 0x1c9cb0, glow: 0xc4f4e6, sun: 0xffe2b8, sunI: 2.9, amb: .75, fog: .0135, sandA: 0xe6cfa2, sandB: 0xbf9f74, rock: 0x857a70, moss: 0xa8946a, sunDir: [-.62, .62, -.5], sunSeen: [-.6, .34, -.72], rays: .55, caustic: 1.25, skyA: 0x2a78c4, skyB: 0xbfdcea },
@@ -14,7 +16,7 @@ const PAL = {
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pearls: [6, 7] };
-const SPAN = ['stream', 'drift', 'surf', 'tunnel']; // these run from one s to another
+const SPAN = ['stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; if (q[0] === 'root') q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(q[0] === 'root' && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -29,6 +31,9 @@ class Dive {
   check() { this.items.push(['check', this.s + (this.last === 'walk' ? -3 : 3)]); return this; }
   /** Thorns that open once everything in the last `back` metres is beaten. */
   gate(back) { this.items.push(['gate', this.s - 2, this.s - back, this.s - 2]); this.flat.push(this.s - 2); return this; }
+  /** From here on there is rock overhead, h above the highest ground nearby, until `sky`. */
+  roof(h) { this.lid = [this.s, h]; return this; }
+  sky() { this.items.push(['cave', this.lid[0], this.s, this.lid[1]]); return this; }
   end(def) {
     this.walk(20, 0, [['check', 5], ['power', 9, 3, 1.1, 'heart'], ['power', 9, -3, 1.1, 'heart'], ['power', 12, 0, 1.2, 'fury']], 6.5); const len = Math.ceil(this.s + def.arena), path = []; let left = len; for (const [l, t] of def.turns) { const q = Math.min(l, left); if (q > 0) path.push([q, t * q / l]); left -= q; } if (left > 0) path.push([left, 0]);
     this.floor.push([len, this.y]); return { ...def, path, floor: this.floor, width: this.width, gaps: this.gaps, items: this.items, flat: this.flat, climbs: this.climbs, downs: this.downs, tight: this.tight };
@@ -213,6 +218,62 @@ const rig = new Dive()
   .end({ id: 'rig', name: 'Deepwater Nine', blurb: 'The divers went home years ago. The pumps never stopped.', boss: 'octopus', bossName: 'The Old Roughneck', after: 'reef', litter: { can: 2, bag: 1, bottle: 1 }, pal: PAL.rig, surface: 58, open: true, hills: .9, pitch: .21, seed: 131, arena: 22, unlock: null,
     turns: [[60, 0], [70, 40], [80, -65], [80, 60], [80, -60], [80, 65], [80, -60], [80, 55], [80, -50], [60, 20]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, reef, rig, trench];
+// Down the Mekong and into the hill it has hollowed out. `roof` and `sky` start and end a cave.
+const mekong = new Dive()
+  .walk(44, 1, [['stream', 8, 38, 2.4], trail(6, 22, 7), ['scuttler', 24, 3], ['spitter', 31, -4], trail(26, 40, 6)])
+  .gap(26, 1, [['log', 5, 0, .4, 5.4, 2.3, 12], ['leaf', 11, 2.4, 1.2, 2.1], ['move', 16.4, -3, 1.4, 2.2, 0, 6, 0, 6], ['leaf', 22, 0, 1.8, 2], air(5, 0, .4, 22, 0, 1.8, 7)]).check()
+  .walk(30, -2, [['cuda', 12, 3], ['cuda', 16, -3], trail(5, 26, 7), ['log', 20, 5.6, 2, 5, 2.4, 0], ['power', 20, 5.6, 3.2, 'shield']])
+  .up(8, [['root', -13, -4, -.2, -7.4, -3.6, 3.2, .6, .9], ['knot', -6, -3.2, 3.4, 1.9], ['leaf', -3.4, .8, 5.2, 2], ['rock', -6.6, 4, 6.4, 1.9], air(-12, -4, .8, -7.4, -3.6, 3.4, 4), air(-6, -3.2, 3.4, -3.4, .8, 5.2, 3)])
+  .walk(20, 0, [trail(4, 17, 6), ['jelly', 13, 3]]).check().roof(13)
+  .walk(34, -2, [['hint', 6, 'spike'], ['spike', 13, 0], ['spike', 20, -3], ['spike', 21, 3], ...foes('scuttler', [25, -3], [28, 3]), trail(5, 30, 9)])
+  .gap(34, 2, [['rock', 4.8, 0, .3, 2.1], ['rock', 10.4, -2.6, 1.6, 2], ['rock', 15.8, 1, 3, 2], ['leaf', 21.2, -1, 2.6, 2], ['rock', 26.6, 1, 2.8, 2], ['rock', 31, 0, 2.4, 1.6], ['rock', 16, 6.4, 4.6, 1.5], ['moon', 16, 6.4, 5.8], air(4.8, 0, .3, 31, 0, 2.4, 11)]).check()
+  .walk(28, 0, [...foes('spitter', [13, 4], [16, -4]), ['urchin', 21, 0], ['spike', 9, 0], trail(4, 24, 7)]).down(9)
+  .walk(30, -1, [['spike', 11, 2], ['spike', 14, -2], ...foes('cuda', [18, 0]), ['jelly', 23, 3], trail(5, 27, 8), ['power', 25, -4, 1.2, 'magnet']]).sky()
+  .walk(16, 0, [trail(3, 13, 5)]).check().roof(14)
+  .gap(40, 7, [['rock', 5, 0, .2, 2.2], ['vent', 5, 0, .2, 7], ['pearls', 5, 0, 5, 0, 5, 2.4, 7.4], ['rock', 11.6, 1, 5.2, 2.1], ['move', 17, 0, 5, 2.2, 7, 0, 1.4, 6.5], ['rock', 29.6, -1, 6.8, 2.1], ['rock', 35.4, 0, 7.2, 2], ['rock', 12, -5.8, 7, 1.5], ['moon', 12, -5.8, 8.2], air(17, 0, 5.2, 24, 0, 6.8, 5)]).check()
+  .walk(38, 0, [...foes('scuttler', [12, -4], [14, 4]), ['urchin', 20, 2], ['cuda', 26, -3], ['spike', 18, -3], ['spike', 23, 0], trail(5, 32, 9)], 10).gate(30)
+  .walk(14, 0, [trail(3, 11, 4)])
+  .up(12, [['rock', -13.4, 0, 1.6, 2.1], ['rock', -9.2, 3.6, 3.4, 2], ['rock', -5, 1, 5.2, 2], ['leaf', -8, -3, 6.9, 2], ['rock', -4.4, -5, 8.6, 1.9], ['rock', -2.8, -.6, 10.3, 1.9], air(-13.4, 0, 1.6, -9.2, 3.6, 3.4, 3), air(-9.2, 3.6, 3.4, -5, 1, 5.2, 3), air(-5, 1, 5.2, -8, -3, 6.9, 3), air(-8, -3, 6.9, -4.4, -5, 8.6, 3)])
+  .walk(18, 0, [['jelly', 11, 0], trail(4, 15, 5)]).check().sky()
+  .walk(18, 0, [trail(3, 15, 5), ['power', 9, 4, 1.2, 'rush']]).roof(13)
+  .gap(36, -8, [['drift', 6, 30, 2.4], ['rock', 5, 0, .2, 2.1], ['rock', 10.8, -1.6, -.8, 2], ['log', 17, 0, -2, 6, 2.4, -15], ['rock', 23.4, 1.6, -3.4, 2], ['rock', 28.8, 0, -5.2, 2], ['rock', 33, 0, -6.6, 1.6], ['rock', 17.4, -6, -.4, 1.5], ['moon', 17.4, -6, .8], air(5, 0, .2, 33, 0, -6.6, 11)]).check()
+  .walk(44, 0, [['stream', 8, 38, -2.8], ['spike', 14, 0], ['spike', 20, 3], ['spike', 26, -3], ['spike', 32, 0], ...foes('cuda', [18, -4], [29, 4]), trail(5, 40, 11)])
+  .down(10).walk(26, 0, [...foes('scuttler', [11, -3], [13, 3]), ['spitter', 18, 0], trail(5, 22, 6)]).check()
+  .gap(38, 6, [['rock', 5, -1, .4, 2.1], ['root', 6, -.6, .3, 15.4, 2.4, 2.4, 1.2, .9], ['rock', 16.8, 2.8, 2.5, 2], ['rock', 22.2, 0, 4, 2], ['move', 27.6, -3, 4.2, 2.2, 0, 6, 0, 6], ['rock', 33.6, 0, 5.4, 2], air(7, -.4, 1, 15, 2.2, 3, 5), air(22.2, 0, 4, 33.6, 0, 5.4, 5)])
+  .walk(20, 0, [['jelly', 11, 2], trail(4, 17, 5)]).sky().check()
+  .walk(22, -2, [...foes('cuda', [11, 3], [14, -3]), trail(4, 18, 5)])
+  .down(9).walk(20, 0, [...foes('scuttler', [10, -3], [12, 3]), trail(4, 17, 5), ['power', 15, 0, 1.2, 'shield']])
+  .end({ id: 'mekong', name: 'The Mekong Caves', blurb: 'The river goes into the hill here. Watch for the red lights.', boss: 'ray', bossName: 'The Riverbed Queen', after: 'river', litter: { bottle: 1, bag: 1 }, pal: PAL.mekong, surface: 42, hills: 1, pitch: .2, seed: 163, arena: 23, unlock: null,
+    turns: [[60, 0], [70, 45], [80, -70], [80, 65], [80, -65], [80, 60], [80, -60], [80, 65], [80, -55], [60, 20]] });
+
+// Fresh water over salt. Below the line you weigh less, so those stretches are built for longer, higher jumps.
+const lake = new Dive()
+  .walk(42, 0, [trail(6, 22, 7), ['scuttler', 20, -3], ['spitter', 29, 4], trail(26, 38, 5)])
+  .gap(26, 1, [['rock', 5, 0, .4, 2.2], ['rock', 10.4, -2.4, 1.6, 2], ['leaf', 15.8, .6, 2.2, 2], ['rock', 21.2, 0, 1.8, 2], air(5, 0, .4, 21.2, 0, 1.8, 8)]).check()
+  .walk(26, -1, [...foes('cuda', [12, 3], [15, -3]), trail(5, 22, 6), ['power', 21, 4, 1.2, 'shield']]).down(11)
+  .walk(30, 0, [['hint', 0, 'salt'], trail(4, 26, 8), ['jelly', 16, 0], ['scuttler', 22, 3]]).check()
+  .gap(42, 0, [['rock', 7, 0, .4, 2.1], ['rock', 21, 1, .6, 2.1], ['rock', 35, -.5, .6, 2.1], ['rock', 21.4, -5.6, 3.4, 1.5], ['moon', 21.4, -5.6, 4.6], air(9.5, 0, 3, 18.5, 1, 3.4, 6), air(23.5, 1, 3, 32.5, -.5, 3.2, 6)]).check()
+  .walk(24, 0, [...foes('scuttler', [10, -3], [12, 3]), ['urchin', 17, 0], trail(4, 21, 6)])
+  .up(13, [['rock', -8, 0, 4.6, 2.2], ['rock', -4, 3.4, 8.2, 2.1], ['rock', -6.6, -2.4, 10.6, 2], air(-8, 0, 4.6, -4, 3.4, 8.2, 4), air(-4, 3.4, 8.2, -6.6, -2.4, 10.6, 4)])
+  .walk(24, 1, [['spitter', 13, -4], ['spitter', 16, 4], trail(4, 20, 6)]).check()
+  .gap(38, 5, [['rock', 5, 0, .4, 2.1], ['move', 11, 0, .8, 2.2, 7, 0, 2, 6.5], ['rock', 24, 1, 3.6, 2.1], ['leaf', 29.4, -1.6, 4.6, 2], ['rock', 34.6, 0, 5, 1.9], ['rock', 24.4, 6.4, 5.8, 1.5], ['moon', 24.4, 6.4, 7], air(11, 0, 1.2, 18, 0, 3.2, 5), air(24, 1, 3.6, 34.6, 0, 5, 5)]).check()
+  .walk(38, 0, [...foes('cuda', [13, -4], [16, 4]), ['urchin', 22, 0], ['jelly', 28, 3], trail(5, 32, 9)], 10).gate(30)
+  .walk(12, 0, [trail(3, 9, 3)]).down(9)
+  .walk(18, 0, [trail(4, 14, 4), ['scuttler', 10, 0]]).check().down(9)
+  .walk(14, 0, [trail(4, 12, 3)]).roof(16).walk(34, -1, [['spike', 12, 0], ['spike', 18, 3], ['spike', 24, -3], ['jelly', 21, 0], trail(4, 30, 9), ['power', 29, 0, 1.2, 'magnet']])
+  .gap(46, 0, [['rock', 6.6, 0, .4, 2.1], ['rock', 17, -2, 3.6, 2.1], ['move', 24.6, 1, 3.4, 2.3, 7, 0, -1.6, 6.5], ['rock', 40.4, 0, 2.6, 2.1], ['rock', 18, 5.4, 7, 1.6], ['moon', 18, 5.4, 8.2], air(6.6, 0, 1.4, 17, -2, 4.4, 5), air(25, 1, 3.4, 31, 1, 2, 5)]).check()
+  .walk(26, 0, [...foes('scuttler', [11, -3], [13, 3], [16, 0]), trail(4, 22, 6)]).sky()
+  .walk(14, 0, [trail(3, 11, 4)])
+  .up(17, [['rock', -10, 0, 4.6, 2.2], ['rock', -5.4, -3.6, 8.4, 2.1], ['rock', -9, .6, 11.2, 2.1], ['leaf', -4.6, 3.4, 13.2, 2.1], ['rock', -2.8, -1, 15.2, 1.9], air(-10, 0, 4.6, -5.4, -3.6, 8.4, 4), air(-5.4, -3.6, 8.4, -9, .6, 11.2, 4), air(-9, .6, 11.2, -4.6, 3.4, 13.2, 3)])
+  .walk(22, 0, [['cuda', 12, 0], trail(4, 18, 5)]).check()
+  .gap(36, 2, [['drift', 6, 30, -2.4], ['rock', 5, 0, .2, 2.1], ['leaf', 10.2, 2, 1.4, 2], ['rock', 15.6, 0, 2.6, 2], ['leaf', 21, -2, 2.4, 2], ['rock', 26.2, 0, 3, 2], ['rock', 31.8, 0, 2.6, 1.9], air(5, 0, .2, 31.8, 0, 2.6, 11)])
+  .walk(24, 0, [...foes('jelly', [11, -3], [14, 3]), ['spitter', 18, 0], trail(4, 20, 6)]).check()
+  .down(15).walk(24, 0, [...foes('cuda', [11, 3], [14, -3]), trail(4, 20, 6), ['power', 18, 0, 1.2, 'rush']])
+  .gap(40, -3, [['rock', 6.8, -1, .2, 2.1], ['float', 14, 1, .4, 2.3, 4.4], ['rock', 24.6, 0, 3, 2.2], ['rock', 35.4, 0, -.6, 2.1], air(6.8, -1, .2, 14, 1, 1, 4), air(24.6, 0, 3, 35.4, 0, -.6, 6)]).check()
+  .walk(20, 0, [...foes('scuttler', [10, -3], [12, 3]), trail(4, 17, 5)])
+  .end({ id: 'lake', name: 'Mirror Lake', blurb: 'Fresh water on top, salt below, and a line between them like glass.', boss: 'barracuda', bossName: 'Old Silver', after: 'reef', litter: { bottle: 1 }, pal: PAL.lake, surface: 40, salt: -5, hills: 1, pitch: .22, seed: 211, arena: 23, unlock: null,
+    turns: [[60, 0], [70, -45], [80, 70], [80, -65], [80, 65], [80, -60], [80, 65], [80, -65], [80, 55], [60, -20]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, reef, lake, rig, trench];
 /** A dive is open once the boss it follows is beaten. */
 export const isOpen = (def, save) => !def.after || save.cleared.includes(def.after) || save.cleared.includes(def.id);

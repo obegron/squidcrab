@@ -259,13 +259,13 @@ export class Rings {
 }
 
 const FINAL = {
-  uniforms: { tDiffuse: { value: null }, uTime: U.uTime, uImpact: { value: 0 }, uInk: { value: .2 }, uHurt: { value: 0 }, uFade: { value: 0 }, uAsp: { value: 1.7 }, uC: { value: new THREE.Vector2(.5, .5) }, uExp: { value: 1 }, uRush: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, uTime: U.uTime, uImpact: { value: 0 }, uInk: { value: .2 }, uHurt: { value: 0 }, uFade: { value: 0 }, uAsp: { value: 1.7 }, uC: { value: new THREE.Vector2(.5, .5) }, uExp: { value: 1 }, uRush: { value: 0 }, uHaze: { value: 0 } },
   vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float uTime, uImpact, uHurt, uFade, uAsp, uExp, uRush, uInk; uniform vec2 uC; varying vec2 v;
+  fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float uTime, uImpact, uHurt, uFade, uAsp, uExp, uRush, uInk, uHaze; uniform vec2 uC; varying vec2 v;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     vec3 aces(vec3 x){ return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
     void main(){
-      vec2 c = v - .5; float r2 = dot(c, c); vec2 uv = v + vec2(sin(v.y * 9. + uTime * .9), cos(v.x * 8. + uTime * .8)) * .0011 * smoothstep(.02, .3, r2);
+      vec2 c = v - .5; float r2 = dot(c, c); vec2 uv = v + vec2(sin(v.y * 9. + uTime * .9), cos(v.x * 8. + uTime * .8)) * .0011 * smoothstep(.02, .3, r2) + uHaze * .005 * vec2(sin(v.y * 46. + uTime * 3.), cos(v.x * 38. - uTime * 2.4));
       float ca = r2 * .006 + uHurt * .006 + uRush * r2 * .02;
       vec3 col = vec3(texture2D(tDiffuse, uv + c * ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - c * ca).b);
       col = aces(col * uExp * .82); col = pow(col, vec3(1. / 2.2));
@@ -319,12 +319,14 @@ export class Gfx {
   palette(p, surface) {
     this.ink = p.ink ?? .2; // how dark a pixel must be to count as ink in an impact frame
     U.uDeep.value.set(p.deep); U.uMid.value.set(p.mid); U.uGlow.value.set(p.glow); U.uSun.value.set(...p.sunDir).normalize(); U.uSunV.value.set(...(p.sunSeen || p.sunDir)).normalize(); this.rayAmt = p.rays ?? .5; if (this.rays) this.rays.strength = this.rayAmt; U.uFogD.value = p.fog; U.uCaustic.value = p.caustic; U.uSurf.value = surface; this.surface.position.y = surface; this.air = !!p.skyA; U.uAir.value = this.air ? 1 : 0; U.uUp.value = 0; this.surface.visible = !this.air; U.uSkyA.value.set(p.skyA || 0); U.uSkyB.value.set(p.skyB || 0);
-    this.sun.color.set(p.sun); this.sunI = this.sun.intensity = p.sunI; this.hemiI = this.hemi.intensity = p.amb; this.hemi.color.copy(U.uMid.value).lerp(U.uGlow.value, .45); this.hemi.groundColor.copy(U.uDeep.value).lerp(new THREE.Color(p.sandB), .35);
-    this.shafts.material.uniforms.uAmt.value = p.caustic < .5 ? .35 : 1;
+    this.base = [U.uDeep.value.clone(), U.uMid.value.clone(), U.uGlow.value.clone(), new THREE.Color(p.salt ?? p.mid), p.caustic]; this.sun.color.set(p.sun); this.sunI = this.sun.intensity = p.sunI; this.hemiI = this.hemi.intensity = p.amb; this.hemi.color.copy(U.uMid.value).lerp(U.uGlow.value, .45); this.hemi.groundColor.copy(U.uDeep.value).lerp(new THREE.Color(p.sandB), .35);
+    this.shafts.material.uniforms.uAmt.value = this.shaftAmt = p.caustic < .5 ? .35 : 1;
     for (const t of this.baked || []) t.dispose(); this.baked = []; const bake = () => { const t = this.pmrem.fromScene(es, 0, .1, 500); this.baked.push(t); return t.texture; }; /* the target owns the memory, not its texture */ const es = new THREE.Scene(); es.add(new THREE.Mesh(this.sky.geometry, new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: U, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: this.sky.material.fragmentShader })));
     this.envAir = null; if (this.air) { U.uUp.value = 1; this.envAir = bake(); U.uUp.value = 0; } this.wetHemi = [this.hemi.color.clone(), this.hemi.groundColor.clone()]; this.dryHemi = [U.uSkyA.value.clone().lerp(new THREE.Color(0xffffff), .45), new THREE.Color(p.sandA).multiplyScalar(.6)];
     this.env = bake(); this.scene.environment = this.env; this.scene.environmentIntensity = .55;
   }
+  /** Water around the lens: dark inside a cave, greener under the salt line, and blurred right at it. */
+  mood(cave, salt, haze) { const b = this.base; U.uDeep.value.copy(b[0]).multiplyScalar(1 - cave * .8); U.uMid.value.copy(b[1]).lerp(b[3], salt * .5).multiplyScalar(1 - cave * .78); U.uGlow.value.copy(b[2]).multiplyScalar(1 - cave * .6); this.shafts.material.uniforms.uAmt.value = this.shaftAmt * (1 - cave); U.uCaustic.value = b[4] * (1 - cave * .85); if (this.rays) this.rays.strength = this.rayAmt * (1 - cave * .8); this.final.uniforms.uHaze.value = haze; }
   /** Is the lens out of the water? Light, sky and reflections all change with it. */
   lens() { const up = this.air && this.cam.position.y > U.uSurf.value ? 1 : 0; if (up === U.uUp.value) return up; U.uUp.value = up; this.scene.environment = up ? this.envAir : this.env; const h = up ? this.dryHemi : this.wetHemi; this.hemi.color.copy(h[0]); this.hemi.groundColor.copy(h[1]); return up; }
   /** One or two frames of stark ink-and-paper, thrown up at the instant of a heavy hit. */

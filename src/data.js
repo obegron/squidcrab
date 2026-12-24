@@ -1,5 +1,7 @@
 // Tuning, heroes, skills and power-ups.
 export const JUMP = { gravity: 24, first: 10.6, second: 9.4, speed: 8.4, coyote: .12, buffer: .14 };
+/** In salt water you weigh this much of what you do in fresh. */
+export const BUOY = .68;
 
 export const HEROES = {
   crab: { name: 'Skadi', kind: 'Snow crab', land: true, color: '#ff8a5c', speed: 8.4, dmg: 1.25, armor: .2, special: 'Anchor Slam', cost: 30, text: 'Tough and heavy. Three-hit pincer combo, then drops like an anchor.' },
@@ -49,5 +51,6 @@ export const HINTS = {
   chamber: 'A diver’s pressure chamber. It fills your hearts and tide, then opens the far hatch', jet: 'Burst pipes blow across the deck. Go when they stop for breath',
   drift: 'The current runs sideways here. Lean into it when you jump', lane: 'A fast lane. Jump along it and the water carries you far',
   float: 'This jelly swims up when you stand on it. Get off before it tires', razor: 'Two holes in the sand hide a razor clam. Step back when it stirs, then use it as a step',
+  salt: 'Below the shimmering line the water is salt. It holds you up, so you jump higher and further', spike: 'Loose stalactites. When one starts to shake, don’t stand under it',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };

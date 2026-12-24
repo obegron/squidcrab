@@ -1,7 +1,7 @@
 // Proves each level can be finished: every gap and cliff has a chain of jumps, every gate has a guard,
 // nothing stands over a hole, the ground is never too steep, and the path never runs into itself.
 import { LEVELS } from '../src/levels.js';
-import { Path } from '../src/path.js';
+import { Path, roofY } from '../src/path.js';
 import { solve, platforms } from './solve.mjs';
 
 let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha'];
@@ -15,6 +15,9 @@ for (const def of LEVELS) {
     if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
   }
   for (const [k, s, , y, , h] of def.items) if (k === 'float' && y + h > def.surface - 3.5) fail(`lift at ${s} swims out of the water`);
+  const caves = def.items.filter(i => i[0] === 'cave'); for (const [, s0, s1] of caves) for (let s = s0 + 2; s < s1 - 2; s += 1) for (const u of [-6, 0, 6]) { const q = path.P(s, u), y = roofY(path, q.x, q.z, { s, u }) - path.floor(s); if (y < 6) { fail(`cave roof at ${s.toFixed(0)} is only ${y.toFixed(1)} m up`); s = 1e9; break; } }
+  for (const p of platforms(path)) for (const [x, y, z] of p.pts) { const n = path.nearest(x, z), up = roofY(path, x, z, n) - y - (p.lift || 0); if (up < 3.4) fail(`${p.k} at ${p.s.toFixed(1)} has only ${up.toFixed(1)} m of headroom`); }
+  for (const [k, s] of def.items) if (k === 'spike' && (path.gap(s) || !caves.some(c => s > c[1] + 3 && s < c[2] - 3))) fail(`stalactite at ${s} has nothing to hang from, or nothing to land on`);
   if (def.shore) { // some of it stands out of the water, so what lives where has to add up
     for (const it of def.items) { const [k, s] = it, y = path.floor(s) - def.surface; if (SWIM.includes(k) && y > -3.2) fail(`${k} at ${s} is stranded`); if (k === 'gull' && y < 0) fail(`gull at ${s} is under water`); if (k === 'surf' && (y < 0 || path.floor(it[2]) < def.surface || path.floor(it[2]) > def.surface + 3)) fail(`waves at ${s} have no beach to run up`); if (['leaf', 'coral', 'bounce', 'bounceon'].includes(k) && it[3] > def.surface - .5) fail(`${k} at ${s} grows out of the water`); }
     for (const [a, b] of def.gaps) { const l = Math.min(path.floor(a), path.floor(b)) - def.surface, h = Math.max(path.floor(a), path.floor(b)) - def.surface; if (l < .8 && h > -1) fail(`gap at ${a} is half in the water`); }

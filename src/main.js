@@ -6,7 +6,10 @@ import { Player } from './player.js';
 import { Enemy } from './enemies.js';
 import { BOSSES } from './bosses.js';
 import { MORE } from './bosses2.js';
+import { DEEP } from './bosses3.js';
 import { jets } from './rig.js';
+import { spikes } from './caves.js';
+import { crossed } from './lake.js';
 import { LEVELS } from './levels.js';
 import { HEROES, EAT, HINTS, POWERS, SKILLS } from './data.js';
 import { Input, HANDHELD } from './input.js';
@@ -15,7 +18,7 @@ import { Sound } from './audio.js';
 import { Save } from './save.js';
 import { UI } from './ui.js';
 import { V } from './flora.js';
-import { damp, clamp, wrapAngle, lerp } from './path.js';
+import { damp, clamp, wrapAngle, lerp, caveK } from './path.js';
 
 const levelOf = id => Math.max(0, LEVELS.findIndex(l => l.id === id));
 const STEP = 1 / 120, T = V(), D = V(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = V(0, 1, 0), S = V(), C = new THREE.Color();
@@ -47,7 +50,7 @@ class Game {
     this.respawn(true); this.camSnap(); await new Promise(r => setTimeout(r)); try { await this.gfx.r.compileAsync(this.gfx.scene, this.gfx.cam); } catch { } this.ui.loading(def, 1); this.sound.song(def.id); this.gfx.fadeTo = 0; this.state = title ? 'title' : 'play'; this.input.playing = !title; if (title) this.showcase(true); else { this.ui.play(); this.ui.banner(def.name, def.blurb); this.bank(s => { s.at = { level: def.id, check }; }); }
   }
   clear() { this.shots.length = 0; this.timers.length = 0; this.slow = 0; this.stop = 0; this.cut = 0; this.darkTo = 0; for (const w of this.waves) { w.on = false; w.m.visible = false; } for (const m of this.marks) { m.t = 0; m.m.visible = false; } this.bossLight.intensity = 0; }
-  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new (BOSSES[this.world.def.boss] || MORE[this.world.def.boss])(this); this.boss.update(.016); }
+  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new (BOSSES[this.world.def.boss] || MORE[this.world.def.boss] || DEEP[this.world.def.boss])(this); this.boss.update(.016); }
   respawn(first) {
     const w = this.world, p = this.player, c = this.check >= 0 ? w.checks[this.check] : null, s = c ? c.s : 2, q = w.path.P(s), y = w.ground(q.x, q.z); this.showcase(false); p.reset(V(q.x, y + (first ? .2 : 1), q.z), Math.PI - q.a); const L = this.save.s.heroes; for (const k in p.models) p.models[k].g.visible = false; p.swap(L.includes(this.save.s.hero) ? this.save.s.hero : 'crab'); if (p.dry()) p.ashore(true); p.lockSp = false; p.hp = p.maxHp; p.power = {}; p.s = s; p.u = 0; this.cam.yaw = p.yaw; this.cam.pitch = w.def.pitch ?? .3; if (!first) { this.clear(); if (this.boss.on || this.boss.waiting || this.boss.hp < this.boss.max) this.makeBoss(); w.bossGate.set(false); this.sound.song(w.def.id); this.ui.boss(null); this.camSnap(); }
     this.ui.hearts(); this.ui.hero(); this.ui.boss(null);
@@ -90,7 +93,7 @@ class Game {
     for (const m of this.marks) if (m.t > 0) { m.t -= dt; m.m.material.uniforms.k.value = 1 - m.t / m.max; if (m.t <= 0) m.m.visible = false; }
   }
   triggers(dt) {
-    const p = this.player, W = this.world, mag = p.power.magnet ? 13 : (this.player.sk('sense') ? 4.6 : 2.1) + (p.id === 'cuttle' ? EAT.reach : 0); W.update(dt, p.pos, mag); W.heroS = p.s; W.sea?.update(W.t, dt, p, this.sound); for (const c of W.chambers) c.step(dt, this); if (W.jets.length) jets(W, dt, p, this); W.pearlMesh.visible = true;
+    const p = this.player, W = this.world, mag = p.power.magnet ? 13 : (this.player.sk('sense') ? 4.6 : 2.1) + (p.id === 'cuttle' ? EAT.reach : 0); W.update(dt, p.pos, mag); W.heroS = p.s; W.sea?.update(W.t, dt, p, this.sound); for (const c of W.chambers) c.step(dt, this); if (W.jets.length) jets(W, dt, p, this); if (W.spikes.length) spikes(W, dt, p, this); if (W.def.salt !== undefined) crossed(this, p); W.pearlMesh.visible = true;
     for (const q of W.pearls) if (q.on && q.d < 1.15 && !(q.wait > 0)) { q.on = false; const n = p.power.magnet ? 2 : 1; this.pending += n; this.stats.pearls += n; this.sound.play('pearl'); if (p.id === 'cuttle') p.eat(n); T.set(q.x, q.y, q.z); this.gfx.parts.burst(T, 5, { speed: 3, size: .24, color: 0xffe8d8, life: .35 }); }
     T.copy(p.pos).y += .8; for (const q of W.powers) if (q.on && q.g.position.distanceTo(T) < 1.6) { q.on = false; q.back = 25; this.power(q.kind); }
     W.moons.forEach((m, i) => { if (m.on && m.at.distanceTo(T) < 1.7) { m.on = false; this.pending += 10; this.sound.play('moon'); this.gfx.parts.burst(m.at, 40, { speed: 7, size: .4, color: 0xc8d4ff, life: 1 }); this.gfx.rings.spawn(m.at, .3, 4, .6, 0xc8d4ff); this.bank(s => { (s.moons[W.def.id] ||= [])[i] = true; }); const n = (this.save.s.moons[W.def.id] || []).filter(Boolean).length; this.ui.toast(`Moon shell ${n} of 3. Ten pearls inside`); } });
@@ -115,7 +118,7 @@ class Game {
     if (p.grounded || c.snap) c.top = p.at.y; const drop = !p.grounded && p.vel.y < 0 && p.at.y < c.top - .9; /* below the ledge we left */ T.copy(p.at).y += 1.45; const k = c.snap ? 1 : 1 - Math.exp(-13 * dt), ky = c.snap ? 1 : 1 - Math.exp(-(drop ? 16 : p.grounded ? 8 : Math.abs(T.y - c.look.y) > 2.6 ? 11 : 4.5) * dt); c.look.x += (T.x - c.look.x) * k; c.look.z += (T.z - c.look.z) * k; c.look.y += (T.y - c.look.y) * ky;
     const want = boss ? 11.5 : 8.2 + sp * .09; const aim = e => { const q = Math.min(1.42, c.pitch + e); return D.set(-Math.sin(c.yaw) * Math.cos(q), Math.sin(q), -Math.cos(c.yaw) * Math.cos(q)); };
     let up = drop && !boss ? .75 : 0, room = W.sight(c.look, aim(up), want); if (room < 5.5) for (let e = up + .2; e < 1.5; e += .2) { const f = W.sight(c.look, aim(e), want); if (f > room + .4) { room = f; up = e; } if (f >= 5.5) break; } // a cliff right behind you: swing up and look down over your shoulder rather than into the rock
-    c.lift = c.snap ? up : damp(c.lift || 0, up, up > (c.lift || 0) ? (drop ? 14 : 9) : 2.5, dt); const free = W.sight(c.look, aim(c.lift), want); c.dist = c.snap ? free : free < c.dist ? damp(c.dist, free, 22, dt) : damp(c.dist, free, 3, dt); cam.position.copy(c.look).addScaledVector(D, c.dist); cam.position.y = Math.min(Math.max(cam.position.y, c.look.y - 1.25, W.ground(cam.position.x, cam.position.z) + .45), W.shore ? this.waterline(c, p, dt) : W.def.surface - .5); c.snap = false;
+    c.lift = c.snap ? up : damp(c.lift || 0, up, up > (c.lift || 0) ? (drop ? 14 : 9) : 2.5, dt); const free = W.sight(c.look, aim(c.lift), want); c.dist = c.snap ? free : free < c.dist ? damp(c.dist, free, 22, dt) : damp(c.dist, free, 3, dt); cam.position.copy(c.look).addScaledVector(D, c.dist); cam.position.y = Math.min(Math.max(cam.position.y, c.look.y - 1.25, W.ground(cam.position.x, cam.position.z) + .45), W.shore ? this.waterline(c, p, dt) : Math.min(W.def.surface, W.roof(cam.position.x, cam.position.z)) - .5); c.snap = false;
     const bg = W.bossGate; if (!bg.open) { const a = W.path.at(bg.s).a; if ((cam.position.x - bg.box.x) * Math.sin(a) - (cam.position.z - bg.box.z) * Math.cos(a) < 1.6) bg.me.visible = false; } // don't film the fight through the thorns
     if (this.cut > 0) { const b = this.boss.pos, q = clamp(Math.min(this.cut * 2.2, (2.4 - this.cut) * 2.2), 0, 1), e = q * q * (3 - 2 * q); S.set(b.x + Math.sin(this.boss.yaw + .45) * 9.5, b.y + 1.4, b.z + Math.cos(this.boss.yaw + .45) * 9.5); cam.position.lerp(S, e); T.copy(c.look).lerp(D.copy(b).setY(b.y + .8), e); cam.lookAt(T); } else cam.lookAt(c.look); const fov = (cam.aspect < 1 ? 78 : 62) + (p.dash > 0 ? 7 : 0) + (p.power.rush ? 5 : 0); if (Math.abs(cam.fov - fov) > .05) { cam.fov = damp(cam.fov, fov, 9, dt); cam.updateProjectionMatrix(); }
   }
@@ -135,8 +138,8 @@ class Game {
     } else if (this.state === 'play' && this.stop > 0) { if (inp.hit('jump')) p.buf = .14; if (inp.hit('attack')) p.abuf = .2; if (inp.hit('dash')) p.dbuf = .14; } // inputs during hitstop still count
     if (this.crew) { for (const m of this.crewAt) { m.m.g.position.copy(m.pos); m.m.g.rotation.y = m.yaw; m.m.update(raw, { pos: m.pos, vel: V(), yaw: m.yaw, speed: 0, vy: 0, grounded: true, turn: 0, atk: -1, combo: 0, charge: 0, dash: 0, under: (x, y, z) => this.world.under(x, y, z) }); } U.uHero.value.copy(this.crewAt[0].pos); }
     else { p.draw(this.state === 'pause' ? 0 : dt || (this.stop > 0 ? 0 : raw), clamp(this.acc / STEP, 0, 1)); U.uHero.value.copy(p.at); const y = this.world.under(p.at.x, p.at.y + .1, p.at.z), h = p.at.y - y; this.blob.visible = p.models[p.id].g.visible && h < 14; this.blob.position.set(p.at.x, y + .05, p.at.z); this.blob.scale.setScalar(p.r * 2.7 * (1 + h * .03)); this.blob.material.uniforms.a.value = clamp(h * .5, 0, 1); }
-    this.dark = damp(this.dark, this.darkTo, 3, raw); const g = this.gfx; g.sun.intensity = g.sunI * (1 - this.dark * .85); g.hemi.intensity = g.hemiI * (1 - this.dark * .8); g.scene.environmentIntensity = .55 * (1 - this.dark * .8); this.heroLight.position.copy(U.uHero.value).y += 2.6; if (this.crew) this.heroLight.position.lerp(g.cam.position, .35); if (this.world.lamps && !this.boss?.on) { let b = null, d = 1e9; for (const l of this.world.lamps) { const q = l.distanceTo(U.uHero.value); if (q < d) { d = q; b = l; } } if (b) { this.bossLight.position.lerp(b, d < 40 ? 1 - Math.exp(-8 * raw) : 1); this.bossLight.color.set(0xffa040); this.bossLight.intensity = damp(this.bossLight.intensity, d < 34 ? 95 : 0, 5, raw); this.lit = true; } } else if (this.lit) { this.lit = false; this.bossLight.intensity = 0; this.bossLight.color.set(0x6affea); }
-    this.heroLight.intensity = this.world.trench ? 26 * (1 - this.dark * .5) : this.crew ? 16 : 9; this.heroLight.color.set(this.world.trench ? 0xa8d8ff : 0xfff0dc); g.rush = damp(g.rush, p.dash > 0 || p.power.rush ? 1 : 0, 9, raw);
+    this.dark = damp(this.dark, this.darkTo, 3, raw); const g = this.gfx, hs = this.crew ? 9 : p.s, cave = this.cave = this.world.lid ? damp(this.cave || 0, caveK(this.world.path, hs), 3, raw) : 0, dk = 1 - (1 - this.dark) * (1 - cave * .8), line = this.world.salt; g.sun.intensity = g.sunI * (1 - dk * .85); g.hemi.intensity = g.hemiI * (1 - dk * .8); g.scene.environmentIntensity = .55 * (1 - dk * .8); g.mood(cave, clamp((line - g.cam.position.y) * 1.5 + .5, 0, 1), clamp(1 - Math.abs(line - g.cam.position.y) / 1.4, 0, 1)); this.heroLight.position.copy(U.uHero.value).y += 2.6; if (this.crew) this.heroLight.position.lerp(g.cam.position, .35); if (this.world.lamps && !this.boss?.on) { let b = null, d = 1e9; for (const l of this.world.lamps) { const q = l.distanceTo(U.uHero.value); if (q < d) { d = q; b = l; } } if (b) { this.bossLight.position.lerp(b, d < 40 ? 1 - Math.exp(-8 * raw) : 1); this.bossLight.color.set(0xffa040); this.bossLight.intensity = damp(this.bossLight.intensity, d < 34 ? 95 : 0, 5, raw); this.lit = true; } } else if (this.lit) { this.lit = false; this.bossLight.intensity = 0; this.bossLight.color.set(0x6affea); }
+    this.heroLight.intensity = this.world.trench ? 26 * (1 - this.dark * .5) : this.crew ? 16 : 9 + cave * 15; this.heroLight.color.set(this.world.trench ? 0xa8d8ff : 0xfff0dc); g.rush = damp(g.rush, p.dash > 0 || p.power.rush ? 1 : 0, 9, raw);
     this.camera(raw); this.sound.air(g.lens(), this.world.shore); g.render(dt, raw);
   }
   run() { let last = performance.now(); const f = t => { requestAnimationFrame(f); const raw = clamp((t - last) / 1000, 0, .1); last = t; if (!this.manual) this.frame(raw); }; requestAnimationFrame(f); }

@@ -1,6 +1,6 @@
 // Movement, combat and specials for whichever hero is out front.
 import * as THREE from 'three';
-import { JUMP, EAT, HEROES, HERO_IDS } from './data.js';
+import { JUMP, BUOY, EAT, HEROES, HERO_IDS } from './data.js';
 import { MODELS } from './heroes.js';
 import { damp, clamp, wrapAngle, lerp } from './path.js';
 import { V } from './flora.js';
@@ -85,7 +85,7 @@ export class Player {
       if (!this.jumpHeld && this.vel.y > 3.5 && this.cut) { this.vel.y *= .52; this.cut = false; }
       this.hover = false; if (this.slam) { this.slam += dt; if (this.slam > .42) this.vel.y = -27; else if (this.vel.y < 0) this.vel.y = -1; }
       else if (this.puff) { this.vel.y = damp(this.vel.y, this.pos.y > this.puffY + 5.2 ? 0 : 2.9, 5, dt); }
-      else { if (this.id === 'cuttle' && this.jumpHeld && !(W.shore && this.pos.y > W.def.surface - .6) && this.vel.y < 0 && !this.grounded && this.tide > 0 && this.air > .3) { this.hover = true; this.tide -= dt * 26; this.vel.y = damp(this.vel.y, -.9, 14, dt); if (Math.random() < .2) g.gfx.parts.emit(this.pos.x, this.pos.y + .5, this.pos.z, 0, -2, 0, .16, 0xffffff, .6, 1); } else this.vel.y = Math.max(-19, this.vel.y - JUMP.gravity * (this.vel.y < 0 ? 1.12 : 1) * dt); }
+      else { if (this.id === 'cuttle' && this.jumpHeld && !(W.shore && this.pos.y > W.def.surface - .6) && this.vel.y < 0 && !this.grounded && this.tide > 0 && this.air > .3) { this.hover = true; this.tide -= dt * 26; this.vel.y = damp(this.vel.y, -.9, 14, dt); if (Math.random() < .2) g.gfx.parts.emit(this.pos.x, this.pos.y + .5, this.pos.z, 0, -2, 0, .16, 0xffffff, .6, 1); } else this.vel.y = Math.max(-19, this.vel.y - JUMP.gravity * (this.pos.y < W.salt ? BUOY : 1) * (this.vel.y < 0 ? 1.12 : 1) * dt); }
       for (const v of W.vents) if (Math.hypot(v.x - this.pos.x, v.z - this.pos.z) < v.r && this.pos.y > v.y - .5 && this.pos.y < v.y + v.h) { if (!this.grounded || this.jumpHeld) { this.vel.y = damp(this.vel.y, 8.5, 9, dt); this.jumps = 1; this.adash = 1; } }
     }
     this.pos.addScaledVector(this.vel, dt); const was = this.grounded, vy = this.vel.y; let on = W.resolve(this), floor = false; const gy = W.ground(this.pos.x, this.pos.z);
@@ -94,6 +94,7 @@ export class Player {
       const up = this.pos.y > W.def.surface - .5; if (up !== this.wasUp && this.wasUp !== undefined && Math.abs(this.vel.y) > 3) { g.sound.play('splash'); T.copy(this.pos).setY(W.def.surface + .15); g.gfx.parts.burst(T, 26, { speed: 5, size: .3, kind: 1, life: .9, up: 3, spread: .8 }); g.gfx.rings.spawn(T, .3, 2.6, .6, 0xdff6ff, { y: 0 }); } this.wasUp = up;
       if (up && this.puff) this.unpuff(); if (this.grounded && !this.hero.land && this.dry()) this.ashore(); else if (this.grounded && this.hero.land && this.dry()) this.landId = this.id;
     } else if (this.pos.y > W.def.surface - 1.6) { this.pos.y = W.def.surface - 1.6; this.vel.y = Math.min(0, this.vel.y); }
+    if (W.lid) { const y = W.roof(this.pos.x, this.pos.z) - 1.7; if (this.pos.y > y) { this.pos.y = y; this.vel.y = Math.min(0, this.vel.y); } }
     // Ledge forgiveness: if you just missed the lip and are still pushing, you get the lip.
     if (this.side && !floor && !on && this.vel.y < 3 && !this.slam && this.want.lengthSq() > .1 && this.want.x * this.side.nx + this.want.z * this.side.nz < -.3) { const top = this.side.c ? this.side.y1 : this.side.flat ? this.side.top : 1e9, up = top - this.pos.y; if (up > 0 && up < 1.05 && (this.side.c || this.side.flat)) { this.vel.y = Math.sqrt(2 * JUMP.gravity * (up + .35)); this.cut = false; } }
     this.on = on; this.grounded = !!on || floor;
