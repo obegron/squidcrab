@@ -33,7 +33,7 @@ class Game {
   /** The browser took the graphics away, usually because the device couldn't keep up. Say so, instead of leaving a blank page behind the menu. */
   lost() {
     if (this.manual) return; this.manual = true; this.bank(); this.input.unlock(); this.touch.show(false); this.ui.stack = []; const f = document.getElementById('fail'), low = this.save.s.set.tier === 0;
-    f.innerHTML = `<h2>The graphics stopped</h2><p>${HANDHELD ? 'The game was probably too heavy for this device. It needs a recent high-end phone or tablet.' : 'Your browser shut them down, which can happen when the graphics card is busy or its driver restarts.'} Your progress is saved.</p><nav>${low ? '' : '<button data-act="low">Try again with low graphics</button>'}<button data-act="reload">Reload</button></nav>`; f.hidden = false;
+    f.innerHTML = `<h2>The graphics stopped</h2><p>${HANDHELD ? 'The game was probably too heavy for this device. Low graphics may still run.' : 'Your browser shut them down, which can happen when the graphics card is busy or its driver restarts.'} Your progress is saved.</p><nav>${low ? '' : '<button data-act="low">Try again with low graphics</button>'}<button data-act="reload">Reload</button></nav>`; f.hidden = false;
   }
   applySettings() { const s = this.save.s.set; this.sound.vol = { music: s.music, sfx: s.sfx }; this.sound.volume(); this.input.sens = s.sens; this.input.invert = s.invert; this.input.wide = s.full; if (!s.full && document.fullscreenElement) document.exitFullscreen().catch(() => { }); this.gfx.flashes = s.flash; this.gfx.auto = s.tier === 'auto'; if (s.tier !== 'auto' && this.gfx.tier !== +s.tier) this.gfx.setTier(+s.tier); }
   get pearls() { return this.save.s.pearls + this.pending; }
@@ -144,4 +144,4 @@ class Game {
 
 try {
   const g = new Game(); if (location.hash === '#dev') window.sc = g; g.ui.portraits(); g.run(); const at = g.save.s.at; await g.load(levelOf(at.level), -1, true); g.ui.title();
-} catch (e) { console.error(e); document.getElementById('fail').hidden = false; /* keeps the message from lost(), if that came first */ document.getElementById('load').hidden = true; }
+} catch (e) { console.error(e); const f = document.getElementById('fail'); if (HANDHELD && f.hidden) f.querySelector('p').textContent = 'The browser would not give the game 3D graphics (WebGL 2). If they crashed a moment ago, it may be blocking them for now: close the browser completely, open it again and choose low graphics in Settings. If that does not help, restart the device or update the browser.'; f.hidden = false; /* keeps the message from lost(), if that came first */ document.getElementById('load').hidden = true; }
