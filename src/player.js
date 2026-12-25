@@ -15,6 +15,7 @@ export class Player {
   sk(k) { return this.game.save.s.skills[k] || 0; }
   get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0) + (Object.values(this.game.save.s.quests).filter(q => q.done).length >= 9 ? 1 : 0); }
   reset(p, yaw) {
+    this.ride?.off(this);
     this.pos.copy(p); this.prev.copy(p); this.vel.set(0, 0, 0); this.yaw = this.vyaw = yaw; this.on = null; this.grounded = false; this.coyote = this.buf = this.abuf = this.dash = this.dcd = this.inv = this.cloak = this.cloud = this.charge = this.punch = this.air = this.hoverT = 0;
     this.jumps = 1; this.adash = 1; this.atk = -1; this.combo = 0; this.comboT = 0; this.slam = 0; this.puff = false; this.hover = false; this.want = V(); this.turn = 0; this.landed = false; this.tide = 100; this.safe = p.clone(); this.safeT = 0; this.cut = false; this.mirror = false; this.lockSp = false; this.shocked = 0;
   }
@@ -32,9 +33,9 @@ export class Player {
 
   /** Once per frame: turn buttons into intentions the fixed step can use whenever it's ready. */
   input(inp, camYaw, dt) {
-    const g = this.game; this.want.set(Math.sin(camYaw) * -inp.y - Math.cos(camYaw) * inp.x, 0, Math.cos(camYaw) * -inp.y + Math.sin(camYaw) * inp.x);
+    const g = this.game; this.ix = inp.x; this.iy = inp.y; this.want.set(Math.sin(camYaw) * -inp.y - Math.cos(camYaw) * inp.x, 0, Math.cos(camYaw) * -inp.y + Math.sin(camYaw) * inp.x);
     if (inp.hit('jump')) this.buf = JUMP.buffer; if (inp.hit('attack')) this.abuf = .18; if (inp.hit('dash')) this.dbuf = .12; if (inp.hit('next')) this.cycle(1); if (inp.hit('prev')) this.cycle(-1);
-    this.jumpHeld = inp.held('jump'); const sp = inp.held('special'); if (!sp) this.lockSp = false; this.special(sp && !this.lockSp, inp.hit('special') && !this.lockSp, dt);
+    this.jumpHeld = inp.held('jump'); if (this.ride) return; const sp = inp.held('special'); if (!sp) this.lockSp = false; this.special(sp && !this.lockSp, inp.hit('special') && !this.lockSp, dt);
   }
   special(held, hit, dt) {
     const g = this.game, H = this.hero, no = () => { if (hit) { g.sound.play('no'); g.ui.noTide(); } };
@@ -64,6 +65,7 @@ export class Player {
   aim(range) { let best = range, a = null; for (const t of this.game.targets()) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = Math.hypot(dx, dz) - t.r, y = Math.atan2(dx, dz), w = this.want.lengthSq() > .1 ? Math.atan2(this.want.x, this.want.z) : this.yaw; if (d < best && Math.abs(wrapAngle(y - w)) < 1.5 && Math.abs(t.pos.y - this.pos.y) < 4) { best = d; a = y; } } if (a !== null) this.yaw = a; else if (this.want.lengthSq() > .1) this.yaw = Math.atan2(this.want.x, this.want.z); }
 
   step(dt) {
+    if (this.ride) return this.ride.slide(this, dt);
     const g = this.game, W = g.world; this.prev.copy(this.pos); this.landed = false; for (const k of ['coyote', 'buf', 'abuf', 'dbuf', 'dcd', 'inv', 'cloak', 'comboT', 'punch', 'cloud']) this[k] = Math.max(0, (this[k] || 0) - dt); for (const k in this.power) { this.power[k] -= dt; if (this.power[k] <= 0) delete this.power[k]; }
     if (!this.puff && !this.hover) this.tide = Math.min(100, this.tide + dt * 10 * (1 + .35 * this.sk('tide'))); this.tide = Math.max(0, this.tide);
     // Ride whatever we are standing on.
@@ -138,6 +140,7 @@ export class Player {
   draw(dt, alpha) {
     this.at.lerpVectors(this.prev, this.pos, alpha); this.vyaw += wrapAngle(this.yaw - this.vyaw) * (1 - Math.exp(-22 * dt)); const m = this.models[this.id], W = this.game.world; this.kickT = Math.max(0, (this.kickT || 0) - dt);
     m.g.position.copy(this.at); m.g.rotation.y = this.vyaw; m.g.visible = !(this.inv > 0 && this.inv < 1.2 && this.dash <= 0 && this.game.state === 'play' && this.punch <= 0 && Math.sin(this.inv * 38) > .35 && this.hp > 0 && this.inv > .3); const f = m.flash.value; f.w = damp(f.w, 0, 9, dt);
-    m.update(dt, { pos: this.at, vel: this.vel, yaw: this.vyaw, speed: Math.hypot(this.vel.x, this.vel.z), vy: this.vel.y, grounded: this.grounded, landed: this.landed, turn: this.turn, atk: this.atk, combo: this.combo, slam: this.slam > 0, dash: this.dash, hover: this.hover, charge: this.charge, punch: this.punch > .06, puff: this.puff, gulp: this.gulp = Math.max(0, (this.gulp || 0) - dt * 4.5), cloak: this.cloak > 0, under: (x, y, z) => W.under(x, y, z) });
+    if (this.ride) this.ride.pose(m, alpha);
+    m.update(dt, { pos: this.at, vel: this.vel, yaw: this.vyaw, speed: Math.hypot(this.vel.x, this.vel.z), vy: this.vel.y, grounded: this.grounded, landed: this.landed, turn: this.turn, atk: this.atk, combo: this.combo, slam: this.slam > 0, dash: this.dash, hover: this.hover, charge: this.charge, punch: this.punch > .06, puff: this.puff, gulp: this.gulp = Math.max(0, (this.gulp || 0) - dt * 4.5), cloak: this.cloak > 0, under: (x, y, z) => this.ride ? this.at.y : W.under(x, y, z) });
   }
 }

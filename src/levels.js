@@ -16,7 +16,7 @@ const PAL = {
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pearls: [6, 7] };
-const SPAN = ['cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
+const SPAN = ['slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; if (q[0] === 'root') q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(q[0] === 'root' && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -109,7 +109,7 @@ const reef = new Dive()
   .gap(36, 3, [['move', 5.4, 0, .4, 2.3, 10, 0, 3, 7.5], ['coral', 20.6, 1, 3.8, 2.1], ['bounceon', 20.6, 1, 3.8, 15], ['coral', 26.5, -1, 7.4, 2.2], ['coral', 32, 1, 5, 2], air(5.4, 0, .4, 15.4, 0, 3.4, 6), air(26.5, -1, 7.4, 32, 1, 5, 4)])
   .walk(34, 0, [...foes('spitter', [14, 5], [14, -5]), ...foes('scuttler', [18, 2], [20, -2]), ['cuda', 25, 0], ['hint', 2, 'cleaner'], ['cleaner', 22, 5], trail(6, 28, 7)], 10).gate(27).check()
   .gap(34, 4, [['coral', 5, 2, 1.4, 2.1], ['leaf', 10.2, -1.5, 2.8, 2], ['coral', 15.6, 1, 4.4, 2.1], ['bounceon', 15.6, 1, 4.4, 15], ['coral', 21.4, -1, 8.4, 2.2], ['coral', 27.4, 1, 6, 2], ['coral', 31.4, 0, 4.6, 1.6], air(5, 2, 1.4, 15.6, 1, 4.4, 6), air(21.4, -1, 8.4, 31.4, 0, 4.6, 6)])
-  .walk(24, 0, [['hint', 1, 'moray'], ['moray', 9, -7.6], ['moray', 16, 7.6], trail(4, 20, 6)]).check().down(8)
+  .walk(24, 0, [['hint', 1, 'moray'], ['moray', 9, -7.6], ['moray', 13, 7.6], ['slide', 20.4, 60, -5.4, 5.6, 'conch'], ['hint', 13, 'slide'], trail(4, 20, 6)]).check().down(8)
   .walk(26, 0, [...foes('razor', [8, 0], [18, 3]), ...foes('scuttler', [11, 3], [13, -3], [16, 0]), ['spitter', 21, -4], trail(5, 22, 6)])
   .down(9).walk(28, -1, [...foes('jelly', [12, -4], [15, 4], [18, 0]), ['moray', 24, -7.6], trail(5, 25, 7), ['coral', 20, 5.6, 2.3, 1.8], ['power', 20, 5.6, 3.5, 'rush']])
   .gap(40, 6, [['coral', 5, 0, .8, 2.2], ['leaf', 10.4, 2.5, 2, 2], ['leaf', 15.4, -1, 3.2, 2], ['coral', 21, 0, 4.6, 2.2], ['move', 26.4, -4, 5, 2.2, 0, 8, 0, 6], ['coral', 32.4, 0, 6, 2], ['coral', 37, 0, 6, 1.6], ['hint', -9, 'drift'], ['drift', 7, 24, 2.6], ['coral', 21.5, 6, 6.6, 1.5], ['moon', 21.5, 6, 7.8], air(5, 0, .8, 21, 0, 4.6, 9), air(27, 0, 5.4, 37, 0, 6, 5)]).check()
@@ -239,7 +239,7 @@ const mekong = new Dive()
   .walk(18, 0, [['jelly', 11, 0], trail(4, 15, 5)]).check().sky()
   .walk(18, 0, [trail(3, 15, 5), ['power', 9, 4, 1.2, 'rush']]).roof(13)
   .gap(36, -8, [['drift', 6, 30, 2.4], ['rock', 5, 0, .2, 2.1], ['rock', 10.8, -1.6, -.8, 2], ['log', 17, 0, -2, 6, 2.4, -15], ['rock', 23.4, 1.6, -3.4, 2], ['rock', 28.8, 0, -5.2, 2], ['rock', 33, 0, -6.6, 1.6], ['rock', 17.4, -6, -.4, 1.5], ['moon', 17.4, -6, .8], air(5, 0, .2, 33, 0, -6.6, 11)]).check()
-  .walk(66, 0, [['cavein', 8, 62], ['log', 21, -3.5, 1.2, 9, 1.6, 90], ['spike', 28, 0], ['spike', 33, 3.5], ['log', 40, 3.5, 1.2, 9, 1.6, 90], ['spike', 47, -3], ['spike', 52, 1], trail(5, 17, 4), trail(19, 24, 3, 4), trail(27, 36, 4, -4), trail(38, 43, 3, -4), trail(46, 60, 5, 3)])
+  .walk(66, 0, [['cavein', 8, 62], ['log', 21, -3.5, 1.2, 9, 1.6, 90], ['spike', 28, 0], ['spike', 33, 3.5], ['log', 40, 3.5, 1.2, 9, 1.6, 90], ['spike', 47, -3], ['spike', 52, 1], trail(5, 17, 4), trail(19, 24, 3, 4), trail(27, 36, 4, -4), trail(38, 43, 3, -4), trail(46, 60, 5, 3), ['slide', 63.2, 73.4, -5.4, 5.8, 'snail'], ['hint', 60, 'slide']])
   .down(10).walk(26, 0, [...foes('scuttler', [11, -3], [13, 3]), ['spitter', 18, 0], ['want', 7, -7.4], ...late(['cuda', 20, 4], ['cuda', 20, -4], ['hermit', 12, 0]), trail(5, 22, 6)], 10).gate(18).check()
   .gap(38, 6, [['rock', 5, -1, .4, 2.1], ['root', 6, -.6, .3, 15.4, 2.4, 2.4, 1.2, .9], ['rock', 16.8, 2.8, 2.5, 2], ['rock', 22.2, 0, 4, 2], ['move', 27.6, -3, 4.2, 2.2, 0, 6, 0, 6], ['rock', 33.6, 0, 5.4, 2], air(7, -.4, 1, 15, 2.2, 3, 5), air(22.2, 0, 4, 33.6, 0, 5.4, 5)])
   .walk(20, 0, [['jelly', 11, 2], trail(4, 17, 5)]).sky().check()

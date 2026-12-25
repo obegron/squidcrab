@@ -76,5 +76,7 @@ export const HINTS = {
   friend: 'Somebody friendly. Go up to them and press {attack}', want: 'Something is glowing off to the side. It may be what your friend is looking for',
   exit: 'Take your time. Leave through the rising water when you are ready, or pause to go back to any clam',
   beach: 'Take your time. Step into the light on the sand when you are ready, or pause to go back to any clam',
+  slide: 'An empty shell, and it goes all the way down. Walk in if you’d rather slide than jump',
+  ride: '{move} to steer up the walls and to go faster. {jump} to hop, {dash} to rush',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };
