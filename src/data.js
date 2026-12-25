@@ -79,6 +79,8 @@ export const HINTS = {
   road: 'You can drop down here, or stay high: the leaves make a road of their own',
   crack: 'Cracked rock, and something shines inside. Skadi’s slam opens it, and so does a full punch from Pavo',
   ledge: 'Too high to jump. Fugu can float up there: hold {special}',
+  search: 'It is looking for you. Wait behind the rocks until the light has gone by. Sepia’s ink hides you too',
+  raft: 'Hop the trunks, stay low under the boughs, and step aside for the snags',
   slide: 'An empty shell, and it goes all the way down. Walk in if you’d rather slide than jump',
   ride: '{move} to steer up the walls and to go faster. {jump} to hop, {dash} to rush',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',

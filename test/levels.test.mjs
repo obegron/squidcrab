@@ -13,7 +13,7 @@ for (const def of LEVELS) {
   for (const it of def.items) {
     const [k, s] = it; if (k === 'gate' && !foes.some(e => e[1] >= it[2] && e[1] <= it[3])) fail(`gate at ${s} guards nobody`);
     if ((FOES.includes(k) || k === 'check' || k === 'razor' || k === 'mimic' || k === 'mine' || k === 'moray') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
-    if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move', 'lava'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
+    if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move', 'lava', 'raft'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
   }
   for (const [k, s, , y, , h] of def.items) if (k === 'float' && y + h > def.surface - 3.5) fail(`lift at ${s} swims out of the water`);
   const caves = def.items.filter(i => i[0] === 'cave'); for (const [, s0, s1] of caves) for (let s = s0 + 2; s < s1 - 2; s += 1) for (const u of [-6, 0, 6]) { const q = path.P(s, u), y = roofY(path, q.x, q.z, { s, u }) - path.floor(s); if (y < 6) { fail(`cave roof at ${s.toFixed(0)} is only ${y.toFixed(1)} m up`); s = 1e9; break; } }
@@ -36,6 +36,10 @@ for (const def of LEVELS) {
   if (def.items.some(i => i[3] === 'late' && !def.items.some(g => g[0] === 'gate' && i[1] >= g[2] && i[1] <= g[3]))) fail('a second wave with no gate to call it');
   // Boulders need an open slope with room to step aside, going up all the way.
   for (const [k, s0, s1, lanes] of def.items) if (k === 'roll') { if (path.floor(s1) < path.floor(s0) + 2) fail(`boulders at ${s0} would have to roll uphill`); for (let s = s0; s <= s1; s++) if (path.gap(s) || path.width(s) < 7) { fail(`boulders at ${s0} have no room at ${s}`); break; } if (lanes.some(u => Math.abs(u) > 6.5)) fail(`boulders at ${s0} leave the path`); if (def.items.some(i => i[1] > s0 && i[1] < s1 && !['pearls', 'hint'].includes(i[0]))) fail(`something stands in the way of the boulders at ${s0}`); }
+  // The searching light: always a rock to run to, and nothing else going on.
+  for (const [k, s0, s1] of def.items) if (k === 'search') { const rocks = def.items.filter(i => i[0] === 'rock' && i[1] > s0 && i[1] < s1).map(i => i[1]).sort((a, b) => a - b), at = [s0, ...rocks, s1]; for (let i = 1; i < at.length; i++) if (at[i] - at[i - 1] > 10) fail(`no cover between ${at[i - 1].toFixed(0)} and ${at[i].toFixed(0)}`); if (foes.some(e => e[1] > s0 && e[1] < s1)) fail(`the light at ${s0} has company`); }
+  // Things in the way of the raft come one at a time, with time to land in between.
+  for (const [k, s, , , , len, , , things] of def.items) if (k === 'raft') things.forEach(([kind, d], i) => { if (d < 12 || d > len - 6 || (i && d - things[i - 1][1] < 9)) fail(`${kind} at ${d} on the raft at ${s.toFixed(0)} comes too soon`); });
   // Shells to slide down: both mouths on level ground clear of things, no gate or checkpoint order broken, and always downhill.
   for (const [k, s0, s1, u0, u1] of def.items) if (k === 'slide') {
     if (path.floor(s1) > path.floor(s0) - 4) fail(`slide at ${s0} doesn't go down`); if (def.items.some(i => i[0] === 'gate' && i[1] > s0 && i[1] < s1)) fail(`slide at ${s0} skips a gate`);

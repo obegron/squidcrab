@@ -44,7 +44,7 @@ Lantern Reef and the Mekong Caves each have an empty shell you can walk into and
 
 There is more than one way along. Where a cliff drops away you can often stay up on a road of leaves instead. Cracked boulders open to Skadi's slam or a full punch from Pavo, and some ledges are so high that only Fugu can float up to them. None of it is needed to finish a dive, but moon shells hide there.
 
-The ground has a say too. Near the end of the Cold Trench lava wells up and hardens into a staircase, on Deepwater Nine a pipe bursts and falls into a bridge, and in Kelp Forest, the Mekong Caves and Mirror Lake boulders come rolling down a slope. Step aside, jump them, or smash them.
+The ground has a say too. Near the end of the Cold Trench lava wells up and hardens into a staircase, on Deepwater Nine a pipe bursts and falls into a bridge, and in Kelp Forest, the Mekong Caves and Mirror Lake boulders come rolling down a slope. Step aside, jump them, or smash them. In the Drowned Forest you ride a raft of logs down a hundred metres of river, and early in the Cold Trench a lamp comes looking for you: stay in the shadow of the rocks.
 
 Once in a long while something comes down from above: a fishing lure, or a bird after a fish.
 
@@ -64,6 +64,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/slide.js`: the shell slides. `RIDES` lists the bends and what is in the way.
 - `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
 - `src/events.js`: the lava, the bursting pipe and the boulders (`lava`, `pipe` and `roll` in `src/levels.js`).
+- `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.
 - `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.

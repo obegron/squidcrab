@@ -18,7 +18,7 @@ export function platforms(path) {
   for (const it of path.def.items) {
     if (it[5] === 'road' || it[5] === 'ledge') continue; // extra routes, proved on their own
     const [k, s, u, y] = it, w = path.P(s, u), p = { it, k, s, u, r: it[4], pts: [[w.x, y, w.z]], lift: 0 };
-    if (k === 'log') p.r = it[5] / 2; else if (k === 'move') { const e = path.P(s + it[5], u + it[6]); p.pts.push([e.x, y + it[7], e.z]); p.s1 = s + it[5]; }
+    if (k === 'log') p.r = it[5] / 2; else if (k === 'move' || k === 'raft') { const e = path.P(s + it[5], u + it[6]); p.pts.push([e.x, y + it[7], e.z]); p.s1 = s + it[5]; }
     else if (k === 'float') { p.enter = p.pts; p.pts = [...p.pts, [w.x, y + it[5], w.z]]; } // you board it low and may leave it anywhere on the way up
     else if (k === 'root' || k === 'pipe') { p.pts = rootPoints(path, it); p.r = it[8]; p.s1 = it[4]; } else if (k === 'bounce') { p.pts = [[w.x, path.floor(s), w.z]]; p.r = 1.6; p.lift = it[3] ** 2 / (2 * G); }
     else if (!['rock', 'knot', 'coral', 'leaf', 'lava'].includes(k)) continue;
