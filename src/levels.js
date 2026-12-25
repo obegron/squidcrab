@@ -11,12 +11,13 @@ const PAL = {
   rig: { ink: .13, deep: 0x04181c, mid: 0x1c5c62, glow: 0xc8ecd4, sun: 0xffe0b0, sunI: 2.2, amb: .85, fog: .0145, sandA: 0x8c8a74, sandB: 0x55594c, rock: 0x4a5250, moss: 0x5a6a50, sunDir: [-.3, 1, -.45], sunSeen: [-.3, .5, -1], rays: .8, caustic: .55, web: [.8, .7] },
   river: { ink: .16, deep: 0x141a08, mid: 0x7d7c26, glow: 0xfff0b0, sun: 0xffeec4, sunI: 3.4, amb: 1.05, fog: .0128, sandA: 0xc8a468, sandB: 0x846038, rock: 0x5a4028, moss: 0x55702a, sunDir: [.38, 1, -.5], sunSeen: [.34, .42, -1], rays: 1, caustic: 1.15, web: [.85, .55] },
   reef: { ink: .34, deep: 0x05397c, mid: 0x1390bd, glow: 0xbdf0fb, sun: 0xfff2d2, sunI: 2.7, amb: .85, fog: .0112, sandA: 0xdcbf8c, sandB: 0xb08f62, rock: 0x86646c, moss: 0xa85a74, sunDir: [.35, 1, -.2], caustic: 1.15, web: [1.15, .45], far: 1 },
+  fjord: { ink: .24, deep: 0x04242e, mid: 0x1d6f74, glow: 0xc4ecdc, sun: 0xffe6bc, sunI: 2.9, amb: .85, fog: .0125, sandA: 0x9a9a8c, sandB: 0x5e6460, rock: 0x6c727a, moss: 0x4f6a32, sunDir: [-.5, .72, -.5], sunSeen: [-.5, .36, -.8], rays: .8, caustic: .8, web: [.9, .5], skyA: 0x2f74bc, skyB: 0xd2e4ec },
   trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
-const SPAN = ['roll', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
+const SPAN = ['rapids', 'roll', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -274,6 +275,28 @@ const lake = new Dive()
   .end({ id: 'lake', name: 'Mirror Lake', blurb: 'Fresh water on top, salt below, and a line between them like glass.', boss: 'barracuda', bossName: 'Old Silver', after: 'reef', litter: { bottle: 1 }, pal: PAL.lake, surface: 40, salt: -5, hills: 1, pitch: .22, seed: 211, arena: 23, unlock: null,
     turns: [[60, 0], [70, -45], [80, 70], [80, -65], [80, 65], [80, -60], [80, 65], [80, -65], [80, 55], [60, -20]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, reef, lake, rig, trench];
+// The bottom of a fast river, high above the fjord it falls into. The river has a surface of its own, ten metres up. Things in `rapids` are [kind, metres in, metres to the right].
+const fjord = new Dive()
+  .walk(36, -2, [trail(6, 20, 6), ['hint', 26, 'rapids']])
+  .walk(86, -18, [['stream', -6, 80, 6.5], ['rapids', 0, 82, [['stone', 13, 2.6], ['stone', 25, -3.2], ['salmon', 25, 2.4], ['trunk', 38, 0], ['stone', 51, 0], ['salmon', 62, -3], ['salmon', 62, 3.2], ['stone', 73, -2], ['stone', 73, 4.6]]], trail(9, 17, 4, -2), trail(21, 29, 4, 2.4), air(35, 0, .8, 41, 0, .8, 4), trail(46, 56, 5, -4), trail(59, 66, 4, 0), trail(70, 78, 4, 1.4)], 8)
+  .walk(30, 0, [...foes('scuttler', [15, -3], [18, 3]), ['cuda', 21, 0], ['want', 24, -6.2], trail(8, 26, 6), ['power', 12, 5, 1.2, 'shield']], 9.5).check()
+  .down(7)
+  .walk(22, -1, [['scuttler', 12, 2], trail(5, 18, 5), ...crack(13, -5.6)])
+  .gap(34, -6, [['rock', 5, 0, .2, 2.1], ['log', 11.4, -1, -.6, 5.4, 2.3, 14], ['move', 17.6, 3, -1.6, 2.2, 0, -6, 0, 6], ['rock', 24, 0, -3, 2.1], ['rock', 29.8, 1, -4.4, 1.9], ['rock', 17.4, -7, .6, 1.5], ['moon', 17.4, -7, 1.8], air(5, 0, .2, 29.8, 1, -4.4, 9)]).check()
+  .walk(18, -1, [['cuda', 12, 2], trail(4, 15, 4)])
+  .walk(102, -24, [['stream', 3, 96, 7.5], ['rapids', 6, 99, [['trunk', 12, 0], ['stone', 24, -2.6], ['stone', 24, 2.8], ['salmon', 35, 0], ['trunk', 46, 0], ['stone', 58, -4.2], ['stone', 58, 4.2], ['salmon', 58, 0], ['trunk', 70, 0], ['stone', 82, 1.6], ['salmon', 82, -3.2]]], air(15, 0, .8, 21, 0, .8, 4), trail(27, 33, 4, 0), trail(38, 45, 4, 3), air(49, 0, .8, 55, 0, .8, 4), trail(61, 68, 4, 0), air(73, 0, .8, 79, 0, .8, 4), trail(84, 94, 5, 5)], 8)
+  .walk(30, 0, [...foes('scuttler', [13, -4], [13, 4], [17, 0]), ['spitter', 19, -4], ['cuda', 20, 3], ['want', 9, 6], trail(5, 26, 6), ['power', 23, -5, 1.2, 'magnet']], 10).gate(22).check()
+  .walk(38, -6, [['stream', 4, 44, 6.5], ['rapids', 4, 37, [['stone', 8, -2], ['trunk', 19, 0]]], trail(4, 12, 4, 2.4), air(21, 0, .8, 25, 0, .8, 3), trail(32, 37, 4)], 8)
+  .down(44)
+  .walk(50, -4, [['pearls', 4, 0, 15, 0, 9, 33, 9], ['cuda', 34, -3], ['jelly', 38, 4], trail(24, 46, 7)], 11).check()
+  .walk(34, -5, [...foes('scuttler', [12, -4], [15, 4]), ['urchin', 21, 0], ['spitter', 26, -4], trail(5, 30, 8), ...ledge(15, 6.6)], 10.5).gate(25)
+  .gap(36, 4, [['rock', 5, 0, .3, 2.1], ['float', 11.6, 0, -.6, 2.2, 4.6], ['rock', 18.4, -1.6, 3.2, 2], ['log', 24.6, 0, 3.4, 5.6, 2.3, -16], ['rock', 31, 1, 4, 2], air(18.4, -1.6, 3.2, 31, 1, 4, 6)]).check()
+  .walk(26, 0, [['cuda', 11, 3], ['cuda', 14, -3], ['want', 21, 6.2], trail(4, 22, 6)])
+  .down(13)
+  .walk(32, -2, [...foes('jelly', [12, 4], [15, -4]), ['urchin', 20, 2], ['spitter', 24, 0], ...late(['scuttler', 14, 5], ['scuttler', 14, -5], ['cuda', 20, -3]), trail(5, 28, 7), ['power', 25, 5, 1.2, 'rush']], 10).gate(24).check()
+  .end({ id: 'fjord', name: 'Storfossen', blurb: 'Snowmelt, white water, and one very long drop to the fjord.', boss: 'wolffish', bossName: 'Old Steinbit', after: 'river', shore: true, wild: true, litter: { can: 1, bag: 1 }, pal: PAL.fjord, surface: -84, hills: .35, pitch: .2, seed: 307, arena: 22, unlock: null,
+    turns: [[34, 0], [60, 38], [80, -52], [90, 48], [90, -44], [90, 40], [60, -14], [60, 0], [90, 44], [90, -40]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, reef, lake, rig, trench];
 /** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

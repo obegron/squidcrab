@@ -42,8 +42,8 @@ export function litter(W, geo) {
   };
   W.litter = []; for (const k in L) for (let i = 0; i < L[k]; i++) {
     const K = kinds[k]; for (let tries = 0; tries < 60; tries++) {
-      const s = lerp(12, p.len - p.R - 6, (i + r() * .9 + .05) / L[k]), w = p.width(s), u = (r() < .5 ? -1 : 1) * lerp(2.6, w - .6, r()), q = p.P(s, u), y = W.ground(q.x, q.z), dry = W.def.shore ? y - D : -9;
-      if (p.gapMask(s) > 0 || W.normal(q.x, q.z).y < .86 || W.solid.some(c => c.r && Math.hypot(c.x - q.x, c.z - q.z) < c.r + 1.2)) continue; if (W.def.shore && (K.float ? dry > -4 : k !== 'can' && (dry < -3.5 || dry > 3.4)) && tries < 50) continue; if (K.float && dry > -3.5) break;
+      const s = lerp(12, p.len - p.R - 6, (i + r() * .9 + .05) / L[k]), w = p.width(s), u = (r() < .5 ? -1 : 1) * lerp(2.6, w - .6, r()), q = p.P(s, u), y = W.ground(q.x, q.z), dry = W.def.shore && !W.wild ? y - D : -9;
+      if (p.gapMask(s) > 0 || W.normal(q.x, q.z).y < .86 || W.solid.some(c => c.r && Math.hypot(c.x - q.x, c.z - q.z) < c.r + 1.2)) continue; if (W.def.shore && !W.wild && (K.float ? dry > -4 : k !== 'can' && (dry < -3.5 || dry > 3.4)) && tries < 50) continue; if (K.float && dry > -3.5) break;
       const me = W.mesh(geo(K.g || k), K.m(i), q.x, y + (K.y || 0), q.z, 0, K.s * (.9 + r() * .2)); if (K.cols) me.material.color.set(K.cols[i % 5]); W.litter.push({ k, s, u, me });
       if (K.float) { const h = 1.8 + r() * 2.4, o = r() * 6; me.renderOrder = 3; W.anim.push(() => { const t = W.t; me.position.set(q.x + Math.sin(t * .13 + o) * 1.8, y + h + Math.sin(t * .37 + o) * .5, q.z + Math.cos(t * .11 + o) * 1.8); me.rotation.set(Math.sin(t * .3 + o) * .4, t * .12 + o, Math.cos(t * .23) * .35); }); }
       else { const n = W.normal(q.x, q.z), up = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), n); me.quaternion.setFromAxisAngle(V(0, 1, 0), r() * 6.28).premultiply(up); } break;

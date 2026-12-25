@@ -77,7 +77,7 @@ export class Path {
     let h = h0 + base + (a < w + 8 ? this.hill(x, z, n.s) * (1 - smooth(w, w + 8, a)) : 0) + (fbm(x * .11, 1.7, z * .11, 3) * .55 + noise3(x * .5, 4, z * .5) * .07) * flat;
     if (e > 0 && this.def.open) h += smooth(0, 4.5, e) * 6.6 + e * .07 + fbm(x * .06, 9, z * .06, 3) * 2.4 * smooth(3, 9, e) + smooth(24, 42, e) * 10; // a bank too high to climb, then open forest floor
     else if (e > 0) h += smooth(0, 5, e) * 8.5 + e * .55 + Math.abs(fbm(x * .07, 9, z * .07, 4)) * 15 * smooth(1, 9, e);
-    if (this.def.shore) { // on land the sea side falls away to the water; the land side keeps a bank of dunes
+    if (this.def.shore && !this.def.wild) { // on land the sea side falls away to the water; the land side keeps a bank of dunes
       const S = this.def.surface, dry = smooth(S - 1.5, S + 1.2, base); if (dry > 0) {
         let sea = n.u < 0 ? 1 : 0; if (n.s > this.len - .1) { const p = this.pts[this.pts.length - 1], q = (x - p.x) * Math.cos(p.a) + (z - p.z) * Math.sin(p.a); sea = smooth(.45, -.25, q / (a || 1)); }
         if (sea > 0) { const e0 = lerp(-5, 1.6, Math.max(smooth(S + 3, S + 5.5, base), smooth(this.len - this.R - 6, this.len - this.R + 2, n.s))), t = lerp(base, S - 1.4, smooth(0, 9.5, e - e0)) - Math.max(0, e - e0 - 6) * .17 + h0 * .5 * smooth(4, 12, e) + (fbm(x * .11, 1.7, z * .11, 3) * .4 + noise3(x * .5, 4, z * .5) * .05) * flat; h = lerp(h, t, dry * sea); }

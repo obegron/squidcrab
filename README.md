@@ -31,26 +31,27 @@ The controls follow whatever you last used. It runs best on recent high-end phon
 | 3 | Mangrove Roots | Mudjaw | Kelp Forest |
 | 4 | The Drowned Forest | Poraquê | Mangrove Roots |
 | 5 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
-| 6 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 7 | Mirror Lake | Old Silver | Lantern Reef |
-| 8 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 9 | The Cold Trench | Anglermaw | All the others |
+| 6 | Storfossen | Old Steinbit | The Drowned Forest |
+| 7 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 8 | Mirror Lake | Old Silver | Lantern Reef |
+| 9 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 10 | The Cold Trench | Anglermaw | All the others |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
-Anglermaw swallowed the lamp that lit the trench, and eight splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
+Anglermaw swallowed the lamp that lit the trench, and splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
 
 Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
 
 There is more than one way along. Where a cliff drops away you can often stay up on a road of leaves instead. Cracked boulders open to Skadi's slam or a full punch from Pavo, and some ledges are so high that only Fugu can float up to them. None of it is needed to finish a dive, but moon shells hide there.
 
-The ground has a say too. Near the end of the Cold Trench lava wells up and hardens into a staircase, on Deepwater Nine a pipe bursts and falls into a bridge, and in Kelp Forest, the Mekong Caves and Mirror Lake boulders come rolling down a slope. Step aside, jump them, or smash them. In the Drowned Forest you ride a raft of logs down a hundred metres of river, and early in the Cold Trench a lamp comes looking for you: stay in the shadow of the rocks.
+The ground has a say too. Near the end of the Cold Trench lava wells up and hardens into a staircase, on Deepwater Nine a pipe bursts and falls into a bridge, and in Kelp Forest, the Mekong Caves and Mirror Lake boulders come rolling down a slope. Step aside, jump them, or smash them. In the Drowned Forest you ride a raft of logs down a hundred metres of river, and early in the Cold Trench a lamp comes looking for you: stay in the shadow of the rocks. Storfossen is a Norwegian river that washes you along its bed, past stones you can shelter behind and salmon on their way up, and then over a waterfall into the fjord.
 
 Once in a long while something comes down from above: a fishing lure, or a bird after a fish.
 
 Beating a boss doesn't end the dive. You can stay, go back to any clam from the pause menu to pick up what you missed, and leave through the rising water (a light on the sand, at the Tideline) when you are done.
 
-Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when the other eight bosses are beaten, and the story ends when all nine are. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
+Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when all the other bosses are beaten, and the story ends when Anglermaw is too. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
 
 Some creatures live in one place only: the snail crab of the Mekong hides behind its shell, Mirror Lake has a fish you can see through, and not every clam in the Cold Trench is a clam. Lantern Reef has morays and a fish that heals the others, and on Deepwater Nine there are old mines to knock about and a robot that keeps watch. Part of the Mekong cave falls in behind you.
 
@@ -58,15 +59,16 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the nine levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the ten levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides. `RIDES` lists the bends and what is in the way.
 - `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
 - `src/events.js`: the lava, the bursting pipe and the boulders (`lava`, `pipe` and `roll` in `src/levels.js`).
+- `src/fjord.js`: Storfossen. The river has a sloping surface of its own (`River`), a current with things in it (`rapids`) and the waterfall (`Fall`).
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.
-- `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
+- `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`, `src/bosses4.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.

@@ -5,11 +5,11 @@ export const TALES = {
   start: [
     [null, 'Long ago, the deepest trench in the sea had a moon of its own. The crabs who lived there called it the lamp, and nobody was ever afraid of the dark.', 'lamp'],
     [null, 'Then Anglermaw came. It already had a light, but it wanted a bigger one. So it swallowed the lamp whole.', 'swallow'],
-    [null, 'The lamp was too bright to keep down. Eight splinters broke off and floated up into other waters. Whoever a splinter found began to grow, and to forget.', 'splinters'],
+    [null, 'The lamp was too bright to keep down. It cracked, and splinters broke off and floated up into other waters. Whoever a splinter found began to grow, and to forget.', 'splinters'],
     [null, 'Skadi was the smallest crab in the trench. She followed the light up, one ledge at a time. Now she is big enough to go and get it back.', 'skadi'],
   ],
   end: [
-    [null, 'Eight splinters and one lamp. They fitted together as if they had never been apart.', 'whole'],
+    [null, 'All those splinters, and one lamp. They fitted together as if they had never been apart.', 'whole'],
     [null, 'In the deepest trench in the sea, two sisters and a crowd of very small crabs looked up. Nobody was afraid of the dark.', 'home'],
   ],
   after: [[null, 'And up above, the monsters woke up small, and a little embarrassed. The baron has gone back to gardening. Tove says that he’s doing quite well.', 'small']],
@@ -65,10 +65,16 @@ export const SCENES = {
     outro: [['boss', 'I kept it running. In case they came back. They never said that they weren’t coming back.', 'light'], ['crab', 'You did a good job. You can stop now.'], ['puffer', 'I’ll blow the whistle. Fweeee!']],
     lore: 'The Old Roughneck learned every valve by watching the divers. When they left, he took all the shifts himself.',
   },
+  fjord: {
+    intro: [[null, 'Storfossen. High in the north the snow melts, and all of it is in a hurry to get to the sea.', 'fly'], ['cuttle', 'It’s very fast, and it’s very cold.'], ['mantis', 'And it only goes one way.'], ['puffer', 'What’s that roaring, further down?'], ['crab', 'Hold on to something. No, not to me.']],
+    taunt: 'I have bitten stone for a hundred years. You look softer.', small: 'Old Steinbit',
+    outro: [['boss', 'It got stuck between two teeth. I have been in such a bad mood.', 'light'], ['crab', 'You bit through a cliff.'], ['boss', 'It was a very bad mood.'], ['puffer', 'Can we go down the waterfall again?']],
+    lore: 'Old Steinbit kept the fjord tidy, one shell at a time. Then a splinter lodged between its teeth, and it could not stop biting.',
+  },
   trench: {
-    intro: [[null, 'The Cold Trench. All eight splinters are humming, and all of them point down.', 'fly'], ['crab', 'I was hatched on that ledge. It looked bigger.'], ['puffer', 'It’s very dark. I’m not scared. I’m just round.'], ['mantis', 'We go in together, and we come out together.'], ['crab', 'Then let’s go and turn the light back on.']],
+    intro: [[null, 'The Cold Trench. All the splinters are humming, and all of them point down.', 'fly'], ['crab', 'I was hatched on that ledge. It looked bigger.'], ['puffer', 'It’s very dark. I’m not scared. I’m just round.'], ['mantis', 'We go in together, and we come out together.'], ['crab', 'Then let’s go and turn the light back on.']],
     taunt: 'Little crab. Did you come back to look at my light?', small: 'Anglermaw',
-    outro: [['boss', 'It was so bright. I only wanted to see what was down here with me.', 'light'], ['crab', 'We were. We always were. You could have asked.'], [null, 'The lamp rolls out onto the sand, cracked in eight places. Skadi has a piece for every one of them.', 'light']],
+    outro: [['boss', 'It was so bright. I only wanted to see what was down here with me.', 'light'], ['crab', 'We were. We always were. You could have asked.'], [null, 'The lamp rolls out onto the sand, cracked all over. Skadi has a piece for every crack.', 'light']],
     lore: 'Anglermaw had never once seen its own home. It swallowed the lamp to find out who else was there.',
   },
 };
@@ -100,6 +106,9 @@ export const FRIENDS = {
   rig: { id: 'otto', name: 'Otto', kind: 'Little octopus in a big helmet', type: 'find', thing: 'Brass keys', one: 'Brass key',
     hi: [['friend', 'Halt! Diver on duty! Ha, no, it’s only me. I found the helmet.'], ['friend', 'Grandpa runs the machines. He hasn’t slept since the divers left, and he won’t listen to me.'], ['friend', 'There are three brass keys that lock the pumps. If you find them, I can turn it all off, and he can go to bed.']],
     wait: 'Three keys. Grandpa hides them in corners, and then he forgets which corners.', done: [['friend', 'Click. Click. Click. Do you hear that?'], ['crab', 'I don’t hear anything.'], ['friend', 'I know! Isn’t it wonderful?']], after: 'Grandpa snores. It’s louder than the pumps were.' },
+  fjord: { id: 'fia', name: 'Fia', kind: 'Dipper, a bird who walks under water', type: 'find', thing: 'Silver brooches', one: 'Silver brooch',
+    hi: [['friend', 'Mind the edge! Well, there isn’t one. It’s edge all the way down.'], ['friend', 'The spring flood took my best silver off the line. Three brooches! And there’s dancing on the seventeenth of May.'], ['friend', 'They’ll be where the water is quiet. I’d fly down myself, but I’m holding on to this stone. I’ll meet you at the bottom.']],
+    wait: 'Silver shines, even under a river. Look where the river stops for breath.', done: [['friend', 'All three! Listen to them jingle!'], ['mantis', 'Isn’t it hard to dance under water?'], ['friend', 'You go round slowly, and nobody hears you sing.']], after: 'Hipp, hipp! No, don’t shout hurra yet. You have to wait for the third hipp.' },
   trench: { id: 'eira', name: 'Eira', kind: 'Skadi’s little sister', type: 'free', thing: 'Hatchlings freed', one: 'Hatchling freed',
     hi: [['friend', 'Skadi? You got big!'], ['crab', 'Eira! You stayed. All this time, in the dark.'], ['friend', 'Somebody had to look after the little ones. But three of them went towards the angler’s light, and now they’re in its cages.'], ['crab', 'Then we’ll start with them.']],
     wait: 'The cages have a pale light in them. That’s how it catches you.', done: [['friend', 'All three! They want to know if you’re the crab from the story.'], ['crab', 'Which story?'], ['friend', 'The one where somebody comes back.']], after: 'When the lamp is lit, I’m going to look at everything. Twice.' },

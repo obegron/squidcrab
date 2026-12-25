@@ -42,6 +42,7 @@ export const GIFTS = {
   reef: { name: 'Venom', text: 'The third hit of a combo poisons.' },
   lake: { name: 'Silver scale', text: 'A dash keeps you safe for twice as long.' },
   rig: { name: 'Brass helmet', text: 'One more heart.' },
+  fjord: { name: 'Wolffish tooth', text: 'The third hit of any combo cracks boulders and bites through armour.' },
   trench: { name: 'The lantern', text: 'Every pearl is worth two.' },
 };
 /** Colours for the heroes, earned with full sets of moon shells. */
@@ -81,6 +82,7 @@ export const HINTS = {
   ledge: 'Too high to jump. Fugu can float up there: hold {special}',
   search: 'It is looking for you. Wait behind the rocks until the light has gone by. Sepia’s ink hides you too',
   raft: 'Hop the trunks, stay low under the boughs, and step aside for the snags',
+  rapids: 'The river has you. Steer round the stones or rest behind them, like the trout do, and hop the trunks',
   slide: 'An empty shell, and it goes all the way down. Walk in if you’d rather slide than jump',
   ride: '{move} to steer up the walls and to go faster. {jump} to hop, {dash} to rush',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',

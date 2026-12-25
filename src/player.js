@@ -24,7 +24,7 @@ export class Player {
     const m = this.models[id]; m.g.visible = true; m.cloak = old.cloak; if (m.legs) for (const l of m.legs) l.foot = null;
   }
   /** Is most of the hero out of the water? */
-  dry() { const W = this.game.world; return !!W?.shore && this.pos.y > W.def.surface - .9; }
+  dry() { const W = this.game.world; return !!W?.shore && !W.wild && this.pos.y > W.def.surface - .9; }
   /** Swimmers can't cross land. The walker you used last takes over, and your choice of hero for next time isn't touched. */
   ashore(quiet) { if (this.hero.land) { this.landId = this.id; return; } const was = this.hero.name, L = this.game.save.s.heroes; this.swap(L.includes(this.landId) ? this.landId : 'crab'); this.game.ui.hero(); if (quiet) return; this.game.sound.play('swap'); T.copy(this.pos).y += .8; this.game.gfx.parts.burst(T, 16, { speed: 5, size: .3, color: this.hero.color, life: .5 }); this.game.ui.toast(`${was} can’t leave the water. ${this.hero.name} takes over`); }
   /** Caught by a big wave. */
@@ -70,7 +70,7 @@ export class Player {
     if (!this.puff && !this.hover) this.tide = Math.min(100, this.tide + dt * 10 * (1 + .35 * this.sk('tide'))); this.tide = Math.max(0, this.tide);
     // Ride whatever we are standing on.
     if (this.on) { this.pos.x += this.on.dx || 0; this.pos.y += this.on.dy || 0; this.pos.z += this.on.dz || 0; this.on.rider = true; }
-    for (const c of W.streams) if (this.s > c.s0 && this.s < c.s1 && this.dash <= 0) { const a = W.path.at(this.s).a, k = c.v * Math.min(1, (this.s - c.s0) / 3, (c.s1 - this.s) / 3) * (this.on ? .3 : 1) * dt; /* a foothold breaks the current */ this.pos.x += (c.side ? Math.cos(a) : Math.sin(a)) * k; this.pos.z += (c.side ? Math.sin(a) : -Math.cos(a)) * k; }
+    for (const c of W.streams) if (this.s > c.s0 && this.s < c.s1 && this.dash <= 0) { const a = W.path.at(this.s).a, k = c.v * W.lee(this.s, this.u, this.pos.y) * Math.min(1, (this.s - c.s0) / 3, (c.s1 - this.s) / 3) * (this.on ? .3 : 1) * dt; /* a foothold breaks the current */ this.pos.x += (c.side ? Math.cos(a) : Math.sin(a)) * k; this.pos.z += (c.side ? Math.sin(a) : -Math.cos(a)) * k; }
     for (const j of W.jets) if (j.on && this.dash <= 0) { const x = this.pos.x - j.x, z = this.pos.z - j.z, f = x * j.dx + z * j.dz, q = Math.abs(-x * j.dz + z * j.dx); if (f > 0 && f < j.len && q < 1.15 && Math.abs(this.pos.y + .6 - j.y) < 1.5) { const k = 1 - f / j.len * .5; this.vel.x = damp(this.vel.x, j.dx * 19 * k, 22, dt); this.vel.z = damp(this.vel.z, j.dz * 19 * k, 22, dt); this.charge = 0; } }
     const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
     if (this.dbuf > 0 && this.dcd <= 0 && !this.slam && (this.grounded || this.adash > 0 || this.power.rush)) {
@@ -88,14 +88,15 @@ export class Player {
       if (!this.jumpHeld && this.vel.y > 3.5 && this.cut) { this.vel.y *= .52; this.cut = false; }
       this.hover = false; if (this.slam) { this.slam += dt; if (this.slam > .42) this.vel.y = -27; else if (this.vel.y < 0) this.vel.y = -1; }
       else if (this.puff) { this.vel.y = damp(this.vel.y, this.pos.y > this.puffY + 5.2 ? 0 : 2.9, 5, dt); }
-      else { if (this.id === 'cuttle' && this.jumpHeld && !(W.shore && this.pos.y > W.def.surface - .6) && this.vel.y < 0 && !this.grounded && this.tide > 0 && this.air > .3) { this.hover = true; this.tide -= dt * 26; this.vel.y = damp(this.vel.y, -.9, 14, dt); if (Math.random() < .2) g.gfx.parts.emit(this.pos.x, this.pos.y + .5, this.pos.z, 0, -2, 0, .16, 0xffffff, .6, 1); } else this.vel.y = Math.max(-19, this.vel.y - JUMP.gravity * (this.pos.y < W.salt ? BUOY : 1) * (this.vel.y < 0 ? 1.12 : 1) * dt); }
+      else { if (this.id === 'cuttle' && this.jumpHeld && !(W.shore && !W.wild && this.pos.y > W.def.surface - .6) && this.vel.y < 0 && !this.grounded && this.tide > 0 && this.air > .3) { this.hover = true; this.tide -= dt * 26; this.vel.y = damp(this.vel.y, -.9, 14, dt); if (Math.random() < .2) g.gfx.parts.emit(this.pos.x, this.pos.y + .5, this.pos.z, 0, -2, 0, .16, 0xffffff, .6, 1); } else this.vel.y = Math.max(-19, this.vel.y - JUMP.gravity * (this.pos.y < W.salt ? BUOY : 1) * (this.vel.y < 0 ? 1.12 : 1) * dt); }
       for (const v of W.vents) if (Math.hypot(v.x - this.pos.x, v.z - this.pos.z) < v.r && this.pos.y > v.y - .5 && this.pos.y < v.y + v.h) { if (!this.grounded || this.jumpHeld) { this.vel.y = damp(this.vel.y, 8.5, 9, dt); this.jumps = 1; this.adash = 1; } }
     }
     this.pos.addScaledVector(this.vel, dt); const was = this.grounded, vy = this.vel.y; let on = W.resolve(this), floor = false; const gy = W.ground(this.pos.x, this.pos.z);
     if (this.pos.y <= gy + (was && !this.on && this.vel.y <= 0 ? .38 : 0)) { const n = W.normal(this.pos.x, this.pos.z, T); if (n.y > .62) { if (this.vel.y <= 0 || this.pos.y < gy) { this.pos.y = gy; if (this.vel.y <= 0) floor = true; } } else if (this.pos.y < gy) { const k = (gy - this.pos.y) * n.y; this.pos.addScaledVector(n, k); const vn = this.vel.dot(n); if (vn < 0) this.vel.addScaledVector(n, -vn); this.side = { nx: n.x, nz: n.z, top: W.ground(this.pos.x - n.x * 1.3, this.pos.z - n.z * 1.3), flat: W.normal(this.pos.x - n.x * 1.6, this.pos.z - n.z * 1.6, F).y > .62 }; } }
+    if (W.river?.in(this.s, this.pos.y)) { const y = W.river.y(this.s) - 1.6; if (this.pos.y > y) { this.pos.y = y; this.vel.y = Math.min(0, this.vel.y); } }
     if (W.shore) { // through the surface, one way or the other
-      const up = this.pos.y > W.def.surface - .5; if (up !== this.wasUp && this.wasUp !== undefined && Math.abs(this.vel.y) > 3) { g.sound.play('splash'); T.copy(this.pos).setY(W.def.surface + .15); g.gfx.parts.burst(T, 26, { speed: 5, size: .3, kind: 1, life: .9, up: 3, spread: .8 }); g.gfx.rings.spawn(T, .3, 2.6, .6, 0xdff6ff, { y: 0 }); } this.wasUp = up;
-      if (up && this.puff) this.unpuff(); if (this.grounded && !this.hero.land && this.dry()) this.ashore(); else if (this.grounded && this.hero.land && this.dry()) this.landId = this.id;
+      const up = this.pos.y > W.def.surface - .5; if (up !== this.wasUp && this.wasUp !== undefined && Math.abs(this.vel.y) > 3) { g.sound.play('splash'); T.copy(this.pos).setY(W.def.surface + .15); g.gfx.parts.burst(T, 26, { speed: 5, size: .3, kind: 1, life: .9, up: 3, spread: .8 }); g.gfx.rings.spawn(T, .3, 2.6, .6, 0xdff6ff, { y: 0 }); } if (W.wild && !up && this.wasUp) this.vel.y *= .45; this.wasUp = up;
+      if (up && this.puff && !W.wild) this.unpuff(); if (this.grounded && !this.hero.land && this.dry()) this.ashore(); else if (this.grounded && this.hero.land && this.dry()) this.landId = this.id;
     } else if (this.pos.y > W.def.surface - 1.6) { this.pos.y = W.def.surface - 1.6; this.vel.y = Math.min(0, this.vel.y); }
     if (W.lid) { const y = W.roof(this.pos.x, this.pos.z) - 1.7; if (this.pos.y > y) { this.pos.y = y; this.vel.y = Math.min(0, this.vel.y); } }
     // Ledge forgiveness: if you just missed the lip and are still pushing, you get the lip.
@@ -119,7 +120,7 @@ export class Player {
     const reach = this.id === 'cuttle' ? 2.3 : 1.45, hits = this.id === 'mantis' && this.sk('tap') ? 2 : 1;
     while (this.done < hits && this.atk > .22 + this.done * .3) {
       F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); T.copy(this.pos).addScaledVector(F, reach).y += .75; let d = this.hero.dmg * (last ? 1.7 : 1); if (last && this.id === 'crab' && this.sk('pincer')) d *= 2; if (this.mirror && this.cloak > 0) d *= 3;
-      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && this.id !== 'mantis', toxin: last && g.gift('reef') }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
+      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && (this.id !== 'mantis' || g.gift('fjord')), smash: last && g.gift('fjord'), toxin: last && g.gift('reef') }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
     }
     if (this.atk >= 1) { this.atk = -1; this.combo = (this.combo + 1) % 3; this.comboT = .4; if (last) this.comboT = 0; }
   }
