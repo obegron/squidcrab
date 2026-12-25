@@ -4,10 +4,11 @@ import { std, aqua, U } from './gfx.js';
 import { rng, noise3, clamp, lerp, damp, smooth } from './path.js';
 import { make, merge, paint, tube, warp, V } from './flora.js';
 
-const col = c => new THREE.Color(c), YEL = 0xe0a21a, ORA = 0xd05a1c, GRY = 0x7f8a8c, RED = 0xb83020, RUST = 0x7a3414, DARK = 0x2a2420;
+const col = c => new THREE.Color(c);
+export const YEL = 0xe0a21a, ORA = 0xd05a1c, GRY = 0x7f8a8c, RED = 0xb83020, RUST = 0x7a3414, DARK = 0x2a2420;
 /** Paint, with rust coming through it. */
-const steel = (g, base, wear = .1) => paint(g, (x, y, z) => { const n = noise3(x * 1.1 + 9, y * 1.1, z * 1.1) * .7 + noise3(x * 4, y * 4, z * 4) * .4; return col(base).lerp(col(RUST), smooth(wear, wear + .25, n)).lerp(col(DARK), smooth(wear + .3, wear + .55, n) * .7); });
-const cyl = (a, b, r, n = 12, r2 = r) => { const d = V().subVectors(b, a), g = new THREE.CylinderGeometry(r2, r, d.length(), n, Math.max(1, Math.round(d.length() / 2))); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); return g; };
+export const steel = (g, base, wear = .1) => paint(g, (x, y, z) => { const n = noise3(x * 1.1 + 9, y * 1.1, z * 1.1) * .7 + noise3(x * 4, y * 4, z * 4) * .4; return col(base).lerp(col(RUST), smooth(wear, wear + .25, n)).lerp(col(DARK), smooth(wear + .3, wear + .55, n) * .7); });
+export const cyl = (a, b, r, n = 12, r2 = r) => { const d = V().subVectors(b, a), g = new THREE.CylinderGeometry(r2, r, d.length(), n, Math.max(1, Math.round(d.length() / 2))); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize())); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); return g; };
 const flange = (p, d, r) => { const L = [cyl(p.clone().addScaledVector(d, -.13), p.clone().addScaledVector(d, .13), r, 20)], q = new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, b = new THREE.CylinderGeometry(r * .09, r * .09, .42, 6); b.translate(Math.cos(a) * r * .86, 0, Math.sin(a) * r * .86); b.applyQuaternion(q); b.translate(p.x, p.y, p.z); L.push(b); } return L; };
 const mats = {}; export const metal = near => mats[near ? 'n' : 'm'] ||= std(0xffffff, { vertexColors: true, metalness: .35, roughness: .52, side: 2 }, { bump: 1.1, rim: .12, ...(near && { clear: 1 }) });
 

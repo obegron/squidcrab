@@ -15,11 +15,11 @@ const PAL = {
 };
 
 
-const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pearls: [6, 7] };
-const SPAN = ['slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
+const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], pearls: [6, 7] };
+const SPAN = ['roll', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
-  put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; if (q[0] === 'root') q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(q[0] === 'root' && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
+  put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
   key() { this.floor.push([this.s, this.y]); }
   /** Ground, rising or falling by dy. */
   walk(len, dy = 0, items = [], w = 8.5) { const at = this.s; this.last = 'walk'; this.width.push([at + 3, w]); this.s += len; this.y += dy; this.key(); this.width.push([this.s - 3, w]); this.put(items, at, s => keyed(this.floor, s)); for (const [k, a, b] of items) if (k === 'tunnel' || k === 'chamber') { const e = k === 'tunnel' ? [at + a, at + b] : [at + a - 5, at + a + 5]; this.tight.push(e); for (let s = e[0]; s <= e[1] + 4; s += 5) this.flat.push(s); } return this; }
@@ -74,7 +74,7 @@ const kelp = new Dive()
   .walk(30, -3, [...foes('jelly', [11, 4], [15, -4]), ['spitter', 20, 0], ['scuttler', 24, 3], ...late(['scuttler', 16, 5], ['scuttler', 16, -5], ['cuda', 25, 0]), trail(5, 26, 7)], 10).gate(23)
   .check()
   .walk(26, 0, [...foes('scuttler', [12, 0], [15, -4], [16, 4]), ['want', 6, 6.6], trail(5, 22, 6)]).down(12)
-  .walk(34, 0, [...foes('scuttler', [12, -3], [14, 3]), ['spitter', 21, 0], ['jelly', 26, -4], trail(5, 30, 8)], 10)
+  .walk(40, 4, [['roll', 5, 37, [0, -5, 4, -2, 6]], trail(6, 14, 4, -4), trail(17, 25, 4, 4), trail(28, 36, 4, -1)], 10)
   .end({ id: 'kelp', name: 'Kelp Forest', blurb: 'Urchins are eating the forest from the roots up.', boss: 'urchin', bossName: 'The Urchin Baron', litter: { bag: 1, can: 1 }, pal: PAL.kelp, surface: 42, open: true, hills: 1.25, pitch: .17, seed: 11, arena: 20, unlock: 'mantis',
     turns: [[60, 0], [70, 45], [80, -75], [80, 65], [80, -60], [80, 55], [80, -45], [80, 60], [80, -60], [80, 45], [80, -30]] });
 
@@ -141,7 +141,7 @@ const trench = new Dive()
   .gap(40, -8, [['rock', 4.4, 0, .4, 1.9], ['move', 10, -4, 0, 2.1, 0, 8, 0, 5], ['rock', 16, 0, -.6, 1.9], ['leaf', 21, 1.5, -2, 1.9], ['leaf', 26, -1, -3.4, 1.9], ['rock', 31, 0, -5, 1.9], ['rock', 35.8, 0, -6.6, 1.9], air(16, 0, -.6, 35.8, 0, -6.6, 10)])
   .walk(24, -2, [['urchin', 11, 0], ...foes('jelly', [15, 3], [17, -3]), ...crack(8, -5.4), ['mimic', 20, 4.4], trail(5, 21, 5)]).down(13).check()
   .walk(28, 0, [...foes('spitter', [13, 4], [16, -4]), ['urchin', 21, 0], ['cuda', 22, 4], trail(5, 24, 6)], 10)
-  .gap(38, 9, [['rock', 5, 0, .2, 2.1], ['vent', 5, 0, .2, 8], ['pearls', 5, 0, 5, 0, 5, 2.4, 8.4], ['rock', 11.4, -1, 6.2, 2.1], ['leaf', 17, 1.5, 7.2, 2], ['rock', 22.6, 0, 8.4, 2], ['move', 28, -3, 8.4, 2.1, 0, 6, 0, 6], ['rock', 34, 0, 8.8, 1.9], air(11.4, -1, 6.2, 22.6, 0, 8.4, 6)]).check()
+  .gap(38, 9, [['lava', 5, 0, .4, 2.3], ['lava', 10.6, 2.6, 1.9, 2.2], ['lava', 16, -1, 3.4, 2.2], ['lava', 21.4, 2, 4.9, 2.2], ['lava', 26.6, -1.8, 6.4, 2.2], ['lava', 32, 1, 7.8, 2.2], ['lava', 35.6, -1.6, 8.6, 1.6], air(5, 0, .4, 16, -1, 3.4, 5), air(16, -1, 3.4, 32, 1, 7.8, 7)]).check()
   .walk(26, -3, [...foes('cuda', [12, -3], [15, 3]), ['mimic', 21, 4.4], ['want', 21, -6.4], trail(5, 22, 6)])
   .down(10).walk(18, 0, [['jelly', 11, 0], trail(4, 14, 3)]).check()
   .walk(30, 0, [...foes('scuttler', [11, -4], [13, 4], [16, 0]), ['cuda', 22, 0], ...late(['spitter', 23, 5], ['spitter', 23, -5], ['cuda', 14, 0]), trail(5, 26, 7)], 10).gate(22)
@@ -200,7 +200,7 @@ const river = new Dive()
 const rig = new Dive()
   .walk(18, 0, [trail(5, 16, 5)]).walk(26, 1, [['tunnel', 2, 24], ...foes('scuttler', [12, -2], [15, 2]), trail(3, 23, 8)], 6)
   .walk(14, 0, [trail(3, 12, 4)])
-  .gap(28, 2, [['rock', 4.8, 0, .4, 2.1], ['root', 5.6, 0, .3, 15, 2, 1.4, .3, .95], ['rock', 16.4, 2.2, 1.6, 2], ['leaf', 21.6, -.6, 2.4, 2], ['rock', 25.4, 0, 2.2, 1.5], air(6, 0, 1, 25, 0, 2.2, 8)])
+  .gap(28, 2, [['pipe', -2, 0, -.15, 21.4, 1.4, 1.9, 0, 1.15], ['rock', 23, 1.5, 2, 2.1], air(1, .1, .2, 20, 1.3, 1.8, 8)])
   .walk(30, 0, [['chamber', 15], trail(4, 9, 3), trail(21, 27, 3)], 7)
   .walk(16, 0, [['hint', 0, 'mine'], ['mine', 8, 1], ['cuda', 11, 3], ['cuda', 12, -3], trail(3, 13, 4)])
   .up(11, [['rock', -14, -3, 1.6, 2.1], ['root', -13.4, -1.6, 1.5, -9, 4, 3.6, .1, .9], ['rock', -8, 4.8, 3.7, 1.9], ['leaf', -4.6, 1.4, 5.4, 2], ['leaf', -7, -3, 7.2, 2], ['rock', -3, -3.4, 9, 1.9], air(-14, -3, 1.6, -8.6, 4, 3.8, 4), air(-8, 4.8, 3.7, -4.6, 1.4, 5.4, 3), air(-4.6, 1.4, 5.4, -7, -3, 7.2, 3), air(-7, -3, 7.2, -3, -3.4, 9, 3)])
@@ -242,16 +242,16 @@ const mekong = new Dive()
   .down(10).walk(26, 0, [...foes('scuttler', [11, -3], [13, 3]), ['spitter', 18, 0], ['want', 7, -7.4], ...late(['cuda', 20, 4], ['cuda', 20, -4], ['hermit', 12, 0]), trail(5, 22, 6)], 10).gate(18).check()
   .gap(38, 6, [['rock', 5, -1, .4, 2.1], ['root', 6, -.6, .3, 15.4, 2.4, 2.4, 1.2, .9], ['rock', 16.8, 2.8, 2.5, 2], ['rock', 22.2, 0, 4, 2], ['move', 27.6, -3, 4.2, 2.2, 0, 6, 0, 6], ['rock', 33.6, 0, 5.4, 2], air(7, -.4, 1, 15, 2.2, 3, 5), air(22.2, 0, 4, 33.6, 0, 5.4, 5)])
   .walk(20, 0, [['jelly', 11, 2], ...crack(10, -5.4), trail(4, 17, 5)]).sky().check()
-  .walk(22, -2, [...foes('cuda', [11, 3], [14, -3]), trail(4, 18, 5)])
+  .walk(38, 4, [['roll', 5, 35, [-1, 4, -5, 2, -3]], trail(6, 14, 4, 4), trail(18, 26, 4, -4), trail(29, 35, 3)], 10)
   .down(9).walk(20, 0, [...foes('scuttler', [10, -3], [12, 3]), trail(4, 17, 5), ['power', 15, 0, 1.2, 'shield']])
   .end({ id: 'mekong', name: 'The Mekong Caves', blurb: 'The river goes into the hill here. Watch for the red lights.', boss: 'ray', bossName: 'The Riverbed Queen', after: 'river', litter: { bottle: 1, bag: 1 }, pal: PAL.mekong, surface: 42, hills: 1, pitch: .2, seed: 163, arena: 23, unlock: null,
     turns: [[60, 0], [70, 45], [80, -70], [80, 65], [80, -65], [80, 60], [80, -60], [80, 65], [80, -55], [60, 20]] });
 
 // Fresh water over salt. Below the line you weigh less, so those stretches are built for longer, higher jumps.
 const lake = new Dive()
-  .walk(42, 0, [trail(6, 22, 7), ['scuttler', 20, -3], ['spitter', 29, 4], trail(26, 38, 5)])
+  .walk(46, 4, [['roll', 17, 43, [1, -4, 5, -1, 3]], trail(6, 16, 4), trail(20, 28, 4, -4), trail(31, 42, 5, 3)], 9.5)
   .gap(26, 1, [['rock', 5, 0, .4, 2.2], ['rock', 10.4, -2.4, 1.6, 2], ['leaf', 15.8, .6, 2.2, 2], ['rock', 21.2, 0, 1.8, 2], air(5, 0, .4, 21.2, 0, 1.8, 8)]).check()
-  .walk(26, -1, [...foes('cuda', [12, 3], [15, -3]), trail(5, 22, 6), ['power', 21, 4, 1.2, 'shield']]).down(11)
+  .walk(26, -1, [...foes('cuda', [12, 3], [15, -3]), trail(5, 22, 6), ['power', 21, 4, 1.2, 'shield']]).down(15)
   .walk(30, 0, [['hint', 0, 'salt'], trail(4, 26, 8), ['jelly', 16, 0], ['scuttler', 22, 3]]).check()
   .gap(42, 0, [['rock', 7, 0, .4, 2.1], ['rock', 21, 1, .6, 2.1], ['rock', 35, -.5, .6, 2.1], ['rock', 21.4, -5.6, 3.4, 1.5], ['moon', 21.4, -5.6, 4.6], air(9.5, 0, 3, 18.5, 1, 3.4, 6), air(23.5, 1, 3, 32.5, -.5, 3.2, 6)]).check()
   .walk(24, 0, [...foes('scuttler', [10, -3], [12, 3]), ['urchin', 17, 0], trail(4, 21, 6)])
