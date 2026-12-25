@@ -26,7 +26,7 @@ export class Boss {
   wall(m) { const x = this.pos.x - this.c.x, z = this.pos.z - this.c.z, d = Math.hypot(x, z), L = this.R - m; if (d > L) { this.pos.x = this.c.x + x / d * L; this.pos.z = this.c.z + z / d * L; return true; } return false; }
   crash(k = .6) { const g = this.game; g.sound.play('heavy', 1, this.pos); g.gfx.shake = k; g.input.rumble(.9, .4, 200); T.copy(this.pos).setY(this.fy + .3); g.gfx.parts.burst(T, 30, { speed: 9, size: 1.2, color: g.world.def.pal.sandB, life: 1, kind: 2, up: 3, grow: 1.2, spread: 2 }); }
   update(dt) {
-    this.t += dt; this.flash.value.w = damp(this.flash.value.w, 0, 10, dt); if (this.on && !this.dead) { this.gen.next(dt); const p = this.game.player; if (this.touch && !this.vul) for (const s of this.spheres) if (Math.hypot(s.pos.x - p.pos.x, s.pos.y - p.pos.y - .7, s.pos.z - p.pos.z) < s.r + .55) { p.hurt(this.touch, this.pos); break; } } this.anim(dt); this.g.position.copy(this.pos);
+    if (this.gone) return; this.t += dt; this.flash.value.w = damp(this.flash.value.w, 0, 10, dt); if (this.on && !this.dead) { this.gen.next(dt); const p = this.game.player; if (this.touch && !this.vul) for (const s of this.spheres) if (Math.hypot(s.pos.x - p.pos.x, s.pos.y - p.pos.y - .7, s.pos.z - p.pos.z) < s.r + .55) { p.hurt(this.touch, this.pos); break; } } this.anim(dt); this.g.position.copy(this.pos);
   }
 }
 

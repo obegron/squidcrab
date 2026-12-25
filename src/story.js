@@ -1,0 +1,108 @@
+// Who says what, and why any of it matters. Lines are [who, text, shot]. `who` is a hero, 'friend', 'boss', or null for the narrator.
+
+/** Played by src/stage.js in the trench, before the first dive and after the last. `after` is set in the kelp. */
+export const TALES = {
+  start: [
+    [null, 'Long ago, the deepest trench in the sea had a moon of its own. The crabs who lived there called it the lamp, and nobody was ever afraid of the dark.', 'lamp'],
+    [null, 'Then Anglermaw came. It already had a light, but it wanted a bigger one. So it swallowed the lamp whole.', 'swallow'],
+    [null, 'The lamp was too bright to keep down. Eight splinters broke off and floated up into other waters. Whoever a splinter found began to grow, and to forget.', 'splinters'],
+    [null, 'Skadi was the smallest crab in the trench. She followed the light up, one ledge at a time. Now she is big enough to go and get it back.', 'skadi'],
+  ],
+  end: [
+    [null, 'Eight splinters and one lamp. They fitted together as if they had never been apart.', 'whole'],
+    [null, 'In the deepest trench in the sea, two sisters and a crowd of very small crabs looked up. Nobody was afraid of the dark.', 'home'],
+  ],
+  after: [[null, 'And up above, the monsters woke up small, and a little embarrassed. The baron has gone back to gardening. Tove says that he’s doing quite well.', 'small']],
+};
+
+/** Per dive: `intro` on the way in, `taunt` under the boss's name, `outro` once it is beaten, `lore` for the logbook. */
+export const SCENES = {
+  kelp: {
+    intro: [[null, 'The Kelp Forest. It used to be so thick that you could not see the sun from down here.', 'fly'], [null, 'Then a splinter came down, right beside the gardener.', 'baron'], ['cuttle', 'Something shiny came down in there. I notice shiny things. It’s a gift.'], ['crab', 'That’s a splinter of the lamp. Somebody has found it, and by the look of this forest, they’re hungry.']],
+    taunt: 'My garden. My forest. Mine!', small: 'The Baron',
+    outro: [['boss', 'Oh. Oh dear. Was that me? I used to look after this forest.', 'light'], ['crab', 'It was the splinter. It makes you big, and it makes you forget.'], ['mantis', 'He locked me up for punching his crown. I’d like to punch something that deserves it. Can I come?']],
+    lore: 'The Urchin Baron was the forest’s gardener. A splinter made him forget which end of the kelp to look after.',
+  },
+  shore: {
+    intro: [[null, 'The Tideline. Everything the land loses ends up here, and somebody has been collecting it.', 'fly'], ['mantis', 'Is that a castle? Made of buckets?'], ['crab', 'There’s air up there. Sepia, you’ll have to wait in the water for some of this.'], ['cuttle', 'I’ll hold your pearls. All of them.']],
+    taunt: 'All that washes up belongs to me!', small: 'The Bucket King',
+    outro: [['boss', 'I only wanted a shell that fitted. And then a better one. And then all of them.', 'light'], ['mantis', 'One is usually enough, you know.'], ['crab', 'Keep the red bucket. It suits you.']],
+    lore: 'The Bucket King was a hermit crab between shells. The splinter told him that he should never have to choose.',
+  },
+  mangrove: {
+    intro: [[null, 'The Mangrove Roots. Warm mud, green light, and a log that was not there yesterday.', 'fly'], ['mantis', 'That log is breathing.'], ['cuttle', 'Logs don’t breathe.'], ['mantis', 'That’s what I’m saying.']],
+    taunt: 'Come closer. I am only a log.', small: 'Mudjaw',
+    outro: [['boss', 'I dreamed I was a river, and that everything swam into me.', 'light'], ['puffer', 'Hello! I’ve been in his mouth since Tuesday. I puffed up so he couldn’t swallow.'], ['crab', 'That’s the bravest thing I ever heard.'], ['puffer', 'Is it? I thought I was hiding.']],
+    lore: 'Mudjaw used to ferry small animals across the swamp. With a splinter in him, he stopped letting them off.',
+  },
+  river: {
+    intro: [[null, 'The Drowned Forest. Every year the river climbs into the trees. This year it has not gone back down.', 'fly'], ['puffer', 'My spines are tingling. Is that normal?'], ['crab', 'There’s lightning in the water. Something is holding the flood here.']],
+    taunt: 'The river rises when I say so.', small: 'Poraquê',
+    outro: [['boss', 'I kept the lights on for everyone. Then I could not switch them off.', 'light'], ['puffer', 'It’s all right. I can’t always deflate, either.'], ['crab', 'Look, the water is turning. The birds will get their trees back.']],
+    lore: 'Poraquê lit the river at night so that nobody got lost. The splinter gave her more light than she could hold.',
+  },
+  mekong: {
+    intro: [[null, 'The Mekong Caves. The river has been digging here for a million years, and it is not finished.', 'fly'], ['cuttle', 'It’s dark, it drips, and there are red lights. I vote we go round.'], ['crab', 'There’s no round. Watch the ceiling, and if the hill starts to shake, run.']],
+    taunt: 'Who walks on my bed?', small: 'The Queen',
+    outro: [['boss', 'I was asleep under the sand. Everyone stepped so softly, once.', 'light'], ['crab', 'We’ll step softly on the way out.'], ['puffer', 'I always do. I float.']],
+    lore: 'The Riverbed Queen slept so quietly that fishermen used to thank her for it. The splinter would not let her close her eyes.',
+  },
+  reef: {
+    intro: [[null, 'Lantern Reef. A thousand neighbours, and all of them talk at once.', 'fly'], ['cuttle', 'Finally, somewhere with colours. I could live here.'], ['mantis', 'It’s very quiet for a reef.'], ['cuttle', 'Yes. They’re hiding from someone who is better dressed than they are.']],
+    taunt: 'Bow. Do mind the spines.', small: 'Volitans',
+    outro: [['boss', 'They used to come and dance with me. Then they only came to bow.', 'light'], ['cuttle', 'The fins are lovely. It was the venom that people minded.'], ['crab', 'Listen. The reef is talking again.']],
+    lore: 'Queen Volitans was the best dancer on the reef. With a splinter in her, nobody dared to be her partner.',
+  },
+  lake: {
+    intro: [[null, 'Mirror Lake. Rain on top, old sea underneath, and a line between them that nothing crosses.', 'fly'], ['cuttle', 'There’s another me down there. She’s very good looking.'], ['crab', 'Below the line you’ll weigh less. Jump late, and jump far.']],
+    taunt: 'Which of me will you hit?', small: 'Old Silver',
+    outro: [['boss', 'I looked into the mirror, and three of me looked back. I couldn’t remember which one I was.', 'light'], ['cuttle', 'The one on the left. He had the kindest face.'], ['crab', 'Get some rest, old fish.']],
+    lore: 'Old Silver was alone in the lake for sixty years. The splinter gave him company, but only his own.',
+  },
+  rig: {
+    intro: [[null, 'Deepwater Nine. The divers went home, and somebody forgot to tell the machines.', 'fly'], ['mantis', 'What are they pumping?'], ['crab', 'Nothing. Not for years. But there’s a light down at the bottom, and it isn’t electric.']],
+    taunt: 'Nobody goes home before the whistle.', small: 'The Old Roughneck',
+    outro: [['boss', 'I kept it running. In case they came back. They never said that they weren’t coming back.', 'light'], ['crab', 'You did a good job. You can stop now.'], ['puffer', 'I’ll blow the whistle. Fweeee!']],
+    lore: 'The Old Roughneck learned every valve by watching the divers. When they left, he took all the shifts himself.',
+  },
+  trench: {
+    intro: [[null, 'The Cold Trench. All eight splinters are humming, and all of them point down.', 'fly'], ['crab', 'I was hatched on that ledge. It looked bigger.'], ['puffer', 'It’s very dark. I’m not scared. I’m just round.'], ['mantis', 'We go in together, and we come out together.'], ['crab', 'Then let’s go and turn the light back on.']],
+    taunt: 'Little crab. Did you come back to look at my light?', small: 'Anglermaw',
+    outro: [['boss', 'It was so bright. I only wanted to see what was down here with me.', 'light'], ['crab', 'We were. We always were. You could have asked.'], [null, 'The lamp rolls out onto the sand, cracked in eight places. Skadi has a piece for every one of them.', 'light']],
+    lore: 'Anglermaw had never once seen its own home. It swallowed the lamp to find out who else was there.',
+  },
+};
+
+/** One friend in every dive. They meet you near the start and wait for you at the last clam.
+ *  find: pick up three things. free: break three cages. lead: find a little one, who then follows you. */
+export const FRIENDS = {
+  kelp: { id: 'tove', name: 'Tove', kind: 'Old sea turtle', type: 'find', thing: 'Kelp seeds', one: 'Kelp seed',
+    hi: [['friend', 'Slow down, small one. I’m three hundred years old, and I’ve never been late.'], ['friend', 'You’re after the splinter. Good. But when the Baron is gone, this forest will still be bare.'], ['friend', 'Three kelp seeds were hidden from him, off to the sides of the path. Bring them to me at the last clam, and I’ll plant them.']],
+    wait: 'The seeds glow a little. Look to the sides, where nobody walks.', done: [['friend', 'All three! In a year this will be a thicket. In ten, a forest.'], ['crab', 'And in three hundred?'], ['friend', 'Then I’ll finally have some shade.']], after: 'Grow slowly. It’s the only way to do it well.' },
+  shore: { id: 'knut', name: 'Knut', kind: 'Hermit crab in a bottle cap', type: 'free', thing: 'Cousins freed', one: 'Cousin freed',
+    hi: [['friend', 'Don’t look! I’m between shells. This is only a bottle cap.'], ['friend', 'The King wanted our shells, so he put my cousins under buckets. Three of them! They can’t get out.'], ['friend', 'Would you hit the buckets? Hard? I’d do it myself, but I’m dressed as a cap.']],
+    wait: 'Red buckets, upside down, with somebody knocking on the inside.', done: [['friend', 'They’re all home! Thank you! We’re having a party, and everyone has to swap shells at midnight.'], ['crab', 'And what are you coming as?'], ['friend', 'A bigger cap.']], after: 'Cousin Berit got a teacup. We’re all very jealous.' },
+  mangrove: { id: 'bo', name: 'Bo', kind: 'Swamp frog', type: 'lead', thing: 'Bo’s tadpole', one: 'Dot is following you',
+    hi: [['friend', 'I had two hundred and twelve tadpoles this morning. Now I have two hundred and eleven.'], ['friend', 'It’s Dot. It’s always Dot. She went to look at the big log.'], ['friend', 'If you find her, just swim on. She follows anything that looks like fun.']],
+    wait: 'She’s small, she’s dark, and she’s somewhere she shouldn’t be.', done: [['friend', 'Dot! Two hundred and twelve! Did you say thank you?'], [null, 'Dot blows one very small bubble.'], ['friend', 'That’s a thank you.']], after: 'She wants to be a crab when she grows up. I haven’t told her.' },
+  river: { id: 'rio', name: 'Rio', kind: 'Pink river dolphin', type: 'free', thing: 'Traps opened', one: 'Trap opened',
+    hi: [['friend', 'Click, click. Oh, you’re solid! I thought you were an echo.'], ['friend', 'When the water rose, it carried old fish traps up into the trees. There are three of them, and there’s somebody in each one.'], ['friend', 'I have no hands. You have, what, eight? Break them open, please.']],
+    wait: 'I can hear them. Three traps, and somebody singing very sadly.', done: [['friend', 'Listen! No sad singing. Only the ordinary, terrible kind.'], ['puffer', 'I like it.'], ['friend', 'Then you can sit next to them.']], after: 'Click, click. That means “friend”. It also means “fish”. It depends.' },
+  mekong: { id: 'pla', name: 'Grandmother Pla', kind: 'Giant catfish', type: 'find', thing: 'River bells', one: 'River bell',
+    hi: [['friend', 'Mind your feet. I’m the big one that you’re about to step on.'], ['friend', 'There was a temple on the bank. The flood took its three bells and rolled them into my caves.'], ['friend', 'I’m too wide for the narrow parts. I’d dearly like to hear those bells once more.']],
+    wait: 'They ring by themselves when the water moves. Stand still and listen.', done: [['friend', 'Ah. That’s the one they rang for rain. And that’s the one for dinner.'], ['crab', 'What was the third one for?'], ['friend', 'For grandmothers.']], after: 'I ring for rain on Tuesdays. It has worked every time, since we’re under a river.' },
+  reef: { id: 'hugo', name: 'Hugo', kind: 'Seahorse and father', type: 'lead', thing: 'Hugo’s foal', one: 'Pip is following you',
+    hi: [['friend', 'Excuse me. Have you seen a very small seahorse? He holds on to things with his tail.'], ['friend', 'He held on to a barracuda. It left. He was still holding on.'], ['friend', 'His name is Pip. If you see him, he’ll hold on to you instead. I’m so sorry in advance.']],
+    wait: 'Pip will be holding on to something. He’s very good at it.', done: [['friend', 'Pip! What did we say about barracudas?'], [null, 'Pip holds on to his father’s nose.'], ['friend', 'Yes. Well. I missed you, too.']], after: 'He’s asleep. Please whisper. No, that was too loud.' },
+  lake: { id: 'dipa', name: 'Dipa', kind: 'Young stingray', type: 'lead', thing: 'Dipa’s brother', one: 'Kai is following you',
+    hi: [['friend', 'My brother swam through the mirror! He said that there’s another lake on the other side.'], ['friend', 'I went after him, but the water down there pushes me up again. I’m too flat.'], ['friend', 'He’s called Kai. He looks just like me, but he’s wrong about everything.']],
+    wait: 'Kai? He’ll be at the bottom of something. He always is.', done: [['friend', 'You were gone for hours! Was there another lake?'], [null, 'Kai draws a fish in the sand. Then he draws a much bigger fish.'], ['friend', 'He says it’s the same lake, but there’s more of it.']], after: 'We’re going through the mirror together tomorrow. I’ll hold on to his tail.' },
+  rig: { id: 'otto', name: 'Otto', kind: 'Little octopus in a big helmet', type: 'find', thing: 'Brass keys', one: 'Brass key',
+    hi: [['friend', 'Halt! Diver on duty! Ha, no, it’s only me. I found the helmet.'], ['friend', 'Grandpa runs the machines. He hasn’t slept since the divers left, and he won’t listen to me.'], ['friend', 'There are three brass keys that lock the pumps. If you find them, I can turn it all off, and he can go to bed.']],
+    wait: 'Three keys. Grandpa hides them in corners, and then he forgets which corners.', done: [['friend', 'Click. Click. Click. Do you hear that?'], ['crab', 'I don’t hear anything.'], ['friend', 'I know! Isn’t it wonderful?']], after: 'Grandpa snores. It’s louder than the pumps were.' },
+  trench: { id: 'eira', name: 'Eira', kind: 'Skadi’s little sister', type: 'free', thing: 'Hatchlings freed', one: 'Hatchling freed',
+    hi: [['friend', 'Skadi? You got big!'], ['crab', 'Eira! You stayed. All this time, in the dark.'], ['friend', 'Somebody had to look after the little ones. But three of them went towards the angler’s light, and now they’re in its cages.'], ['crab', 'Then we’ll start with them.']],
+    wait: 'The cages have a pale light in them. That’s how it catches you.', done: [['friend', 'All three! They want to know if you’re the crab from the story.'], ['crab', 'Which story?'], ['friend', 'The one where somebody comes back.']], after: 'When the lamp is lit, I’m going to look at everything. Twice.' },
+};
+/** Pearls for helping one friend. Helping all of them is worth a heart. */
+export const THANKS = 40;

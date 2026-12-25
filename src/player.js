@@ -13,7 +13,7 @@ export class Player {
   }
   get hero() { return HEROES[this.id]; }
   sk(k) { return this.game.save.s.skills[k] || 0; }
-  get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0); }
+  get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0) + (Object.values(this.game.save.s.quests).filter(q => q.done).length >= 9 ? 1 : 0); }
   reset(p, yaw) {
     this.pos.copy(p); this.prev.copy(p); this.vel.set(0, 0, 0); this.yaw = this.vyaw = yaw; this.on = null; this.grounded = false; this.coyote = this.buf = this.abuf = this.dash = this.dcd = this.inv = this.cloak = this.cloud = this.charge = this.punch = this.air = this.hoverT = 0;
     this.jumps = 1; this.adash = 1; this.atk = -1; this.combo = 0; this.comboT = 0; this.slam = 0; this.puff = false; this.hover = false; this.want = V(); this.turn = 0; this.landed = false; this.tide = 100; this.safe = p.clone(); this.safeT = 0; this.cut = false; this.mirror = false; this.lockSp = false; this.shocked = 0;

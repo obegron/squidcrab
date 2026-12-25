@@ -3,6 +3,7 @@
 import { LEVELS } from '../src/levels.js';
 import { Path, roofY } from '../src/path.js';
 import { solve, platforms } from './solve.mjs';
+import { FRIENDS, SCENES } from '../src/story.js';
 
 let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass'];
 for (const def of LEVELS) {
@@ -26,6 +27,12 @@ for (const def of LEVELS) {
   for (let s = 2; s < path.len - path.R; s += .5) { if (path.gapMask(s - 1) || path.gapMask(s + 1)) continue; const cliff = def.climbs.some(([a, b]) => s > a - 2 && s < b + 2) || Math.abs(path.floor(s + 3) - path.floor(s - 2)) > 4; if (cliff) continue; const a = path.P(s), b = path.P(s + 1), d = Math.abs(path.height(b.x, b.z) - path.height(a.x, a.z)); if (d > 1.05) { fail(`ground at ${s} is too steep (${d.toFixed(2)})`); break; } }
   for (let i = 0; i < path.pts.length; i += 8) for (let k = i + 160; k < path.pts.length; k += 8) if (Math.hypot(path.pts[i].x - path.pts[k].x, path.pts[i].z - path.pts[k].z) < 45) { fail(`path meets itself near ${i / 2} and ${k / 2}`); i = 1e9; break; }
   for (const p of platforms(path)) for (const [x, , z] of p.pts) { const n = path.nearest(x, z), over = Math.abs(n.u) - path.width(n.s) - path.edge; if (over > 0) fail(`${p.k} at ${p.s.toFixed(1)} is ${over.toFixed(1)} m out of reach at the side`); }
+  // Friends and what they ask for: on solid, even ground you can walk to, clear of anything that hurts, and before the last clam.
+  const F = FRIENDS[def.id], wants = def.items.filter(i => i[0] === 'want'), S = SCENES[def.id]; if (!F || !S?.intro.length || !S.outro.length || !S.taunt || !S.lore) fail('no story'); if (wants.length !== (F.type === 'lead' ? 1 : 3)) fail(`${F.name} asks for ${wants.length} things`);
+  for (const [k, s, u] of def.items) if (['npc', 'home', 'want'].includes(k)) {
+    if (path.gap(s - 1.5) || path.gap(s + 1.5)) fail(`${k} at ${s} is over a gap`); if (Math.abs(u) > path.width(s) - .2) fail(`${k} at ${s} is off the path (${path.width(s).toFixed(1)} m wide)`); const p = path.P(s, u), y = path.height(p.x, p.z); if (Math.abs(y - path.floor(s)) > 2) fail(`${k} at ${s} stands ${(y - path.floor(s)).toFixed(1)} m off the floor`); if (def.climbs.some(([a, b]) => s > a - 1.5 && s < b + 1.5) || def.downs.some(([a, b]) => s > a - 1.5 && s < b + 1.5)) fail(`${k} at ${s} is on a cliff`);
+    for (const it of def.items) if (['razor', 'mine', 'moray', 'mimic', 'rock', 'knot', 'coral', 'log', 'bounce', 'power', 'check'].includes(it[0]) && it[0] !== 'check' && Math.hypot(it[1] - s, it[2] - u) < 2.4 + (typeof it[4] === 'number' && !['mine', 'moray', 'razor'].includes(it[0]) ? it[4] - 1 : 0)) fail(`${k} at ${s} is on top of ${it[0]} at ${it[1]}`);
+  }
   if (def.items.filter(i => i[0] === 'moon').length !== 3) fail(`expected 3 moon shells, found ${def.items.filter(i => i[0] === 'moon').length}`);
 }
 console.log(bad ? `${bad} problem(s)` : 'All levels can be finished.'); process.exit(bad ? 1 : 0);

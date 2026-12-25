@@ -73,5 +73,7 @@ export const HINTS = {
   glass: 'Something you can see through lives here. Watch for bubbles and a shadow on the sand',
   cleaner: 'The little blue fish heals the others. Catch it first', moray: 'Morays live in these holes. Wait for one to strike, then hit it while it is out',
   mine: 'An old mine. Knock it away from you, and at somebody else', rov: 'A watchman. Stay out of its light, or come at it from behind',
+  friend: 'Somebody friendly. Go up to them and press {attack}', want: 'Something is glowing off to the side. It may be what your friend is looking for',
+  exit: 'Take your time. Leave through the rising water when you are ready, or pause to swim back to any clam',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };

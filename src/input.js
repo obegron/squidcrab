@@ -37,8 +37,8 @@ export class Input {
   /** Give `a` a new first key. If another action had it, the two trade places. Returns the new set. */
   static moved(own, a, c, n) { const o = { ...own }, at = k => o[k]?.c || BASE[k][0], was = o[a] || { c: BASE[a][0] }, other = MOVABLE.find(k => k !== a && at(k) === c); if (other) o[other] = was; o[a] = n ? { c, n } : { c }; return o; }
   take(c, n) { const f = this.grab; this.grab = null; f(c === 'Escape' ? null : c, n); }
-  /** Mouse look wants pointer lock. Where the browser refuses it, holding a button and dragging still works. */
-  lock() { if (this.playing && document.pointerLockElement !== this.el) try { this.el.requestPointerLock?.()?.catch?.(() => { }); } catch { } }
+  /** Mouse look wants pointer lock. Where the browser refuses it, holding a button and dragging still works. Never for touch: a locked pointer freezes where the thumbs are. */
+  lock() { if (this.playing && this.device !== 'touch' && document.pointerLockElement !== this.el) try { this.el.requestPointerLock?.()?.catch?.(() => { }); } catch { } }
   /** Phones play best full screen and sideways. Only where the turn can be asked for: on an iPad, full screen would end at the first downward swipe. */
   full() { const el = document.documentElement; if (this.device === 'touch' && this.wide && CAN_TURN && !document.fullscreenElement) el.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation.lock('landscape')).catch(() => { }); }
   unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
