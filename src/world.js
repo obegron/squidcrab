@@ -10,6 +10,7 @@ import { dressRig, pile, pipe, tunnel, Chamber, jet, metal } from './rig.js';
 import { flow, lift } from './drift.js';
 import { caves, mekong, spike } from './caves.js';
 import { lake, halocline } from './lake.js';
+import { floors } from './floors.js';
 import { river, shore, litter, stream, FALLEN } from './places.js';
 make.fallen = FALLEN;
 
@@ -27,7 +28,7 @@ export class World {
   }
   async build(progress) {
     progress(.05); await this.terrain(p => progress(.05 + p * .4)); this.cliffs(); if (this.shore) this.sea = new Sea(this, this.gfx); this.items(); progress(.6); await tick();
-    this.dress(); caves(this, geo); halocline(this); for (const f of this.later) f(); this.index(); progress(.85); await tick(); litter(this, geo); this.life(); this.brine(); this.gfx.palette(this.def.pal, this.def.surface); this.gfx.scene.add(this.g); this.gfx.thin(); progress(1);
+    this.dress(); floors(this, geo); caves(this, geo); halocline(this); for (const f of this.later) f(); this.index(); progress(.85); await tick(); litter(this, geo); this.life(); this.brine(); this.gfx.palette(this.def.pal, this.def.surface); this.gfx.scene.add(this.g); this.gfx.thin(); progress(1);
   }
   dispose() { this.sea?.dispose(); this.gfx.scene.remove(this.g); this.g.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.material) o.material.dispose(); }); }
 
@@ -38,7 +39,7 @@ export class World {
     this.x0 = x0 - m; this.z0 = z0 - m; const nx = this.nx = Math.ceil((x1 - x0 + 2 * m) / c) + 1, nz = this.nz = Math.ceil((z1 - z0 + 2 * m) / c) + 1;
     const H = this.H = new Float32Array(nx * nz), keep = this.keep = new Uint8Array(nx * nz), roof = this.def.items.some(i => i[0] === 'cave') ? this.lid = new Float32Array(nx * nz).fill(1e3) : null;
     const TB = 12, tiles = new Map(), wide = m + 6, near = (i, j) => { const key = (j / TB | 0) * 4096 + (i / TB | 0); let t = tiles.get(key); if (t === undefined) { const x = this.x0 + ((i / TB | 0) + .5) * TB * c, z = this.z0 + ((j / TB | 0) + .5) * TB * c; let D = 1e9; const all = []; for (let q = 0; q < p.pts.length; q += 6) { const d = Math.hypot(p.pts[q].x - x, p.pts[q].z - z); all.push([d, q]); if (d < D) D = d; } t = D > wide + TB * c ? null : all.filter(a => a[0] < D + TB * c * 1.5 + 3).map(a => a[1]); tiles.set(key, t); } return t; }; // only look at the stretch of path that could be nearest
-    for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = this.x0 + i * c, z = this.z0 + j * c, k = j * nx + i, cand = near(i, j); if (!cand) { H[k] = 30; continue; } const n = p.nearest(x, z, cand); keep[k] = Math.abs(n.u) < p.width(n.s) + (this.def.open ? 39 : 23); H[k] = keep[k] || this.shore ? p.height(x, z, n) : p.floor(n.s) + 24; if (roof && keep[k]) roof[k] = roofY(p, x, z, n); } if (j % 40 === 0) { progress(j / nz); await tick(); } }
+    for (let j = 0; j < nz; j++) { for (let i = 0; i < nx; i++) { const x = this.x0 + i * c, z = this.z0 + j * c, k = j * nx + i, cand = near(i, j); if (!cand) { H[k] = 30; continue; } const n = p.nearest(x, z, cand); keep[k] = Math.abs(n.u) < p.width(n.s) + (this.def.open ? 39 : 23); H[k] = p.height(x, z, n); if (roof && keep[k]) roof[k] = roofY(p, x, z, n); } if (j % 40 === 0) { progress(j / nz); await tick(); } }
     const mat = std(0xffffff, { roughness: .95 }, { ground: { uSandA: this.def.pal.sandA, uSandB: this.def.pal.sandB, uRock: this.def.pal.rock, uMoss: this.def.pal.moss } });
     const B = 64; for (let bj = 0; bj < nz - 1; bj += B) for (let bi = 0; bi < nx - 1; bi += B) {
       const w = Math.min(B, nx - 1 - bi), h = Math.min(B, nz - 1 - bj), pos = new Float32Array((w + 1) * (h + 1) * 3), nor = new Float32Array(pos.length), ix = [];
@@ -75,7 +76,7 @@ export class World {
   brineY(s) { const y = this.path.low(s); return this.shore && y > this.def.surface + .8 ? this.def.surface - 1 : y - 7.5; }
   /** Brine pools: heavier, saltier water that settles in hollows and doesn't mix. Real, and lethal. */
   brine() {
-    const riv = this.def.id === 'river', m = aqua(new THREE.MeshStandardMaterial({ color: this.trench ? 0x0a3550 : riv ? 0x2a1406 : 0x18504a, roughness: .12, metalness: .1, transparent: true, opacity: .9, emissive: this.trench ? 0x0a4a70 : riv ? 0x301404 : 0x0c3a30, emissiveIntensity: .7 }), { rim: .8, bump: .5 });
+    const riv = this.def.id === 'river', m = aqua(new THREE.MeshStandardMaterial({ color: this.trench ? 0x0a3550 : riv ? 0x2a1406 : 0x18504a, roughness: .4, metalness: .1, transparent: true, opacity: .9, emissive: this.trench ? 0x0a4a70 : riv ? 0x301404 : 0x0c3a30, emissiveIntensity: .7 }), { rim: .8, bump: .5, flow: true });
     for (const [a, b] of this.def.gaps) { if (this.shore && this.path.low((a + b) / 2) > this.def.surface + .8) continue; const c = this.path.P((a + b) / 2), w = this.path.width((a + b) / 2) + 6, me = new THREE.Mesh(new THREE.PlaneGeometry(w * 2 + 10, b - a + 10, 1, 1).rotateX(-Math.PI / 2), m); me.position.set(c.x, this.brineY((a + b) / 2), c.z); me.rotation.y = -c.a; this.g.add(me); }
   }
 
@@ -166,10 +167,10 @@ export class World {
 
   // ---- scenery ------------------------------------------------------------
   scatter(g, m, n, o) {
-    const p = this.path, r = this.r, B = {}; n = Math.round(n * p.len / 300); let tries = n * 4, made = 0;
+    const p = this.path, r = this.r, B = {}; n = Math.round(n * p.len / 300); let tries = n * (o.clump ? 9 : 4), made = 0;
     while (made < n && tries--) {
       const s = lerp(o.s?.[0] ?? -4, o.s?.[1] ?? p.len, r()), w = p.width(s), side = o.side || (r() < .5 ? -1 : 1), a = o.in ? r() * w * (o.in === true ? 1 : o.in) : w + lerp(o.u[0], o.u[1], r() ** (o.bias || 1)), wp = p.P(Math.max(0, s), side * a), cap = o.in || o.s || o.side ? 1 : r(); if (cap < .13) { const end = cap < .09, q = p.at(end ? p.len : 0), t = (r() - .5) * 3.1 + (end ? 0 : Math.PI), d = (end ? p.R : p.width(0)) + a - w; wp.x = q.x + Math.sin(q.a + t) * d; wp.z = q.z - Math.cos(q.a + t) * d; } else if (p.gapMask(s) > 0 && a < w + 2.6) continue; if (o.calm && this.def.climbs.some(([c, e]) => s > c - 22 && s < e + 7)) continue; if (cap >= .13 && p.len - s < p.R && a < p.R - 2 && !o.arena) continue; if (o.in && o.min && a < o.min) continue;
-      const near = p.nearest(wp.x, wp.z); if (!o.in && Math.abs(near.u) < p.width(near.s) + o.u[0]) continue; const y = this.ground(wp.x, wp.z), nn = this.normal(wp.x, wp.z); if (o.alt && (y < this.def.surface + o.alt[0] || y > this.def.surface + o.alt[1])) continue; if (nn.y < (o.steep ?? .55)) continue; if (o.in && this.solid.some(c => c.r && Math.hypot(c.x - wp.x, c.z - wp.z) < c.r + .3)) continue;
+      if (o.clump && noise3(wp.x * .13 + o.clump * 9, o.clump, wp.z * .13) < (o.thin ?? .1)) continue; /* patches and clearings */ const near = p.nearest(wp.x, wp.z); if (!o.in && Math.abs(near.u) < p.width(near.s) + o.u[0]) continue; const y = this.ground(wp.x, wp.z), nn = this.normal(wp.x, wp.z); if (o.alt && (y < this.def.surface + o.alt[0] || y > this.def.surface + o.alt[1])) continue; if (nn.y < (o.steep ?? .55)) continue; if (o.in && this.solid.some(c => c.r && Math.hypot(c.x - wp.x, c.z - wp.z) < c.r + .3)) continue;
       const sc = o.fit ? (this.def.surface - y) / o.fit * lerp(.94, 1.03, r()) : lerp(o.size[0], o.size[1], r() ** 1.5), wide = o.fitWide ? sc * lerp(...o.fitWide, r()) : sc, k = Math.floor(s / 48), tl = o.tilt || 0; (B[k] ||= []).push([mat4(wp.x, o.hang ? this.def.surface - .2 : y + (o.y || 0) * sc, wp.z, tl * (nn.z) + (r() - .5) * (o.lean || .1), r() * 6.28, -tl * nn.x + (r() - .5) * (o.lean || .1), wide, sc * (o.fit ? 1 : lerp(.85, 1.2, r())), wide).clone(), o.cols ? o.cols[Math.floor(r() * o.cols.length)] : null]); made++; o.each?.(wp.x, y, wp.z, sc);
     }
     for (const k in B) { const im = new THREE.InstancedMesh(g, m, B[k].length); B[k].forEach(([M, c], i) => { im.setMatrixAt(i, M); if (c !== null) im.setColorAt(i, COL.set(c).offsetHSL((r() - .5) * .04, 0, (r() - .5) * .1)); }); im.castShadow = o.shadow !== false; im.receiveShadow = true; if (B[k].length > 14) im.userData.full = B[k].length; im.computeBoundingSphere(); this.chunks.push(im); this.g.add(im); }

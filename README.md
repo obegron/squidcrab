@@ -38,6 +38,8 @@ The controls follow whatever you last used. It runs best on recent high-end phon
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
+Every dive keeps its own checkpoint, so you can leave one half done and come back. The camera turns a little by itself. You can change that, or switch it off, in Settings.
+
 ## Where things are
 
 - `src/levels.js`: the nine levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
@@ -47,6 +49,7 @@ On dry land only the snow crab and the mantis shrimp can walk. A swimmer that re
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
 - `src/drift.js`: currents (`stream` along the path, `drift` across it), the lift jelly (`float`) and the razor clam.
+- `src/floors.js`: what lies on the bottom of each dive. `src/audio.js`: all sound, with the background of each place in `AMB`.
 - `src/caves.js`, `src/lake.js`: cave roofs, dripstone and falling stalactites, and the lake with its salt line. Caves are written `roof(height)` … `sky()` in the level data, and `salt` sets the height of the line.
 - `src/gfx.js`: water, light, particles, post-processing and quality tiers.
 - `src/world.js`: turns level data into terrain, platforms and scenery.

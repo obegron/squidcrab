@@ -13,6 +13,7 @@ export const U = {
   uDeep: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uFogD: { value: .015 }, uCaustic: { value: 1 }, uSurf: { value: 30 },
   uHero: { value: new THREE.Vector3() },
+  uWeb: { value: new THREE.Vector2(1, .6) }, uFar: { value: 0 }, uFine: { value: 1 }, // ripples: how fine, how much they blur with depth. Extra haze at the rim of open levels. Full-detail relief, on High and up
   uAir: { value: 0 }, uUp: { value: 0 }, uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }, // is there a sky in this level, and is the lens out in it
   uSunV: { value: new THREE.Vector3(0, 1, 0) }, // where the sun appears; can sit lower than the light that casts shadows
 };
@@ -37,7 +38,7 @@ function noiseTexture(N = 512) {
 }
 
 export const WATER = /* glsl */`
-uniform float uTime, uFogD, uCaustic, uSurf; uniform sampler2D uNoise; uniform vec3 uDeep, uMid, uGlow, uSun, uSunV, uHero, uSkyA, uSkyB; uniform float uAir, uUp;
+uniform float uTime, uFogD, uCaustic, uSurf; uniform sampler2D uNoise; uniform vec3 uDeep, uMid, uGlow, uSun, uSunV, uHero, uSkyA, uSkyB; uniform float uAir, uUp, uFar, uFine; uniform vec2 uWeb;
 vec3 waterCol(vec3 d){
   vec3 c = mix(uDeep, uMid, smoothstep(-.55, .22, d.y));
   c = mix(c, uGlow, pow(smoothstep(.05, 1.05, d.y), 1.7) * .75);
@@ -55,10 +56,15 @@ float caust(vec3 p){
   float a = texture2D(uNoise, q + uTime * vec2(.011, .007)).g, b = texture2D(uNoise, q * 1.31 + vec2(.37) - uTime * vec2(.009, .012)).g;
   return min(a, b) * 2.6 + a * b;
 }
+/** The same web on the bottom: broad and soft in deep water, and gathered in patches as the waves above come and go. */
+float ripples(vec3 p){
+  float c = caust(p * uWeb.x), dp = clamp((uSurf - p.y) / 45., 0., 1.);
+  return mix(c, .32 + c * .22, dp * uWeb.y) * mix(.35, 1.35, smoothstep(.35, .62, texture2D(uNoise, p.xz * .017 + uTime * .004).r));
+}
 vec3 inWater(vec3 c, vec3 wp, vec3 cam){
   vec3 v = wp - cam; float d = length(v); vec3 dir = v / max(d, .001);
   float wet = d; if (uAir > .5) { float a = cam.y - uSurf, b = wp.y - uSurf; wet = a > 0. ? (b > 0. ? 0. : d * b / (b - a)) : (b > 0. ? d * a / (a - b) : d); } // only the part of the way that is water
-  float f = 1. - exp(-pow(max(wet, 0.) * uFogD, 1.35));
+  float f = max(1. - exp(-pow(max(wet, 0.) * uFogD, 1.35)), smoothstep(32., 78., d) * uFar);
   c *= mix(vec3(1.), vec3(.62, .93, 1.), clamp(wet * uFogD * .9, 0., 1.)); // red light dies first
   c = mix(c, uAir > .5 && cam.y > uSurf ? mix(uDeep, uMid, .7) : waterCol(dir), f);
   if (uAir > .5) c = mix(c, uSkyB, 1. - exp(-pow((d - wet) * .0038, 1.5)));
@@ -90,9 +96,9 @@ const SWAY = {
  * procedural bump, plant sway and light through thin leaves.
  */
 export function aqua(mat, o = {}) {
-  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob } = o;
+  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow } = o;
   mat.fog = false;
-  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob]);
+  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow]);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     if (flash) sh.uniforms.uFlash = flash;
@@ -114,7 +120,8 @@ export function aqua(mat, o = {}) {
         #endif
         vWP = (modelMatrix * wp4).xyz; vWN = normalize(mat3(modelMatrix) * wn); }`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${WATER}\nvarying vec3 vWP, vWN, vOP; float gH; float gWet = 0.;
+      .replace('#include <common>', `#include <common>\n${WATER}\nvarying vec3 vWP, vWN, vOP; float gH, gB; float gWet = 0.;
+        ${ground ? `float relief(vec3 p, vec3 n, float fl){ vec4 a = tri(p, n, .045), b = tri(p, n, .21); return mix(b.b * .55 + a.b * .8, (sin((p.x * .8 + p.z * .35 + a.r * 14.) * 3.4) * .5 + .5) * .045 + b.r * .05, fl); }` : bump ? `float relief(vec3 p, vec3 n, float fl){ return (tri(p, n, ${(.35 * bump).toFixed(3)}).b * .3 + tri(p, n, ${(1.1 * bump).toFixed(3)}).r * .12) / ${bump.toFixed(2)}; }` : ''}
         ${flash ? 'uniform vec4 uFlash;' : ''} ${mottle ? 'uniform vec3 uM; uniform float uMs;' : ''} ${ground ? 'uniform vec3 uSandA, uSandB, uRock, uMoss;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN = dot(vWN, vWN) > 1e-12 ? normalize(vWN) : vec3(0., 1., 0.); gH = 0.;
@@ -129,17 +136,19 @@ export function aqua(mat, o = {}) {
           rock = mix(rock, uMoss * (.5 + n2.r), smoothstep(.42, .62, n1.b * .6 + n1.r * .35 + wN.y * .15) * .75);
           sand = mix(sand, uMoss * (.55 + n2.r * .7), smoothstep(.53, .68, n1.r + n2.r * .18) * .7);
           diffuseColor.rgb *= mix(rock, sand, flatness);
-          gH = mix(n2.b * .55 + n1.b * .8, rip * .045 + n2.r * .05, flatness);
+          gB = gH = mix(n2.b * .55 + n1.b * .8, rip * .045 + n2.r * .05, flatness);
           gWet = uAir * smoothstep(uSurf + 1.25, uSurf + .35, vWP.y + (n1.r - .5) * .9); diffuseColor.rgb *= mix(1., .6, gWet * smoothstep(uSurf - .6, uSurf, vWP.y));` : ''}
-        ${bump ? `{ vec4 b1 = tri(vWP, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(vWP, wN, ${(1.1 * bump).toFixed(3)}); gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
+        ${bump ? `{ vec3 bp = vWP${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; vec4 b1 = tri(bp, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(bp, wN, ${(1.1 * bump).toFixed(3)}); gB = gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
         ${mottle ? `{ float mm = tri(vOP + 3., normalize(vOP + .001), uMs).r; float m2 = tri(vOP, normalize(vOP + .001), uMs * 3.).b; diffuseColor.rgb = mix(diffuseColor.rgb, uM, smoothstep(.5, .6, mm * .75 + m2 * .25)); gH += m2 * .02; }` : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         ${ground ? 'roughnessFactor = mix(roughnessFactor, .32, gWet * .8);' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         ${(ground || bump || mottle) ? `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
-          vec3 gr = sign(det) * (dFdx(gH) * r1 + dFdy(gH) * r2); float fade = smoothstep(55., 12., length(vViewPosition)); vec3 pn = abs(det) * normal - gr; float pl = length(pn); if (pl > 1e-12 && pl < 1e6) normal = normalize(mix(normal, pn / pl, fade) + normal * 1e-3); } // slivers have no usable derivatives, and one NaN pixel blackens the frame through bloom` : ''}`)
+          vec2 dh = vec2(dFdx(gH), dFdy(gH));
+          ${ground || bump ? `if (uFine > .5) { vec3 rp = vWP${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; dh = vec2(relief(rp + dFdx(vWP), wN, ${ground ? 'flatness' : '0.'}), relief(rp + dFdy(vWP), wN, ${ground ? 'flatness' : '0.'})) - gB; } // the built-in difference is shared by 2x2 pixels, which shows as combing and sparks` : ''}
+          vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2)${flow ? ' * .35' : ''}; float fade = smoothstep(55., 12., length(vViewPosition)); vec3 pn = abs(det) * normal - gr; float pl = length(pn); if (pl > 1e-12 && pl < 1e6) normal = normalize(mix(normal, pn / pl, fade) + normal * 1e-3); } // slivers have no usable derivatives, and one NaN pixel blackens the frame through bloom` : ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        { float ca = caust(vWP) * uCaustic * smoothstep(-.1, .7, wN.y) * smoothstep(70., 15., length(vWP - cameraPosition)); reflectedLight.directDiffuse *= mix(.72 + ca, 1., uAir * smoothstep(uSurf - .7, uSurf + .1, vWP.y)); }
+        { float ca = ripples(vWP) * uCaustic * smoothstep(-.1, .7, wN.y) * smoothstep(70., 15., length(vWP - cameraPosition)); reflectedLight.directDiffuse *= mix(.72 + ca, 1., uAir * smoothstep(uSurf - .7, uSurf + .1, vWP.y)); }
         ${leaf ? `{ vec3 vd = normalize(vWP - cameraPosition); float tr = pow(max(dot(vd, uSunV) * .5 + .5, 0.), 3.); vec3 thru = ${clear ? 'vec3(1.5, 1.08, .3) * (.2 + pow(tr, 1.6) * 2.3) * mix(.12, 1., smoothstep(uSurf - 27., uSurf - 7., vWP.y))' : 'uGlow * tr'}; reflectedLight.directDiffuse += diffuseColor.rgb * thru * ${(+leaf).toFixed(2)}; }` : ''}`)
       .replace('#include <opaque_fragment>', `
         ${rim ? `{ float fr = pow(1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.), 3.); outgoingLight += mix(uGlow, uMid, .35) * fr * ${(+rim).toFixed(2)}; }` : ''}
@@ -191,7 +200,7 @@ export function makeShafts(n = 34) {
   const s = new THREE.Mesh(g, m); s.frustumCulled = false; s.renderOrder = 5; return s;
 }
 
-export function makeSnow(n = 1400) {
+export function makeSnow(n = 5000) {
   const r = rng(9), p = new Float32Array(n * 3), k = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 3] = r() * 44; p[i * 3 + 1] = r() * 44; p[i * 3 + 2] = r() * 44; k[i] = r(); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('k', new THREE.BufferAttribute(k, 1));
   const m = new THREE.ShaderMaterial({
@@ -280,8 +289,8 @@ const FINAL = {
 export const TIERS = [
   { name: 'Low', px: .6, msaa: 0, bloom: false, shadow: 0, shafts: 8, snow: 300 },
   { name: 'Medium', px: .85, msaa: 0, bloom: true, shadow: 1024, shafts: 18, snow: 800 },
-  { name: 'High', px: 1, msaa: 4, bloom: true, shadow: 2048, shafts: 34, snow: 1400 },
-  { name: 'Ultra', px: 1.5, msaa: 4, bloom: true, shadow: 4096, shafts: 34, snow: 1400 },
+  { name: 'High', px: 1, msaa: 4, bloom: true, shadow: 2048, shafts: 34, snow: 3600 },
+  { name: 'Ultra', px: 1.5, msaa: 4, bloom: true, shadow: 4096, shafts: 34, snow: 5000 },
 ];
 
 export class Gfx {
@@ -300,7 +309,7 @@ export class Gfx {
     this.setTier(2); addEventListener('resize', () => this.resize());
   }
   setTier(i) {
-    this.tier = i; const t = TIERS[i]; this.composer?.renderTarget1.dispose(); this.composer?.renderTarget2.dispose();
+    this.tier = i; const t = TIERS[i]; U.uFine.value = i > 1 ? 1 : 0; this.composer?.renderTarget1.dispose(); this.composer?.renderTarget2.dispose();
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: t.msaa, depthTexture: new THREE.DepthTexture(4, 4) });
     const c = this.composer = new EffectComposer(this.r, rt); c.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4); /* a cloned depth texture shares its storage, and the sun pass would then read the buffer it is drawing into: a black screen without MSAA */ c.addPass(new RenderPass(this.scene, this.cam)); this.rays?.dispose(); this.rays = null; if (i) { c.addPass(this.rays = new SunRays(this.cam, U)); this.rays.strength = this.rayAmt || 0; }
     if (t.bloom) c.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .75, .92));
@@ -318,7 +327,7 @@ export class Gfx {
   }
   palette(p, surface) {
     this.ink = p.ink ?? .2; // how dark a pixel must be to count as ink in an impact frame
-    U.uDeep.value.set(p.deep); U.uMid.value.set(p.mid); U.uGlow.value.set(p.glow); U.uSun.value.set(...p.sunDir).normalize(); U.uSunV.value.set(...(p.sunSeen || p.sunDir)).normalize(); this.rayAmt = p.rays ?? .5; if (this.rays) this.rays.strength = this.rayAmt; U.uFogD.value = p.fog; U.uCaustic.value = p.caustic; U.uSurf.value = surface; this.surface.position.y = surface; this.air = !!p.skyA; U.uAir.value = this.air ? 1 : 0; U.uUp.value = 0; this.surface.visible = !this.air; U.uSkyA.value.set(p.skyA || 0); U.uSkyB.value.set(p.skyB || 0);
+    U.uDeep.value.set(p.deep); U.uMid.value.set(p.mid); U.uGlow.value.set(p.glow); U.uSun.value.set(...p.sunDir).normalize(); U.uSunV.value.set(...(p.sunSeen || p.sunDir)).normalize(); this.rayAmt = p.rays ?? .5; if (this.rays) this.rays.strength = this.rayAmt; U.uFogD.value = p.fog; U.uCaustic.value = p.caustic; U.uWeb.value.set(...(p.web || [1, .6])); U.uFar.value = p.far || 0; U.uSurf.value = surface; this.surface.position.y = surface; this.air = !!p.skyA; U.uAir.value = this.air ? 1 : 0; U.uUp.value = 0; this.surface.visible = !this.air; U.uSkyA.value.set(p.skyA || 0); U.uSkyB.value.set(p.skyB || 0);
     this.base = [U.uDeep.value.clone(), U.uMid.value.clone(), U.uGlow.value.clone(), new THREE.Color(p.salt ?? p.mid), p.caustic]; this.sun.color.set(p.sun); this.sunI = this.sun.intensity = p.sunI; this.hemiI = this.hemi.intensity = p.amb; this.hemi.color.copy(U.uMid.value).lerp(U.uGlow.value, .45); this.hemi.groundColor.copy(U.uDeep.value).lerp(new THREE.Color(p.sandB), .35);
     this.shafts.material.uniforms.uAmt.value = this.shaftAmt = p.caustic < .5 ? .35 : 1;
     for (const t of this.baked || []) t.dispose(); this.baked = []; const bake = () => { const t = this.pmrem.fromScene(es, 0, .1, 500); this.baked.push(t); return t.texture; }; /* the target owns the memory, not its texture */ const es = new THREE.Scene(); es.add(new THREE.Mesh(this.sky.geometry, new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: U, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: this.sky.material.fragmentShader })));

@@ -3,15 +3,15 @@
 import { keyed } from './path.js';
 
 const PAL = {
-  mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1 },
-  lake: { ink: .3, deep: 0x04424e, mid: 0x1fa49a, glow: 0xd4fbe6, salt: 0x3f9a62, sun: 0xfff4d8, sunI: 2.8, amb: .95, fog: .0105, sandA: 0xb4ab8e, sandB: 0x7e7862, rock: 0x8d8c84, moss: 0x74836a, sunDir: [.34, 1, -.4], sunSeen: [.32, .44, -1], rays: 1, caustic: .95 },
-  kelp: { deep: 0x032b3c, mid: 0x0b7488, glow: 0x9be8dc, sun: 0xffe6a6, sunI: 3.1, amb: .8, fog: .0135, sandA: 0xcdb587, sandB: 0x877652, rock: 0x74676c, moss: 0x7a4a5e, sunDir: [.3, 1, -.62], sunSeen: [.42, .36, -1], rays: 1, caustic: .95 },
-  mangrove: { ink: .14, deep: 0x0a2620, mid: 0x2c7360, glow: 0xe4eeb0, sun: 0xffe2a0, sunI: 3.2, amb: .95, fog: .0145, sandA: 0x9a8058, sandB: 0x5a4630, rock: 0x4a3826, moss: 0x5f6a2c, sunDir: [-.35, 1, -.5], sunSeen: [-.36, .4, -1], rays: .85, caustic: 1.25 },
-  shore: { ink: .26, deep: 0x06405c, mid: 0x1c9cb0, glow: 0xc4f4e6, sun: 0xffe2b8, sunI: 2.9, amb: .75, fog: .0135, sandA: 0xe6cfa2, sandB: 0xbf9f74, rock: 0x857a70, moss: 0xa8946a, sunDir: [-.62, .62, -.5], sunSeen: [-.6, .34, -.72], rays: .55, caustic: 1.25, skyA: 0x2a78c4, skyB: 0xbfdcea },
-  rig: { ink: .13, deep: 0x04181c, mid: 0x1c5c62, glow: 0xc8ecd4, sun: 0xffe0b0, sunI: 2.2, amb: .85, fog: .0145, sandA: 0x8c8a74, sandB: 0x55594c, rock: 0x4a5250, moss: 0x5a6a50, sunDir: [-.3, 1, -.45], sunSeen: [-.3, .5, -1], rays: .8, caustic: .55 },
-  river: { ink: .16, deep: 0x141a08, mid: 0x7d7c26, glow: 0xfff0b0, sun: 0xffeec4, sunI: 3.4, amb: 1.05, fog: .0128, sandA: 0xc8a468, sandB: 0x846038, rock: 0x5a4028, moss: 0x55702a, sunDir: [.38, 1, -.5], sunSeen: [.34, .42, -1], rays: 1, caustic: 1.15 },
-  reef: { ink: .34, deep: 0x05397c, mid: 0x1390bd, glow: 0xbdf0fb, sun: 0xfff2d2, sunI: 2.7, amb: .85, fog: .0112, sandA: 0xdcbf8c, sandB: 0xb08f62, rock: 0x86646c, moss: 0xa85a74, sunDir: [.35, 1, -.2], caustic: 1.15 },
-  trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: 1.4, amb: 1.0, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: .25 },
+  mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1, web: [.85, .6] },
+  lake: { ink: .3, deep: 0x04424e, mid: 0x1fa49a, glow: 0xd4fbe6, salt: 0x3f9a62, sun: 0xfff4d8, sunI: 2.8, amb: .95, fog: .0105, sandA: 0xb4ab8e, sandB: 0x7e7862, rock: 0x8d8c84, moss: 0x74836a, sunDir: [.34, 1, -.4], sunSeen: [.32, .44, -1], rays: 1, caustic: .95, web: [.7, .5], far: 1 },
+  kelp: { deep: 0x032b3c, mid: 0x0b7488, glow: 0x9be8dc, sun: 0xffe6a6, sunI: 3.1, amb: .8, fog: .0135, sandA: 0xcdb587, sandB: 0x877652, rock: 0x74676c, moss: 0x7a4a5e, sunDir: [.3, 1, -.62], sunSeen: [.42, .36, -1], rays: 1, caustic: .95, web: [.75, .75] },
+  mangrove: { ink: .14, deep: 0x0a2620, mid: 0x2c7360, glow: 0xe4eeb0, sun: 0xffe2a0, sunI: 3.2, amb: .95, fog: .0145, sandA: 0x9a8058, sandB: 0x5a4630, rock: 0x4a3826, moss: 0x5f6a2c, sunDir: [-.35, 1, -.5], sunSeen: [-.36, .4, -1], rays: .85, caustic: 1.25, web: [1, .5] },
+  shore: { ink: .26, deep: 0x06405c, mid: 0x1c9cb0, glow: 0xc4f4e6, sun: 0xffe2b8, sunI: 2.9, amb: .75, fog: .0135, sandA: 0xe6cfa2, sandB: 0xbf9f74, rock: 0x857a70, moss: 0xa8946a, sunDir: [-.62, .62, -.5], sunSeen: [-.6, .34, -.72], rays: .55, caustic: 1.25, web: [1.3, .25], skyA: 0x2a78c4, skyB: 0xbfdcea },
+  rig: { ink: .13, deep: 0x04181c, mid: 0x1c5c62, glow: 0xc8ecd4, sun: 0xffe0b0, sunI: 2.2, amb: .85, fog: .0145, sandA: 0x8c8a74, sandB: 0x55594c, rock: 0x4a5250, moss: 0x5a6a50, sunDir: [-.3, 1, -.45], sunSeen: [-.3, .5, -1], rays: .8, caustic: .55, web: [.8, .7] },
+  river: { ink: .16, deep: 0x141a08, mid: 0x7d7c26, glow: 0xfff0b0, sun: 0xffeec4, sunI: 3.4, amb: 1.05, fog: .0128, sandA: 0xc8a468, sandB: 0x846038, rock: 0x5a4028, moss: 0x55702a, sunDir: [.38, 1, -.5], sunSeen: [.34, .42, -1], rays: 1, caustic: 1.15, web: [.85, .55] },
+  reef: { ink: .34, deep: 0x05397c, mid: 0x1390bd, glow: 0xbdf0fb, sun: 0xfff2d2, sunI: 2.7, amb: .85, fog: .0112, sandA: 0xdcbf8c, sandB: 0xb08f62, rock: 0x86646c, moss: 0xa85a74, sunDir: [.35, 1, -.2], caustic: 1.15, web: [1.15, .45], far: 1 },
+  trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
 

@@ -11,6 +11,7 @@ function drip(L, r0, seed, n = 14) {
   return paint(g, (x, y, z) => C(0x8a7458).lerp(C(0xf0dcb0), clamp(.3 + y / L * .5 + Math.sin(y * 7 + seed) * .14 + noise3(x * 3, y, z * 3) * .3, 0, 1)));
 }
 Object.assign(make, {
+  lantern() { const r = rng(4), L = []; for (let i = 0; i < 7; i++) { const a = i * 2.4, q = i ? .16 + r() * .16 : 0, g = new THREE.SphereGeometry(.13 + r() * .09, 14, 10); g.scale(1, 1.3, 1); g.translate(Math.cos(a) * q, -i * .07 + r() * .2, Math.sin(a) * q); L.push(paint(g, 0xff9a30, 0xffe0a0)); } return merge(L); },
   dripstone(seed = 1) { const r = rng(seed * 31), L = [drip(3.4, .62, seed)]; for (let i = 0; i < 5; i++) { const a = r() * 6.28, q = .5 + r() * .7, d = drip(.8 + r() * 1.7, .2 + r() * .2, seed + i, 9); d.translate(Math.cos(a) * q, 0, Math.sin(a) * q); L.push(d); } return merge(L); },
   /** The Mekong's own giant: a catfish as long as a boat. */
   catfish() {
@@ -37,9 +38,19 @@ export function caves(W, geo) {
     for (const [k, c] of [[1, 0xffb040], [3, 0x5affc8]]) { low(geo('glow', k), vc({ emissive: c, emissiveIntensity: 1 }, { sway: 'soft', glowN: 1 }), 75 * L / p.len, { s: [s0 + 4, s1 - 4], u: [-2, 5], size: [.5, 1.5], steep: .2, shadow: false }); low(geo('glow', k), vc({ emissive: c, emissiveIntensity: .9 }, { sway: 'soft', glowN: 1 }), 32 * L / p.len, { s: [s0 + 4, s1 - 4], in: true, min: 3.6, size: [.3, .6], shadow: false }); }
     for (let s = s0 + 9; s < s1 - 6; s += 15) { const q = p.P(s, (p.width(s) - .5) * (Math.round(s) % 2 ? 1 : -1)), y = p.floor(s); W.lamps.push(V(q.x, y + 3.2, q.z)); }
   }
+  lanterns(W, geo);
   // Daylight falling in between one cave and the next, and at each mouth.
   const beam = BEAM(), at = []; list.sort((a, b) => a[1] - b[1]); for (let i = 1; i < list.length; i++) at.push([(list[i - 1][2] + list[i][1]) / 2, list[i][1] - list[i - 1][2]]);
   W.lightwells = at.map(q => q[0]); const sun = V(...D.pal.sunDir).normalize(), up = V(0, 1, 0); for (const [s, w] of at) for (let i = 0; i < 6; i++) { const q = p.P(s + (r() - .5) * w * .7, (r() - .5) * 11), h = 34, R = .7 + r() * 1.7, me = W.mesh(new THREE.CylinderGeometry(R, R * 1.5, h, 22, 1, true), beam, q.x, p.floor(s) + h / 2 - 3, q.z); me.quaternion.setFromUnitVectors(up, T.copy(sun).lerp(up, .45).normalize()); me.castShadow = me.receiveShadow = false; me.renderOrder = 5; }
+}
+
+/** Something to see where the lamplight comes from: glowing fruit on a root that has come through the roof, with a soft halo. */
+function lanterns(W, geo) {
+  const L = W.lamps, up = V(0, 1, 0), fruit = new THREE.InstancedMesh(geo('lantern'), vc({ emissive: 0xffa030, emissiveIntensity: 1.5, roughness: .4 }, { glowN: .25 }), L.length), root = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .06, 1, 6).translate(0, .5, 0), std(0x4a3420, { roughness: .9 }), L.length), at = [];
+  L.forEach((l, i) => { const n = W.path.nearest(l.x, l.z), top = roofY(W.path, l.x, l.z, n); fruit.setMatrixAt(i, M.compose(l, Q.setFromAxisAngle(up, i * 2.4), S.setScalar(1))); root.setMatrixAt(i, M.compose(P.copy(l).setY(l.y + .25), Q.identity(), S.set(1, Math.max(.5, top - l.y + .6), 1))); at.push(l.x, l.y - .1, l.z); });
+  for (const m of [fruit, root]) { m.frustumCulled = false; W.g.add(m); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); const halo = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: 'uniform float uTime, uFogD; varying float a; void main(){ vec4 p = viewMatrix * vec4(position, 1.); float d = length(p.xyz); a = exp(-pow(d * uFogD, 1.35)) * (.9 + sin(uTime * 1.7 + position.x) * .1); p.xyz *= 1. - .8 / d; gl_Position = projectionMatrix * p; gl_PointSize = min(2400. / d, 500.); }', fragmentShader: 'varying float a; void main(){ float r = max(1. - length(gl_PointCoord - .5) * 2., 0.); gl_FragColor = vec4(vec3(1., .55, .16) * (r * r * .16 + pow(r, 7.) * .3) * a, 1.); }' }));
+  halo.frustumCulled = false; halo.renderOrder = 5; W.g.add(halo);
 }
 
 /** A stalactite over the path that has been waiting for somebody to walk under it. */
