@@ -68,6 +68,27 @@ export function spikes(W, dt, p, g) {
   }
 }
 
+/** A stretch of cave that comes down behind whoever swims into it. It keeps pace: stand still and it catches you, keep moving and it doesn't. */
+const HEAP = 70;
+export function cavein(W, geo, s0, s1) {
+  const g = new THREE.IcosahedronGeometry(1, 2); warp(g, v => v.multiplyScalar(.75 + Math.abs(noise3(v.x * 1.3 + 4, v.y * 1.3, v.z * 1.3)) * .7)); g.computeVertexNormals(); paint(g, 0x5c4a38, 0xa89070);
+  const me = new THREE.InstancedMesh(g, vc({ roughness: .9 }, { bump: 1.2, rim: .15 }), HEAP); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; me.visible = false; W.g.add(me); W.falls.push({ s0, s1, me, st: 'wait', at: s0, t: 0, n: 0, due: 0, rocks: [] });
+}
+export function resetFalls(W) { for (const c of W.falls) { c.st = 'wait'; c.rocks.length = 0; c.me.visible = false; } }
+export function caveins(W, dt, p, g) {
+  const parts = g.gfx.parts, pw = W.path; for (const c of W.falls) {
+    if (c.st === 'wait') { if (p.s > c.s0 && p.s < c.s1 - 10 && g.state === 'play') { c.st = 'run'; c.at = c.s0 - 9; c.t = 1; c.due = c.n = 0; g.sound.play('roar'); g.gfx.shake = .6; g.ui.toast('The roof is coming down. Swim'); g.input.rumble(.8, .6, 500); } else continue; }
+    if (c.st === 'run') {
+      c.t -= dt; if (c.t <= 0) { c.at += dt * (p.s - c.at > 12 ? 10 : 6.6); c.due += dt * 26; } else c.due += dt * 9;
+      if (g.state === 'play') { if (c.at > p.s - .4) { if (p.hurt(1, pw.P(c.at - 2, p.u || 0))) c.at -= 5; c.at = Math.min(c.at, p.s - .4); } g.gfx.shake = Math.max(g.gfx.shake, .1 + .16 * clamp(1 - (p.s - c.at) / 12, 0, 1)); }
+      if (c.at >= c.s1 || p.s > c.s1 + 3) { c.st = 'done'; g.sound.play('heavy'); g.ui.toast('That way is shut'); }
+      for (; c.due > 1; c.due--) { const s = Math.min(c.at - Math.random() * 3.5, c.s1 - 1), w = pw.width(s), u = (Math.random() * 2 - 1) * (w + 1), q = pw.P(s, u), gy = W.ground(q.x, q.z), k = .5 + Math.random() * .95; c.rocks[c.n++ % HEAP] = { x: q.x, z: q.z, y: Math.min(roofY(pw, q.x, q.z, { s, u }), gy + 14), gy: gy + k * .3, k, v: 2, a: Math.random() * 6, w: (Math.random() - .5) * 8 }; if (c.n % 6 === 0) g.sound.play('heavy', .35); parts.emit(q.x, gy + 1 + Math.random() * 3, q.z, 0, .6, 0, .9 + Math.random() * .7, 0x4a3a26, 1.3, 2, { grow: 1.2 }); }
+    }
+    c.me.visible = c.rocks.length > 0; c.me.count = c.rocks.length; if (c.st === 'done' && !c.rocks.some(r => r.y > r.gy)) continue;
+    c.rocks.forEach((r, i) => { if (r.y > r.gy) { r.v += 30 * dt; r.y -= r.v * dt; r.a += r.w * dt; if (r.y <= r.gy) { r.y = r.gy; for (let n = 0; n < 3; n++) parts.emit(r.x, r.gy, r.z, (Math.random() - .5) * 5, 1.5, (Math.random() - .5) * 5, .6, 0x6a5438, .7, 2, { grow: 1 }); } } c.me.setMatrixAt(i, M.compose(P.set(r.x, r.y, r.z), Q.setFromEuler(E.set(r.a, r.a * .7, 0)), S.setScalar(r.k))); }); c.me.instanceMatrix.needsUpdate = true;
+  }
+}
+
 /** River weed and trees out in the light; the caves get dripstone instead. */
 export function mekong(W, geo) {
   const lit = [], cv = W.def.items.filter(i => i[0] === 'cave').sort((a, b) => a[1] - b[1]); let s = 0; for (const [, a, b] of cv) { if (a - s > 6) lit.push([s, a - 4]); s = b + 4; } lit.push([s, W.path.len]);

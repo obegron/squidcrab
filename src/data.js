@@ -69,5 +69,7 @@ export const HINTS = {
   drift: 'The current runs sideways here. Lean into it when you jump', lane: 'A fast lane. Jump along it and the water carries you far',
   float: 'This jelly swims up when you stand on it. Get off before it tires', razor: 'Two holes in the sand hide a razor clam. Step back when it stirs, then use it as a step',
   salt: 'Below the shimmering line the water is salt. It holds you up, so you jump higher and further', spike: 'Loose stalactites. When one starts to shake, don’t stand under it',
+  hermit: 'This one hides behind its shell. Get round it, drop on it, finish a combo, or wait until it has charged',
+  glass: 'Something you can see through lives here. Watch for bubbles and a shadow on the sand',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };

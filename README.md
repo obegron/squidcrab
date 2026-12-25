@@ -40,6 +40,8 @@ On dry land only the snow crab and the mantis shrimp can walk. A swimmer that re
 
 Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when the other eight bosses are beaten, and the story ends when all nine are. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
 
+Some creatures live in one place only: the snail crab of the Mekong hides behind its shell, Mirror Lake has a fish you can see through, and not every clam in the Cold Trench is a clam. Part of the Mekong cave falls in behind you.
+
 Every dive keeps its own checkpoint, so you can leave one half done and come back. The camera turns a little by itself. You can change that, or switch it off, in Settings.
 
 ## Where things are
@@ -52,7 +54,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
 - `src/drift.js`: currents (`stream` along the path, `drift` across it), the lift jelly (`float`) and the razor clam.
 - `src/floors.js`: what lies on the bottom of each dive. `src/audio.js`: all sound, with the background of each place in `AMB`.
-- `src/caves.js`, `src/lake.js`: cave roofs, dripstone and falling stalactites, and the lake with its salt line. Caves are written `roof(height)` … `sky()` in the level data, and `salt` sets the height of the line.
+- `src/caves.js`, `src/lake.js`: cave roofs, dripstone, falling stalactites and the cave-in (`cavein`), and the lake with its salt line. Caves are written `roof(height)` … `sky()` in the level data, and `salt` sets the height of the line.
 - `src/gfx.js`: water, light, particles, post-processing and quality tiers.
 - `src/world.js`: turns level data into terrain, platforms and scenery.
 

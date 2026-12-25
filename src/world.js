@@ -8,7 +8,7 @@ import './wilds.js';
 import { Sea } from './sea.js';
 import { dressRig, pile, pipe, tunnel, Chamber, jet, metal } from './rig.js';
 import { flow, lift } from './drift.js';
-import { caves, mekong, spike } from './caves.js';
+import { caves, mekong, spike, cavein } from './caves.js';
 import { lake, halocline } from './lake.js';
 import { floors } from './floors.js';
 import { river, shore, litter, stream, FALLEN } from './places.js';
@@ -24,7 +24,7 @@ export class World {
   constructor(def, gfx) {
     this.def = def; this.gfx = gfx; this.path = new Path(def); this.g = new THREE.Group(); this.solid = []; this.movers = []; this.anim = [];
     this.pearls = []; this.powers = []; this.moons = []; this.checks = []; this.gates = []; this.hints = []; this.bounces = []; this.vents = []; this.enemies = []; this.chunks = []; this.tick = 0; this.r = rng(def.seed); this.t = 0;
-    this.trench = def.id === 'trench'; this.shore = !!def.shore; this.streams = []; this.jets = []; this.shells = []; this.chambers = []; this.later = []; this.spikes = []; this.salt = def.salt ?? -1e9; this.rig = def.id === 'rig';
+    this.trench = def.id === 'trench'; this.shore = !!def.shore; this.streams = []; this.jets = []; this.shells = []; this.chambers = []; this.later = []; this.spikes = []; this.falls = []; this.salt = def.salt ?? -1e9; this.rig = def.id === 'rig';
   }
   async build(progress) {
     progress(.05); await this.terrain(p => progress(.05 + p * .4)); this.cliffs(); if (this.shore) this.sea = new Sea(this, this.gfx); this.items(); progress(.6); await tick();
@@ -115,7 +115,7 @@ export class World {
     const col = (x, y1, z, rr, y0, extra) => { const c = { x, z, r: rr, y0, y1, px: x, py: y1, pz: z, ...extra }; this.solid.push(c); return c; };
     const trail = (x, y, z) => this.pearls.push({ x, y, z, x0: x, y0: y, z0: z, on: true });
     for (const it of D.items) {
-      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { if (id === 'river') stream(this, geo, s, it[2], it[3]); else flow(this, s, it[2], it[3], false); continue; } if (k === 'drift') { flow(this, s, it[2], it[3], true); continue; } if (k === 'cave') continue; if (k === 'spike') { this.later.push(() => spike(this, geo, s, u)); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
+      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { if (id === 'river') stream(this, geo, s, it[2], it[3]); else flow(this, s, it[2], it[3], false); continue; } if (k === 'drift') { flow(this, s, it[2], it[3], true); continue; } if (k === 'cave') continue; if (k === 'cavein') { cavein(this, geo, s, it[2]); continue; } if (k === 'spike') { this.later.push(() => spike(this, geo, s, u)); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
       const w = p.P(s, u), gap = p.gap(s), gy = this.ground(w.x, w.z), y = k === 'moon' || k === 'power' ? Math.max(it[3], gy + 1.1) : it[3];
       if (k === 'rock' && this.rig) { const R = it[4], deep = gap ? y - p.low(s) + 19 : y - gy + 2.5; this.mesh(pile(R, deep, r), metal(), w.x, y, w.z); col(w.x, y, w.z, R, y - deep, { block: deep > 8, still: true }); }
       else if (k === 'rock') {
