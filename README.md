@@ -42,6 +42,10 @@ Anglermaw swallowed the lamp that lit the trench, and eight splinters of it drif
 
 Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
 
+There is more than one way along. Where a cliff drops away you can often stay up on a road of leaves instead. Cracked boulders open to Skadi's slam or a full punch from Pavo, and some ledges are so high that only Fugu can float up to them. None of it is needed to finish a dive, but moon shells hide there.
+
+Once in a long while something comes down from above: a fishing lure, or a bird after a fish.
+
 Beating a boss doesn't end the dive. You can stay, go back to any clam from the pause menu to pick up what you missed, and leave through the rising water (a light on the sand, at the Tideline) when you are done.
 
 Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when the other eight bosses are beaten, and the story ends when all nine are. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
@@ -56,6 +60,8 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides. `RIDES` lists the bends and what is in the way.
+- `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
+- `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.
 - `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.

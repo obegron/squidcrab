@@ -55,7 +55,7 @@ export class Player {
   }
   cavitate(c) {
     const g = this.game, full = c >= 1; this.aim(6); this.punch = .2; F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.vel.x = F.x * 17; this.vel.z = F.z * 17; if (!this.grounded) this.vel.y = Math.max(this.vel.y, 2); this.inv = Math.max(this.inv, .25); T.copy(this.pos).addScaledVector(F, 2.1).y += .8;
-    g.gfx.parts.burst(T, 26, { speed: 9, size: .28, kind: 1, life: .7 }); g.gfx.parts.burst(T, 18, { speed: 7, size: .5, color: 0xffc08a, life: .3 }); g.gfx.rings.spawn(T, .3, full ? 4.2 : 2.5, .32, 0xffe0b0, { y: 0, tilt: Math.PI / 2, yaw: this.yaw }); const n = g.strike(T, full ? 2.7 : 2.1, 2 + c * 5, { heavy: true, from: this.pos }); if (full) { g.sound.play('heavy'); g.gfx.shake = .5; g.gfx.impactFrame(T, n ? .07 : .045); g.input.rumble(1, .7, 180); } else g.sound.play('hit');
+    g.gfx.parts.burst(T, 26, { speed: 9, size: .28, kind: 1, life: .7 }); g.gfx.parts.burst(T, 18, { speed: 7, size: .5, color: 0xffc08a, life: .3 }); g.gfx.rings.spawn(T, .3, full ? 4.2 : 2.5, .32, 0xffe0b0, { y: 0, tilt: Math.PI / 2, yaw: this.yaw }); const n = g.strike(T, full ? 2.7 : 2.1, 2 + c * 5, { heavy: true, smash: full, from: this.pos }); if (full) { g.sound.play('heavy'); g.gfx.shake = .5; g.gfx.impactFrame(T, n ? .07 : .045); g.input.rumble(1, .7, 180); } else g.sound.play('hit');
     if (full && this.sk('sono')) g.shoot({ pos: T, vel: F.clone().multiplyScalar(24), r: 1.2, dmg: 3, mine: true, life: .9, color: 0xffe2b0, pierce: true, size: 2.2 });
   }
   unpuff() {
@@ -110,7 +110,7 @@ export class Player {
   }
   jumped(s) { this.buf = 0; this.coyote = 0; this.grounded = false; this.on = null; this.cut = true; this.air = 0; this.game.sound.play(s); }
   land(vy) {
-    const g = this.game; this.landed = vy < -3; if (this.slam) { this.slam = 0; const R = this.sk('wake') ? 6.6 : 4.4; T.copy(this.pos).y += .4; const n = g.strike(T, R, 4 * this.hero.dmg, { heavy: true, from: this.pos, freeze: this.sk('frost') ? 3 : 0 }); g.sound.play('heavy'); g.gfx.shake = .55; g.gfx.impactFrame(T, n ? .07 : .04); g.input.rumble(1, .6, 200); g.gfx.rings.spawn(this.pos, .5, R, .45, this.sk('frost') ? 0x9fe8ff : 0xffc9a0); g.gfx.rings.spawn(this.pos, .3, R * .7, .55, 0xffffff); g.gfx.parts.burst(T, 26, { speed: 8, size: .8, color: g.world.def.pal.sandB, life: .8, kind: 2, up: 2, grow: 1 }); if (this.sk('frost')) g.gfx.parts.burst(T, 24, { speed: 8, size: .22, color: 0xbff0ff, life: .9 }); this.inv = Math.max(this.inv, .2); }
+    const g = this.game; this.landed = vy < -3; if (this.slam) { this.slam = 0; const R = this.sk('wake') ? 6.6 : 4.4; T.copy(this.pos).y += .4; const n = g.strike(T, R, 4 * this.hero.dmg, { heavy: true, smash: true, from: this.pos, freeze: this.sk('frost') ? 3 : 0 }); g.sound.play('heavy'); g.gfx.shake = .55; g.gfx.impactFrame(T, n ? .07 : .04); g.input.rumble(1, .6, 200); g.gfx.rings.spawn(this.pos, .5, R, .45, this.sk('frost') ? 0x9fe8ff : 0xffc9a0); g.gfx.rings.spawn(this.pos, .3, R * .7, .55, 0xffffff); g.gfx.parts.burst(T, 26, { speed: 8, size: .8, color: g.world.def.pal.sandB, life: .8, kind: 2, up: 2, grow: 1 }); if (this.sk('frost')) g.gfx.parts.burst(T, 24, { speed: 8, size: .22, color: 0xbff0ff, life: .9 }); this.inv = Math.max(this.inv, .2); }
     else if (vy < -7) { g.sound.play('land', clamp(-vy / 14, .4, 1.2)); g.gfx.parts.burst(this.pos, 8, { speed: 3, size: .55, color: g.world.def.pal.sandA, life: .6, kind: 2, grow: 1 }); }
   }
   attack(dt) {

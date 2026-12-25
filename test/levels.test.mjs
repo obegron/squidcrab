@@ -2,7 +2,7 @@
 // nothing stands over a hole, the ground is never too steep, and the path never runs into itself.
 import { LEVELS } from '../src/levels.js';
 import { Path, roofY } from '../src/path.js';
-import { solve, platforms } from './solve.mjs';
+import { solve, platforms, reach } from './solve.mjs';
 import { FRIENDS, SCENES } from '../src/story.js';
 
 let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass'];
@@ -27,6 +27,13 @@ for (const def of LEVELS) {
   for (let s = 2; s < path.len - path.R; s += .5) { if (path.gapMask(s - 1) || path.gapMask(s + 1)) continue; const cliff = def.climbs.some(([a, b]) => s > a - 2 && s < b + 2) || Math.abs(path.floor(s + 3) - path.floor(s - 2)) > 4; if (cliff) continue; const a = path.P(s), b = path.P(s + 1), d = Math.abs(path.height(b.x, b.z) - path.height(a.x, a.z)); if (d > 1.05) { fail(`ground at ${s} is too steep (${d.toFixed(2)})`); break; } }
   for (let i = 0; i < path.pts.length; i += 8) for (let k = i + 160; k < path.pts.length; k += 8) if (Math.hypot(path.pts[i].x - path.pts[k].x, path.pts[i].z - path.pts[k].z) < 45) { fail(`path meets itself near ${i / 2} and ${k / 2}`); i = 1e9; break; }
   for (const p of platforms(path)) for (const [x, , z] of p.pts) { const n = path.nearest(x, z), over = Math.abs(n.u) - path.width(n.s) - path.edge; if (over > 0) fail(`${p.k} at ${p.s.toFixed(1)} is ${over.toFixed(1)} m out of reach at the side`); }
+  // Leaf roads: every leaf can be reached from the cliff they start at, and a road never starts from the valley floor.
+  const leaves = def.items.filter(i => i[5] === 'road').map(i => ({ s: i[1], r: i[4], y: i[3], p: path.P(i[1], i[2]) })), can = (a, b) => Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z) - (a.r || 0) - (b.r || 0) <= reach(Math.max(-4, b.y - a.y)); if (leaves.length) {
+    const top = def.downs.map(d => d[0]).filter(s => s < Math.min(...leaves.map(l => l.s))).pop(), seen = [-3, 0, 3].map(u => ({ s: top, y: path.floor(top), p: path.P(top, u) })); for (let i = 0; i < seen.length; i++) for (const l of leaves) if (!seen.includes(l) && can(seen[i], l)) seen.push(l);
+    for (const l of leaves) if (!seen.includes(l)) fail(`leaf at ${l.s.toFixed(1)} can't be reached from the road`);
+  }
+  for (const [k, s, u, y] of def.items) if (k === 'crack' || (k === 'sign')) { const p = path.P(s, u), h = path.height(p.x, p.z); if (path.gap(s - 3) || path.gap(s + 3) || Math.abs(h - path.floor(s)) > 1.6 || Math.abs(u) > path.width(s) - .5) fail(`${k} at ${s.toFixed(1)} is not on level ground`); if (def.items.some(i => ['npc', 'home', 'want', 'razor', 'mine', 'moray', 'mimic', 'log', 'bounce', 'power', 'slide'].includes(i[0]) && Math.hypot(i[1] - s, i[2] - u) < 3.2)) fail(`${k} at ${s.toFixed(1)} is on top of something`); if (k === 'sign' && def.id !== 'river' && !['reef', 'mekong', 'lake', 'rig', 'trench'].includes(def.id)) fail('a ledge for Fugu comes before Fugu'); }
+  if (def.items.some(i => i[3] === 'late' && !def.items.some(g => g[0] === 'gate' && i[1] >= g[2] && i[1] <= g[3]))) fail('a second wave with no gate to call it');
   // Shells to slide down: both mouths on level ground clear of things, no gate or checkpoint order broken, and always downhill.
   for (const [k, s0, s1, u0, u1] of def.items) if (k === 'slide') {
     if (path.floor(s1) > path.floor(s0) - 4) fail(`slide at ${s0} doesn't go down`); if (def.items.some(i => i[0] === 'gate' && i[1] > s0 && i[1] < s1)) fail(`slide at ${s0} skips a gate`);

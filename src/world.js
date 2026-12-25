@@ -1,6 +1,7 @@
 // Builds a level from its data and runs everything in it that isn't alive.
 import * as THREE from 'three';
 import { Slide } from './slide.js';
+import { Crack, Sign } from './nooks.js';
 import { Path, rng, clamp, lerp, damp, smooth, noise3, roofY } from './path.js';
 import { aqua, std, U } from './gfx.js';
 import { make, merge, paint, tube, rock, V, warp, knot, bridge, bark } from './flora.js';
@@ -25,7 +26,7 @@ export class World {
   constructor(def, gfx) {
     this.def = def; this.gfx = gfx; this.path = new Path(def); this.g = new THREE.Group(); this.solid = []; this.movers = []; this.anim = [];
     this.pearls = []; this.powers = []; this.moons = []; this.checks = []; this.gates = []; this.hints = []; this.bounces = []; this.vents = []; this.enemies = []; this.chunks = []; this.tick = 0; this.r = rng(def.seed); this.t = 0;
-    this.trench = def.id === 'trench'; this.shore = !!def.shore; this.streams = []; this.jets = []; this.shells = []; this.chambers = []; this.later = []; this.spikes = []; this.falls = []; this.slides = []; this.salt = def.salt ?? -1e9; this.rig = def.id === 'rig';
+    this.trench = def.id === 'trench'; this.shore = !!def.shore; this.streams = []; this.jets = []; this.shells = []; this.chambers = []; this.later = []; this.spikes = []; this.falls = []; this.slides = []; this.nooks = []; this.salt = def.salt ?? -1e9; this.rig = def.id === 'rig';
   }
   async build(progress) {
     progress(.05); await this.terrain(p => progress(.05 + p * .4)); this.cliffs(); if (this.shore) this.sea = new Sea(this, this.gfx); this.items(); progress(.6); await tick();
@@ -116,7 +117,7 @@ export class World {
     const col = (x, y1, z, rr, y0, extra) => { const c = { x, z, r: rr, y0, y1, px: x, py: y1, pz: z, ...extra }; this.solid.push(c); return c; };
     const trail = (x, y, z) => this.pearls.push({ x, y, z, x0: x, y0: y, z0: z, on: true });
     for (const it of D.items) {
-      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'slide') { this.slides.push(new Slide(this, it, this.slides.length)); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { if (id === 'river') stream(this, geo, s, it[2], it[3]); else flow(this, s, it[2], it[3], false); continue; } if (k === 'drift') { flow(this, s, it[2], it[3], true); continue; } if (k === 'cave' || k === 'npc' || k === 'home' || k === 'want') continue; /* src/friends.js */ if (k === 'cavein') { cavein(this, geo, s, it[2]); continue; } if (k === 'spike') { this.later.push(() => spike(this, geo, s, u)); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
+      const [k, s, u] = it; if (k === 'hint') { this.hints.push({ s, key: u }); continue; } if (k === 'check') { this.addCheck(s); continue; } if (k === 'crack') { this.nooks.push(new Crack(this, s, u)); continue; } if (k === 'sign') { this.nooks.push(new Sign(this, s, u, it[3])); continue; } if (k === 'slide') { this.slides.push(new Slide(this, it, this.slides.length)); continue; } if (k === 'gate') { this.gates.push(this.makeGate(s, { a: it[2], b: it[3] })); continue; } if (k === 'stream') { if (id === 'river') stream(this, geo, s, it[2], it[3]); else flow(this, s, it[2], it[3], false); continue; } if (k === 'drift') { flow(this, s, it[2], it[3], true); continue; } if (k === 'cave' || k === 'npc' || k === 'home' || k === 'want') continue; /* src/friends.js */ if (k === 'cavein') { cavein(this, geo, s, it[2]); continue; } if (k === 'spike') { this.later.push(() => spike(this, geo, s, u)); continue; } if (k === 'surf') { this.sea.addSet(s, it[2], it[3]); continue; } if (k === 'tunnel') { this.lamps ||= []; tunnel(this, geo, s, it[2]); continue; } if (k === 'chamber') { this.lamps ||= []; this.chambers.push(new Chamber(this, geo, s)); continue; } if (k === 'jet') { jet(this, geo, s, u, it[3], it[4], it[5], it[6]); continue; }
       const w = p.P(s, u), gap = p.gap(s), gy = this.ground(w.x, w.z), y = k === 'moon' || k === 'power' ? Math.max(it[3], gy + 1.1) : it[3];
       if (k === 'rock' && this.rig) { const R = it[4], deep = gap ? y - p.low(s) + 19 : y - gy + 2.5; this.mesh(pile(R, deep, r), metal(), w.x, y, w.z); col(w.x, y, w.z, R, y - deep, { block: deep > 8, still: true }); }
       else if (k === 'rock') {
@@ -144,7 +145,7 @@ export class World {
       else if (k === 'razor') this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, c: col(w.x, gy, w.z, .5, gy - 1, { off: true }) });
       else if (k === 'vent') { this.vents.push({ x: w.x, z: w.z, y: gap ? y : gy, h: it[4], r: 1.7 }); }
       else if (k === 'pearls') { const [, s0, u0, s1, u1, n, y0, y1] = it; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, q = p.P(lerp(s0, s1, t), lerp(u0, u1, t)); trail(q.x, Math.max(lerp(y0, y1, t), this.ground(q.x, q.z) + .8), q.z); } }
-      else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') this.moons.push(this.makeMoon(w.x, y, w.z)); else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, wait: it[3] === 'late' });
+      else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') { const m = this.makeMoon(w.x, y, w.z), c = this.nooks.find(n => n.col && Math.hypot(n.at.x - w.x, n.at.z - w.z) < 1); if (c) { c.moon = m; m.shut = true; } this.moons.push(m); } else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, wait: it[3] === 'late' });
     }
     this.bossGate = this.makeGate(p.len - p.R - 1.5, null); this.bossGate.k = 0;
     const pm = this.pearlMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 18, 14), aqua(new THREE.MeshPhysicalMaterial({ color: 0xfff4ea, roughness: .12, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, emissive: 0xffb8a0, emissiveIntensity: .28 }), { rim: .6 }), this.pearls.length + 160); pm.frustumCulled = false; this.g.add(pm); this.pearlBase = this.pearls.length;
