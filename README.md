@@ -34,9 +34,11 @@ The controls follow whatever you last used. It runs best on recent high-end phon
 | 6 | Lantern Reef | Queen Volitans | Mangrove Roots |
 | 7 | Mirror Lake | Old Silver | Lantern Reef |
 | 8 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 9 | The Cold Trench | Anglermaw | Lantern Reef |
+| 9 | The Cold Trench | Anglermaw | All the others |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
+
+Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when the other eight bosses are beaten, and the story ends when all nine are. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
 
 Every dive keeps its own checkpoint, so you can leave one half done and come back. The camera turns a little by itself. You can change that, or switch it off, in Settings.
 

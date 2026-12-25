@@ -39,6 +39,8 @@ class Dive {
     this.floor.push([len, this.y]); return { ...def, path, floor: this.floor, width: this.width, gaps: this.gaps, items: this.items, flat: this.flat, climbs: this.climbs, downs: this.downs, tight: this.tight };
   }
 }
+/** Second wave: these stay hidden until everything else guarding their gate is beaten. */
+const late = (...list) => list.map(([k, s, u]) => [k, s, u, 'late']);
 const foes = (k, ...at) => at.map(([s, u]) => [k, s, u]);
 const trail = (s0, s1, n = 7, u0 = 0, u1 = u0) => ['pearls', s0, u0, s1, u1, n, .8, .8]; // along the ground
 const air = (s0, u0, y0, s1, u1, y1, n) => ['pearls', s0, u0, s1, u1, n, y0 + .9, y1 + .9]; // from one platform to the next
@@ -63,7 +65,7 @@ const kelp = new Dive()
   .walk(18, 0, [['spitter', 11, -3], ['jelly', 13, 4], trail(4, 16, 5)])
   .down(11).walk(24, -2, [...foes('cuda', [12, 3], [16, -3]), ['urchin', 19, 0], trail(5, 21, 6)]).check()
   .gap(42, 8, [['leaf', 5, 0, .4, 2], ['rock', 10.5, -3, 2, 2], ['leaf', 16, 0, 3.6, 2], ['move', 21.6, 0, 3.8, 2.2, 8, 0, 2.6, 7], ['rock', 35, 1.5, 7, 2.1], ['leaf', 38.8, -.5, 7.6, 1.6], air(5, 0, .4, 16, 0, 3.6, 7), air(22, 0, 4.2, 29, 0, 6.4, 5)])
-  .walk(30, -3, [...foes('jelly', [11, 4], [15, -4]), ['spitter', 20, 0], ['scuttler', 24, 3], trail(5, 26, 7)])
+  .walk(30, -3, [...foes('jelly', [11, 4], [15, -4]), ['spitter', 20, 0], ['scuttler', 24, 3], ...late(['scuttler', 16, 5], ['scuttler', 16, -5], ['cuda', 25, 0]), trail(5, 26, 7)], 10).gate(23)
   .up(8, [['rock', -10, 3.4, 1.7, 2], ['leaf', -5.8, 0, 3.5, 2], ['rock', -7.6, -4.4, 5.3, 1.9], ['leaf', -3, -2.4, 6.6, 1.9], air(-10, 3.4, 1.7, -5.8, 0, 3.5, 3), air(-5.8, 0, 3.5, -7.6, -4.4, 5.3, 3)]).check()
   .walk(26, 0, [...foes('scuttler', [12, 0], [15, -4], [16, 4]), trail(5, 22, 6)]).down(12).walk(16, 0, [trail(5, 13, 3)]).check()
   .gap(26, 1, [['rock', 5, 1, .6, 2], ['rock', 11, -2.5, 2, 1.9], ['leaf', 16.5, 1, 2.6, 1.9], ['rock', 22, 0, 1.6, 2], air(5, 1, .6, 22, 0, 1.6, 9)])
@@ -85,7 +87,7 @@ const mangrove = new Dive()
   .gap(30, 0, [['leaf', 4.8, 0, .3, 2], ['leaf', 10, -3, 1.2, 2], ['knot', 15.4, 0, 2.1, 1.9], ['root', 16.4, .5, 2, 31.5, 0, -.2, 1.8, .9], air(4.8, 0, .3, 15, 0, 2.1, 6), air(18, .4, 3, 29, 0, 1.4, 6)])
   .walk(7, 0).down(12).walk(32, -2, [...foes('jelly', [13, 3], [17, -3], [21, 1]), ['spitter', 25, -4], trail(6, 28, 8), ['knot', 16, 6, 2.6, 1.8], ['moon', 16, 6, 3.8]], 10).check()
   .gap(34, 7, [['knot', 5, 0, .2, 2.1], ['vent', 5, 0, .2, 7], ['pearls', 5, 0, 5, 0, 5, 2.4, 7.4], ['knot', 11.5, 1, 5.2, 2.1], ['root', 12.5, .8, 5.1, 22, -2.5, 6.6, 1.6, .9], ['knot', 23.4, -2.8, 6.7, 1.9], ['leaf', 28.8, 0, 6.8, 1.9], air(14, .4, 6.4, 21, -2, 7, 4)])
-  .walk(28, 0, [...foes('scuttler', [10, -4], [12, 4], [15, 0]), ['urchin', 21, 0], trail(5, 25, 7), ['root', 8, 6.5, .1, 23, 6, .2, 4, .8]]).check()
+  .walk(28, 0, [...foes('scuttler', [10, -4], [12, 4], [15, 0]), ['urchin', 21, 0], ...late(['cuda', 22, 4], ['cuda', 22, -4]), trail(5, 25, 7), ['root', 8, 6.5, .1, 23, 6, .2, 4, .8]], 10).gate(21).check()
   .gap(52, -4, [['root', -2.5, -1, -.2, 12, -3, 1.4, 2.6, .9], ['knot', 13.4, -3, 1.5, 1.9], ['root', 14, -1.6, 1.4, 24, 3, 2.4, 1.6, .85], ['knot', 25.2, 3.6, 2.6, 1.9], ['root', 26, 2.6, 2.4, 37, -2.4, -1, 1.4, .85], ['knot', 38.4, -2.8, -.9, 1.9], ['leaf', 43.4, .5, -1.6, 1.9], ['knot', 48.4, 0, -2.8, 1.9], air(1, -1.6, 1.4, 11, -2.9, 2, 5), air(15, -1.2, 2.2, 23, 2.6, 3, 5), air(27, 2.2, 3, 36, -2, .2, 5)]).check()
   .walk(30, 0, [...foes('jelly', [12, 4], [15, -4]), ['urchin', 20, 0], trail(5, 26, 7)], 10)
   .up(9, [['root', -14, -4.5, -.2, -8.4, -4.8, 3.2, .4, .9], ['knot', -7, -4.8, 3.4, 1.9], ['root', -6.8, -3.4, 3.4, -6.4, 3.4, 5.8, .8, .85], ['knot', -6, 4.8, 6, 1.9], ['leaf', -3, 1.6, 7.6, 1.9], air(-13, -4.5, .8, -8.4, -4.8, 3.4, 4), air(-6.7, -2.4, 4.2, -6.4, 3, 6, 4)])
@@ -115,7 +117,7 @@ const reef = new Dive()
   .up(12, [['coral', -13, 0, 1.6, 2.1], ['coral', -8.8, -4, 3.4, 2], ['coral', -4.4, -1, 5.2, 2], ['coral', -8.6, 2, 6.9, 2], ['coral', -5, 5.4, 8.5, 1.9], ['coral', -2.8, .6, 10.2, 1.9], air(-13, 0, 1.6, -8.8, -4, 3.4, 3), air(-8.8, -4, 3.4, -4.4, -1, 5.2, 3), air(-4.4, -1, 5.2, -8.6, 2, 6.9, 3), air(-8.6, 2, 6.9, -5, 5.4, 8.5, 3), air(-5, 5.4, 8.5, -2.8, .6, 10.2, 3)])
   .walk(22, 0, [...foes('cuda', [12, -3], [15, 3]), trail(4, 19, 5), ['power', 18, 0, 1.2, 'shield']]).check()
   .gap(38, -5, [['move', 5, -4, .4, 2.2, 0, 8, 0, 6], ['hint', -4, 'lane'], ['coral', 11, 0, .6, 2.1], ['stream', 9.5, 30, 5], ['coral', 30, 0, -2.4, 2.6], ['coral', 30, -6.2, .2, 1.5], ['moon', 30, -6.2, 1.4], air(11, 0, 1.6, 30, 0, -1.8, 11)])
-  .walk(26, 0, [...foes('scuttler', [9, -4], [11, 4], [14, 0]), ['spitter', 20, 0], trail(4, 22, 6)]).down(8).check()
+  .walk(26, 0, [...foes('scuttler', [9, -4], [11, 4], [14, 0]), ['spitter', 20, 0], ...late(['jelly', 15, 4], ['jelly', 15, -4], ['cuda', 21, 3], ['spitter', 21, -4]), trail(4, 22, 6)], 10).gate(20).down(8).check()
   .walk(28, 1, [['urchin', 12, -3], ['urchin', 15, 3], ['jelly', 21, 0], trail(5, 25, 6)])
   .gap(30, 2, [['float', 5.4, 0, .4, 2.3, 4], ['coral', 13, -2, 4.6, 2], ['coral', 18.4, 2, 2.6, 2.1], ['coral', 24.2, -.5, 3.4, 2], ['coral', 27.6, 0, 2.6, 1.4], air(5.4, 0, .4, 24.2, -.5, 3.4, 9)]).check()
   .walk(20, 0, [...foes('cuda', [12, 0]), trail(4, 14, 4)])
@@ -138,13 +140,13 @@ const trench = new Dive()
   .walk(18, 0, [...foes('scuttler', [9, -3], [11, 3]), trail(4, 15, 4)]).check()
   .gap(40, -8, [['rock', 4.4, 0, .4, 1.9], ['move', 10, -4, 0, 2.1, 0, 8, 0, 5], ['rock', 16, 0, -.6, 1.9], ['leaf', 21, 1.5, -2, 1.9], ['leaf', 26, -1, -3.4, 1.9], ['rock', 31, 0, -5, 1.9], ['rock', 35.8, 0, -6.6, 1.9], ['rock', 31, 6, -2.8, 1.4], ['moon', 31, 6, -1.6], air(16, 0, -.6, 35.8, 0, -6.6, 10)])
   .walk(24, -2, [['urchin', 11, 0], ...foes('jelly', [15, 3], [17, -3]), trail(5, 21, 5)]).down(13).check()
-  .walk(28, 0, [...foes('spitter', [13, 4], [16, -4]), ['urchin', 21, 0], trail(5, 24, 6)])
+  .walk(28, 0, [...foes('spitter', [13, 4], [16, -4]), ['urchin', 21, 0], ...late(['cuda', 14, -4], ['cuda', 22, 4], ['jelly', 18, 0]), trail(5, 24, 6)], 10).gate(18)
   .gap(38, 9, [['rock', 5, 0, .2, 2.1], ['vent', 5, 0, .2, 8], ['pearls', 5, 0, 5, 0, 5, 2.4, 8.4], ['rock', 11.4, -1, 6.2, 2.1], ['leaf', 17, 1.5, 7.2, 2], ['rock', 22.6, 0, 8.4, 2], ['move', 28, -3, 8.4, 2.1, 0, 6, 0, 6], ['rock', 34, 0, 8.8, 1.9], air(11.4, -1, 6.2, 22.6, 0, 8.4, 6)]).check()
   .walk(26, -3, [...foes('cuda', [12, -3], [15, 3]), trail(5, 22, 6)])
   .down(10).walk(18, 0, [['jelly', 11, 0], trail(4, 14, 3)]).check()
-  .walk(30, 0, [...foes('scuttler', [11, -4], [13, 4], [16, 0]), ['cuda', 22, 0], trail(5, 26, 7)])
+  .walk(30, 0, [...foes('scuttler', [11, -4], [13, 4], [16, 0]), ['cuda', 22, 0], ...late(['spitter', 23, 5], ['spitter', 23, -5], ['cuda', 14, 0]), trail(5, 26, 7)], 10).gate(22)
   .gap(30, 0, [['rock', 5, -1, .6, 2], ['leaf', 10.4, 2, 1.8, 1.9], ['rock', 15.8, 0, 3, 2], ['leaf', 21, -1.5, 2, 1.9], ['rock', 26, 0, .8, 1.9], air(5, -1, .6, 26, 0, .8, 9)])
-  .end({ id: 'trench', name: 'The Cold Trench', blurb: 'Skadi was hatched down here. So was the thing with the lamp.', boss: 'angler', bossName: 'Anglermaw', after: 'reef', litter: { bag: 1, can: 1 }, pal: PAL.trench, surface: 60, hills: 1.3, seed: 53, arena: 23, unlock: null,
+  .end({ id: 'trench', name: 'The Cold Trench', blurb: 'Skadi was hatched down here. So was the thing with the lamp.', boss: 'angler', bossName: 'Anglermaw', last: true, litter: { bag: 1, can: 1 }, pal: PAL.trench, surface: 60, hills: 1.3, seed: 53, arena: 23, unlock: null,
     turns: [[50, 0], [70, -55], [80, 80], [80, -70], [80, 75], [80, -75], [80, 60], [80, -65], [80, 65], [80, -40], [60, 10]] });
 
 
@@ -168,7 +170,7 @@ const shore = new Dive()
   .up(8, [['rock', -12.6, -2, 1.6, 2.1], ['rock', -8.6, 2, 3.3, 2], ['rock', -4.6, -1.4, 5, 2], ['rock', -2.8, 2.8, 6.6, 1.9], air(-12.6, -2, 1.6, -8.6, 2, 3.3, 3), air(-8.6, 2, 3.3, -4.6, -1.4, 5, 3), air(-4.6, -1.4, 5, -2.8, 2.8, 6.6, 3)])
   .walk(44, -.6, [['surf', 8, 38, 6.5], ...foes('scuttler', [17, -2], [20, 3]), ['gull', 28, 0], trail(5, 40, 10), ['rock', 26, 5.4, 1.6, 1.7], ['power', 26, 5.4, 2.8, 'magnet']], 10).check()
   .gap(36, 3, [['rock', 5, 0, .3, 2.1], ['vent', 5, 0, .3, 6.4], ['pearls', 5, 0, 5, 0, 5, 2.4, 7], ['rock', 11.2, 0, 4.8, 2.1], ['rock', 16.8, -2.4, 4, 2], ['log', 23, 0, 3.4, 5.6, 2.3, 18], ['rock', 29.4, 1, 3.6, 2.1], ['rock', 33.2, 0, 3.2, 1.5], air(11.2, 0, 4.8, 29.4, 1, 3.6, 7)]).check()
-  .walk(24, 0, [...foes('gull', [11, 3], [14, -3]), ['scuttler', 18, 0], trail(4, 20, 6), ['power', 20, 4, 1.2, 'shield']])
+  .walk(24, 0, [...foes('gull', [11, 3], [14, -3]), ['scuttler', 18, 0], ...late(['scuttler', 12, 4], ['scuttler', 12, -4], ['gull', 19, 0]), trail(4, 20, 6), ['power', 20, 4, 1.2, 'shield']], 10).gate(16)
   .walk(30, -3, [...foes('scuttler', [11, -3], [13, 3], [16, 0]), trail(4, 22, 6)])
   .end({ id: 'shore', name: 'The Tideline', blurb: 'Where the sea stops. Bring someone with legs.', boss: 'hermit', bossName: 'The Bucket King', after: 'kelp', shore: true, litter: { bag: 2, can: 2, cap: 9, bottle: 3, slipper: 1 }, pal: PAL.shore, surface: 14, open: true, hills: .55, pitch: .24, seed: 71, arena: 21, unlock: null,
     turns: [[60, 0], [70, 40], [80, -60], [80, 55], [80, -65], [80, 60], [80, -55], [80, 60], [80, -50], [60, 30]] });
@@ -185,7 +187,7 @@ const river = new Dive()
   .walk(20, 0, [['jelly', 10, 3], ['spitter', 14, -3], trail(4, 17, 5)]).check()
   .gap(36, 2, [['leaf', 4.8, 0, .4, 2], ['leaf', 9.8, -2.6, 1.4, 2], ['leaf', 14.8, 1, 2.4, 2], ['leaf', 19.8, -2, 3.2, 2], ['log', 25.8, 0, 3, 5.4, 2.3, 15], ['knot', 31.8, 0, 2.6, 2], ['leaf', 15.4, 6.2, 3.8, 1.6], ['moon', 15.4, 6.2, 5], air(4.8, 0, .4, 25, 0, 3, 11)])
   .walk(9, 0).down(11).check()
-  .walk(34, -2, [...foes('piranha', [12, -3], [14, 3], [17, 0], [20, 4]), trail(5, 30, 8), ['power', 26, 0, 1.2, 'fury']], 10)
+  .walk(34, -2, [...foes('piranha', [12, -3], [14, 3], [17, 0], [20, 4]), ...late(['piranha', 16, 5], ['piranha', 16, -5], ['spitter', 29, 3], ['spitter', 29, -3]), trail(5, 30, 8), ['power', 26, 0, 1.2, 'fury']], 10).gate(25)
   .gap(44, 6, [['knot', 5, 0, .4, 2.1], ['root', 5.6, 1, .3, 15, 3.4, 2.4, 1.8, .9], ['knot', 16.4, 3.6, 2.5, 1.9], ['move', 21.8, 2, 2.6, 2.2, 7, -3, 1.6, 6.5], ['log', 34, 0, 4.6, 5.4, 2.3, -10], ['leaf', 40, 0, 5.4, 2], air(7, 1.2, 1.8, 14, 3, 3, 5), air(22, 2, 3, 29, -1, 4.6, 5)]).check()
   .walk(26, 0, [['urchin', 12, 3], ['urchin', 15, -3], ['jelly', 20, 0], trail(4, 22, 6)])
   .up(13, [['log', -14, -2, 1.7, 5, 2.4, 80], ['leaf', -9.6, 2.4, 3.4, 2], ['leaf', -5.2, -.6, 5.2, 2], ['knot', -7.6, -4.6, 6.8, 1.9], ['root', -7, -3.4, 6.7, -5, 3.6, 8.8, .6, .85], ['knot', -4.2, 5, 9, 1.9], ['leaf', -2.8, .8, 10.8, 2], air(-14, -2, 1.7, -9.6, 2.4, 3.4, 3), air(-9.6, 2.4, 3.4, -5.2, -.6, 5.2, 3), air(-6.8, -2.4, 7.4, -5.2, 3, 9, 4)])
@@ -213,7 +215,7 @@ const rig = new Dive()
   .up(14, [['rock', -15, 0, 1.6, 2.1], ['move', -10.6, -4, 1.8, 2.1, 0, 0, 4.6, 6], ['rock', -5.6, -3, 6.2, 2], ['root', -5, -1.6, 6.1, -4.4, 4.4, 8, .1, .9], ['rock', -4, 5.6, 8.2, 1.9], ['leaf', -6.4, 1.2, 10, 2], ['leaf', -3, -2.4, 11.8, 2], air(-10.6, -4, 2.4, -10.6, -4, 6, 4), air(-5, -1, 6.8, -4.4, 4, 8.2, 4), air(-4, 5.6, 8.2, -6.4, 1.2, 10, 3), air(-6.4, 1.2, 10, -3, -2.4, 11.8, 3)])
   .walk(30, 0, [['jet', 8, 7, 1, -1, 13, 3.4], ['jet', 14, -7, 1, 1, 13, 3.4], ['jet', 20, 7, 1, -1, 13, 3.4], ...foes('jelly', [11, 0], [24, 3]), trail(4, 27, 8), ['power', 26, -3, 1.2, 'rush']]).check()
   .gap(42, -6, [['leaf', 5, 0, .2, 2], ['log', 11.4, 1, -.4, 5.4, 2.4, 25], ['rock', 17.8, -1.6, -1, 2], ['root', 18.8, -1, -1.1, 29, 2, -3, .1, .95], ['rock', 30.4, 2.2, -3, 1.9], ['move', 36.8, 3, -3.6, 2.2, 0, -6, 0, 5.5], ['rock', 18, -6.2, 1, 1.5], ['moon', 18, -6.2, 2.2], air(5, 0, .2, 17.8, -1.6, -1, 6), air(20, -.8, -.6, 28, 1.7, -2.2, 5)])
-  .walk(26, 0, [...foes('cuda', [11, -3], [14, 3]), ['urchin', 19, 0], trail(4, 22, 6)]).down(9)
+  .walk(26, 0, [...foes('cuda', [11, -3], [14, 3]), ['urchin', 19, 0], ...late(['spitter', 21, 4], ['spitter', 21, -4], ['scuttler', 12, 0]), trail(4, 22, 6)], 10).gate(18).down(9)
   .walk(30, 0, [['chamber', 16], trail(6, 10, 2), trail(22, 27, 3)], 7)
   .end({ id: 'rig', name: 'Deepwater Nine', blurb: 'The divers went home years ago. The pumps never stopped.', boss: 'octopus', bossName: 'The Old Roughneck', after: 'reef', litter: { can: 2, bag: 1, bottle: 1 }, pal: PAL.rig, surface: 58, open: true, hills: .9, pitch: .21, seed: 131, arena: 22, unlock: null,
     turns: [[60, 0], [70, 40], [80, -65], [80, 60], [80, -60], [80, 65], [80, -60], [80, 55], [80, -50], [60, 20]] });
@@ -238,7 +240,7 @@ const mekong = new Dive()
   .walk(18, 0, [trail(3, 15, 5), ['power', 9, 4, 1.2, 'rush']]).roof(13)
   .gap(36, -8, [['drift', 6, 30, 2.4], ['rock', 5, 0, .2, 2.1], ['rock', 10.8, -1.6, -.8, 2], ['log', 17, 0, -2, 6, 2.4, -15], ['rock', 23.4, 1.6, -3.4, 2], ['rock', 28.8, 0, -5.2, 2], ['rock', 33, 0, -6.6, 1.6], ['rock', 17.4, -6, -.4, 1.5], ['moon', 17.4, -6, .8], air(5, 0, .2, 33, 0, -6.6, 11)]).check()
   .walk(44, 0, [['stream', 8, 38, -2.8], ['spike', 14, 0], ['spike', 20, 3], ['spike', 26, -3], ['spike', 32, 0], ...foes('cuda', [18, -4], [29, 4]), trail(5, 40, 11)])
-  .down(10).walk(26, 0, [...foes('scuttler', [11, -3], [13, 3]), ['spitter', 18, 0], trail(5, 22, 6)]).check()
+  .down(10).walk(26, 0, [...foes('scuttler', [11, -3], [13, 3]), ['spitter', 18, 0], ...late(['cuda', 20, 4], ['cuda', 20, -4], ['scuttler', 12, 0]), trail(5, 22, 6)], 10).gate(18).check()
   .gap(38, 6, [['rock', 5, -1, .4, 2.1], ['root', 6, -.6, .3, 15.4, 2.4, 2.4, 1.2, .9], ['rock', 16.8, 2.8, 2.5, 2], ['rock', 22.2, 0, 4, 2], ['move', 27.6, -3, 4.2, 2.2, 0, 6, 0, 6], ['rock', 33.6, 0, 5.4, 2], air(7, -.4, 1, 15, 2.2, 3, 5), air(22.2, 0, 4, 33.6, 0, 5.4, 5)])
   .walk(20, 0, [['jelly', 11, 2], trail(4, 17, 5)]).sky().check()
   .walk(22, -2, [...foes('cuda', [11, 3], [14, -3]), trail(4, 18, 5)])
@@ -267,7 +269,7 @@ const lake = new Dive()
   .up(17, [['rock', -10, 0, 4.6, 2.2], ['rock', -5.4, -3.6, 8.4, 2.1], ['rock', -9, .6, 11.2, 2.1], ['leaf', -4.6, 3.4, 13.2, 2.1], ['rock', -2.8, -1, 15.2, 1.9], air(-10, 0, 4.6, -5.4, -3.6, 8.4, 4), air(-5.4, -3.6, 8.4, -9, .6, 11.2, 4), air(-9, .6, 11.2, -4.6, 3.4, 13.2, 3)])
   .walk(22, 0, [['cuda', 12, 0], trail(4, 18, 5)]).check()
   .gap(36, 2, [['drift', 6, 30, -2.4], ['rock', 5, 0, .2, 2.1], ['leaf', 10.2, 2, 1.4, 2], ['rock', 15.6, 0, 2.6, 2], ['leaf', 21, -2, 2.4, 2], ['rock', 26.2, 0, 3, 2], ['rock', 31.8, 0, 2.6, 1.9], air(5, 0, .2, 31.8, 0, 2.6, 11)])
-  .walk(24, 0, [...foes('jelly', [11, -3], [14, 3]), ['spitter', 18, 0], trail(4, 20, 6)]).check()
+  .walk(24, 0, [...foes('jelly', [11, -3], [14, 3]), ['spitter', 18, 0], ...late(['cuda', 19, 4], ['cuda', 19, -4], ['scuttler', 12, 0]), trail(4, 20, 6)], 10).gate(17).check()
   .down(15).walk(24, 0, [...foes('cuda', [11, 3], [14, -3]), trail(4, 20, 6), ['power', 18, 0, 1.2, 'rush']])
   .gap(40, -3, [['rock', 6.8, -1, .2, 2.1], ['float', 14, 1, .4, 2.3, 4.4], ['rock', 24.6, 0, 3, 2.2], ['rock', 35.4, 0, -.6, 2.1], air(6.8, -1, .2, 14, 1, 1, 4), air(24.6, 0, 3, 35.4, 0, -.6, 6)]).check()
   .walk(20, 0, [...foes('scuttler', [10, -3], [12, 3]), trail(4, 17, 5)])
@@ -275,5 +277,5 @@ const lake = new Dive()
     turns: [[60, 0], [70, -45], [80, 70], [80, -65], [80, 65], [80, -60], [80, 65], [80, -65], [80, 55], [60, -20]] });
 
 export const LEVELS = [kelp, shore, mangrove, river, mekong, reef, lake, rig, trench];
-/** A dive is open once the boss it follows is beaten. */
-export const isOpen = (def, save) => !def.after || save.cleared.includes(def.after) || save.cleared.includes(def.id);
+/** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
+export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

@@ -18,6 +18,8 @@ export const SKILLS = {
   tide: { who: null, name: 'Tide reserve', text: 'Tide refills 35% faster.', max: 2, cost: [35, 80] },
   current: { who: null, name: 'Swift current', text: 'Dash recovers sooner.', max: 2, cost: [30, 70] },
   sense: { who: null, name: 'Pearl sense', text: 'Pearls drift to you from further away.', max: 1, cost: [25] },
+  edge: { who: null, name: 'Sharper edge', text: 'Everything you do hurts 12% more.', max: 3, cost: [120, 180, 260] },
+  wind: { who: null, name: 'Second wind', text: 'Once per clam, a blow that would finish you leaves you half a heart.', max: 1, cost: [240] },
   wake: { who: 'crab', name: 'Wide wake', text: 'Anchor Slam reaches half as far again.', max: 1, cost: [45] },
   pincer: { who: 'crab', name: 'Iron pincers', text: 'The third pincer hit deals double.', max: 1, cost: [60] },
   frost: { who: 'crab', name: 'Frost anchor', text: 'Slams freeze small enemies solid.', max: 1, cost: [90] },
@@ -31,6 +33,21 @@ export const SKILLS = {
   quills: { who: 'puffer', name: 'Quillstorm', text: 'Twice as many spines.', max: 1, cost: [60] },
   toxin: { who: 'puffer', name: 'Toxin', text: 'Spines keep hurting after they land.', max: 1, cost: [90] },
 };
+
+/** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
+export const GIFTS = {
+  shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
+  river: { name: 'Live wire', text: 'Dash through enemies to shock them.' },
+  mekong: { name: 'Queen’s barb', text: 'Dropping on an enemy hurts twice as much and refills some tide.' },
+  reef: { name: 'Venom', text: 'The third hit of a combo poisons.' },
+  lake: { name: 'Silver scale', text: 'A dash keeps you safe for twice as long.' },
+  rig: { name: 'Brass helmet', text: 'One more heart.' },
+  trench: { name: 'The lantern', text: 'Every pearl is worth two.' },
+};
+/** Colours for the heroes, earned with full sets of moon shells. */
+export const SKINS = [
+  { name: 'Natural', need: 0, color: 0xffffff }, { name: 'Moonlit', need: 2, color: 0x9db8ff }, { name: 'Jade', need: 4, color: 0x4fe0a8 }, { name: 'Ember', need: 6, color: 0xff5a3a }, { name: 'Gold', need: 9, color: 0xffc23a },
+];
 
 export const POWERS = {
   shield: { name: 'Bubble shield', color: 0x7fe9ff, time: 0, text: 'Takes the next hit for you' },

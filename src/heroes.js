@@ -10,10 +10,10 @@ const cap = (r0, r1, l, n = 10) => { const L = [new THREE.CylinderGeometry(r1, r
 
 class Model {
   constructor() { this.g = new THREE.Group(); this.body = new THREE.Group(); this.g.add(this.body); this.flash = { value: new THREE.Vector4(1, 1, 1, 0) }; this.mats = []; this.t = Math.random() * 9; this.cloak = 0; }
-  mat(color, o = {}, a = {}) { const m = aqua(new THREE.MeshPhysicalMaterial({ color, roughness: .42, clearcoat: .65, clearcoatRoughness: .3, vertexColors: true, ...o }), { rim: .55, flash: this.flash, ...a }); this.mats.push(m); return m; }
+  mat(color, o = {}, a = {}) { const m = aqua(new THREE.MeshPhysicalMaterial({ color, roughness: .42, clearcoat: .65, clearcoatRoughness: .3, vertexColors: true, ...o }), { rim: .55, flash: this.flash, skin: true, ...a }); this.mats.push(m); return m; }
   add(geo, mat, p = [0, 0, 0], parent = this.body, r) { if (!geo.attributes.color) paint(geo, 0xffffff); const m = new THREE.Mesh(geo, mat); m.position.set(...p); if (r) m.rotation.set(...r); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
   eye(p, r, parent, iris = 0x1a1420, pupil) {
-    const g = new THREE.Group(); g.position.set(...p); parent.add(g); const e = this.add(ball(r, 20, 14), this.mat(iris, { roughness: .06, clearcoat: 1 }), [0, 0, 0], g); const s = new THREE.Mesh(ball(r * .24, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); s.position.set(r * .35, r * .55, r * .72); g.add(s); if (pupil) pupil(g, r); g.e = e; (this.eyes ||= []).push(g); return g;
+    const g = new THREE.Group(); g.position.set(...p); parent.add(g); const e = this.add(ball(r, 20, 14), this.mat(iris, { roughness: .06, clearcoat: 1 }, { skin: false }), [0, 0, 0], g); const s = new THREE.Mesh(ball(r * .24, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff })); s.position.set(r * .35, r * .55, r * .72); g.add(s); if (pupil) pupil(g, r); g.e = e; (this.eyes ||= []).push(g); return g;
   }
   common(dt, s) {
     this.t += dt; const bl = (this.t % 3.7) < .13 ? .12 : 1; for (const e of this.eyes || []) e.scale.y = damp(e.scale.y, bl, 40, dt);

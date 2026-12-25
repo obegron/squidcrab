@@ -83,7 +83,7 @@ h1 { font-size: clamp(58px, 12vw, 158px); letter-spacing: -.01em; }
 .bar { width: min(420px, 80vw); height: 14px; border-radius: 9px; background: var(--deep); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--coral); transform-origin: 0 0; transform: scaleX(0); transition: transform .2s; }
 .screen { position: fixed; z-index: 3; }
-#title { inset: 0; padding: 0 clamp(24px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(90deg, rgb(3 26 34 / .74), rgb(3 26 34 / .28) 46%, transparent 66%); }
+#title, #ending { inset: 0; padding: 0 clamp(24px, 6vw, 96px); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(90deg, rgb(3 26 34 / .74), rgb(3 26 34 / .28) 46%, transparent 66%); }
 #title nav { margin-top: clamp(18px, 4vh, 40px); display: grid; gap: 6px; justify-items: start; }
 #mode { margin-top: 26px; font-size: 15px; max-width: 42ch; }
 .panel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, 94vw); max-height: 94vh; overflow: auto; overscroll-behavior: contain; padding: clamp(18px, 3vw, 34px); border-radius: 22px; background: rgb(4 34 43 / .95); box-shadow: 0 24px 80px rgb(0 12 16 / .6); }
@@ -123,7 +123,15 @@ tr:first-child th { border: 0; }
 #winbody img { width: 130px; height: 130px; border-radius: 50%; flex: none; }
 #winbody .new { display: flex; gap: 18px; align-items: center; }
 #winbody h3 { font-size: 28px; margin-bottom: 6px; }
-@media (max-width: 700px) { #title { justify-content: flex-end; padding-bottom: 6vh; background: linear-gradient(transparent 20%, rgb(3 26 34 / .85)); } #face { width: 58px; height: 58px; } #hearts svg { width: 23px; height: 23px; } #tide { width: 140px; } }
+#ending h2 { font-size: clamp(32px, 4.6vw, 58px); }
+#ending p { max-width: 40ch; margin-top: 14px; }
+#ending dl { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 6px 26px; margin: 20px 0 0; }
+#ending dd { margin: 0; font-weight: 700; }
+#ending nav { margin: 22px 0 0 -18px; display: grid; justify-items: start; }
+#levelopts { margin-top: 14px; }
+#levelopts .row small, .gifts small { display: block; font: 500 14px/1.35 Albert, sans-serif; }
+.gifts { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; font-weight: 700; }
+@media (max-width: 700px) { #ending dl { gap: 2px 18px; } #title { justify-content: flex-end; padding-bottom: 6vh; background: linear-gradient(transparent 20%, rgb(3 26 34 / .85)); } #face { width: 58px; height: 58px; } #hearts svg { width: 23px; height: 23px; } #tide { width: 140px; } }
 @media (max-height: 640px) { h1 { font-size: 64px; } #title nav button { font-size: 21px; padding-block: 6px; } }
 @media (max-height: 460px), (max-width: 700px) { .panel > nav:has(> [data-act=back]) { position: sticky; bottom: calc(-1 * clamp(18px, 3vw, 34px)); margin: 12px calc(-1 * clamp(18px, 3vw, 34px)) calc(-1 * clamp(18px, 3vw, 34px)); padding: 6px clamp(18px, 3vw, 34px) 10px; background: rgb(4 34 43 / .97); box-shadow: 0 -1px 0 var(--line); } } /* the way out stays in reach however long the list is */
 @media (max-height: 460px) { h1 { font-size: 46px; } #title { padding-left: max(24px, env(safe-area-inset-left)); } #title nav { margin-top: 10px; gap: 0; } #mode { margin-top: 8px; } .panel h2 { font-size: 28px; } #levelgrid button { min-height: 130px; } }

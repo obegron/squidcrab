@@ -13,7 +13,7 @@ export class Player {
   }
   get hero() { return HEROES[this.id]; }
   sk(k) { return this.game.save.s.skills[k] || 0; }
-  get maxHp() { return 5 + this.sk('shell'); }
+  get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0); }
   reset(p, yaw) {
     this.pos.copy(p); this.prev.copy(p); this.vel.set(0, 0, 0); this.yaw = this.vyaw = yaw; this.on = null; this.grounded = false; this.coyote = this.buf = this.abuf = this.dash = this.dcd = this.inv = this.cloak = this.cloud = this.charge = this.punch = this.air = this.hoverT = 0;
     this.jumps = 1; this.adash = 1; this.atk = -1; this.combo = 0; this.comboT = 0; this.slam = 0; this.puff = false; this.hover = false; this.want = V(); this.turn = 0; this.landed = false; this.tide = 100; this.safe = p.clone(); this.safeT = 0; this.cut = false; this.mirror = false; this.lockSp = false; this.shocked = 0;
@@ -72,8 +72,9 @@ export class Player {
     for (const j of W.jets) if (j.on && this.dash <= 0) { const x = this.pos.x - j.x, z = this.pos.z - j.z, f = x * j.dx + z * j.dz, q = Math.abs(-x * j.dz + z * j.dx); if (f > 0 && f < j.len && q < 1.15 && Math.abs(this.pos.y + .6 - j.y) < 1.5) { const k = 1 - f / j.len * .5; this.vel.x = damp(this.vel.x, j.dx * 19 * k, 22, dt); this.vel.z = damp(this.vel.z, j.dz * 19 * k, 22, dt); this.charge = 0; } }
     const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
     if (this.dbuf > 0 && this.dcd <= 0 && !this.slam && (this.grounded || this.adash > 0 || this.power.rush)) {
-      const jet = this.id === 'cuttle' && this.sk('jet'); this.dbuf = 0; this.dash = jet ? .27 : .19; this.dcd = this.power.rush ? .22 : [.75, .52, .32][this.sk('current')]; if (!this.grounded) this.adash--; if (this.want.lengthSq() > .04) this.yaw = Math.atan2(this.want.x, this.want.z); this.vel.set(Math.sin(this.yaw) * 21, 0, Math.cos(this.yaw) * 21); this.inv = Math.max(this.inv, this.dash + .06); this.atk = -1; if (this.puff) this.unpuff(); g.sound.play('dash'); T.copy(this.pos).y += .7; g.gfx.parts.burst(T, 12, { speed: 3, size: .22, kind: 1, life: .7 }); g.input.rumble(.1, .4, 70); g.stats.dash = true;
+      const jet = this.id === 'cuttle' && this.sk('jet'); this.dbuf = 0; this.dash = jet ? .27 : .19; this.dcd = this.power.rush ? .22 : [.75, .52, .32][this.sk('current')]; if (!this.grounded) this.adash--; if (this.want.lengthSq() > .04) this.yaw = Math.atan2(this.want.x, this.want.z); this.vel.set(Math.sin(this.yaw) * 21, 0, Math.cos(this.yaw) * 21); this.inv = Math.max(this.inv, g.gift('lake') ? this.dash * 2 + .1 : this.dash + .06); this.zap = 0; this.atk = -1; if (this.puff) this.unpuff(); g.sound.play('dash'); T.copy(this.pos).y += .7; g.gfx.parts.burst(T, 12, { speed: 3, size: .22, kind: 1, life: .7 }); g.input.rumble(.1, .4, 70); g.stats.dash = true;
     }
+    if (this.dash > 0 && g.gift('river') && (this.zap -= dt) <= 0) { this.zap = .09; T.copy(this.pos).y += .8; if (g.strike(T, 1.3, .8, { from: this.pos })) { g.sound.play('zap'); g.gfx.parts.burst(T, 10, { speed: 7, size: .3, color: 0x8af4ff, life: .3 }); } }
     if (this.dash > 0) { this.dash -= dt; this.vel.y = 0; if (this.dash <= 0) { this.vel.x *= .5; this.vel.z *= .5; } T.copy(this.pos).y += .5 + Math.random() * .5; if (Math.random() < .5) g.gfx.parts.emit(T.x, T.y, T.z, 0, 0, 0, .32, this.hero.color, .28); }
     else {
       const k = this.punch ? 2 : this.grounded ? 14 : 6.5; if (!this.slam) { this.vel.x = damp(this.vel.x, this.want.x * sp, k, dt); this.vel.z = damp(this.vel.z, this.want.z * sp, k, dt); }
@@ -116,7 +117,7 @@ export class Player {
     const reach = this.id === 'cuttle' ? 2.3 : 1.45, hits = this.id === 'mantis' && this.sk('tap') ? 2 : 1;
     while (this.done < hits && this.atk > .22 + this.done * .3) {
       F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); T.copy(this.pos).addScaledVector(F, reach).y += .75; let d = this.hero.dmg * (last ? 1.7 : 1); if (last && this.id === 'crab' && this.sk('pincer')) d *= 2; if (this.mirror && this.cloak > 0) d *= 3;
-      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && this.id !== 'mantis' }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
+      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && this.id !== 'mantis', toxin: last && g.gift('reef') }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
     }
     if (this.atk >= 1) { this.atk = -1; this.combo = (this.combo + 1) % 3; this.comboT = .4; if (last) this.comboT = 0; }
   }
@@ -132,7 +133,7 @@ export class Player {
     const g = this.game; if (this.inv > 0 || this.dash > 0 || (this.slam > .42) || g.state !== 'play' || g.cut > 0) return false; T.copy(this.pos).y += .8;
     if (this.power.shield && !o.sure) { delete this.power.shield; this.inv = 1.1; g.sound.play('bounce'); g.gfx.parts.burst(T, 30, { speed: 7, size: .3, kind: 1, life: .9 }); g.hitstop(.06); return false; }
     if (this.puff && !o.sure) { this.inv = .3; g.sound.play('clink'); return false; }
-    this.hp -= d * (1 - (this.hero.armor || 0)); this.inv = 1.25; this.charge = 0; this.cloak = 0; g.gfx.hurt = 1; g.gfx.shake = .4; g.hitstop(.09); g.sound.play('hurt'); g.input.rumble(.8, .8, 220); g.gfx.parts.burst(T, 16, { speed: 6, size: .35, color: 0xff5a6a, life: .5 }); if (from && !o.sure) { F.subVectors(this.pos, from).setY(0).normalize(); this.vel.set(F.x * 9, 6, F.z * 9); this.grounded = false; this.on = null; } this.models[this.id].flash.value.set(1, .3, .3, .8); g.ui.hearts(); if (this.hp <= .001) g.die(); return true;
+    if (g.rough) d *= 1.5; g.stats.hits++; this.hp -= d * (1 - (this.hero.armor || 0)); if (this.hp <= .001 && this.sk('wind') && !this.winded) { this.winded = true; this.hp = .5; g.sound.play('power'); g.ui.toast('Second wind'); g.gfx.rings.spawn(T, .4, 4, .6, 0x9ff0ff); } this.inv = this.hp === .5 && this.winded ? 2 : 1.25; this.charge = 0; this.cloak = 0; g.gfx.hurt = 1; g.gfx.shake = .4; g.hitstop(.09); g.sound.play('hurt'); g.input.rumble(.8, .8, 220); g.gfx.parts.burst(T, 16, { speed: 6, size: .35, color: 0xff5a6a, life: .5 }); if (from && !o.sure) { F.subVectors(this.pos, from).setY(0).normalize(); this.vel.set(F.x * 9, 6, F.z * 9); this.grounded = false; this.on = null; } this.models[this.id].flash.value.set(1, .3, .3, .8); g.ui.hearts(); if (this.hp <= .001) g.die(); return true;
   }
   draw(dt, alpha) {
     this.at.lerpVectors(this.prev, this.pos, alpha); this.vyaw += wrapAngle(this.yaw - this.vyaw) * (1 - Math.exp(-22 * dt)); const m = this.models[this.id], W = this.game.world; this.kickT = Math.max(0, (this.kickT || 0) - dt);

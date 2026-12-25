@@ -143,7 +143,7 @@ export class World {
       else if (k === 'razor') this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, c: col(w.x, gy, w.z, .5, gy - 1, { off: true }) });
       else if (k === 'vent') { this.vents.push({ x: w.x, z: w.z, y: gap ? y : gy, h: it[4], r: 1.7 }); }
       else if (k === 'pearls') { const [, s0, u0, s1, u1, n, y0, y1] = it; for (let i = 0; i < n; i++) { const t = n > 1 ? i / (n - 1) : 0, q = p.P(lerp(s0, s1, t), lerp(u0, u1, t)); trail(q.x, Math.max(lerp(y0, y1, t), this.ground(q.x, q.z) + .8), q.z); } }
-      else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') this.moons.push(this.makeMoon(w.x, y, w.z)); else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a });
+      else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') this.moons.push(this.makeMoon(w.x, y, w.z)); else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, wait: it[3] === 'late' });
     }
     this.bossGate = this.makeGate(p.len - p.R - 1.5, null); this.bossGate.k = 0;
     const pm = this.pearlMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 18, 14), aqua(new THREE.MeshPhysicalMaterial({ color: 0xfff4ea, roughness: .12, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, emissive: 0xffb8a0, emissiveIntensity: .28 }), { rim: .6 }), this.pearls.length + 80); pm.frustumCulled = false; this.g.add(pm); this.pearlBase = this.pearls.length;

@@ -13,6 +13,7 @@ export const U = {
   uDeep: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uFogD: { value: .015 }, uCaustic: { value: 1 }, uSurf: { value: 30 },
   uHero: { value: new THREE.Vector3() },
+  uSkin: { value: new THREE.Vector4(1, 1, 1, 0) }, // the heroes' colour, and how much of it
   uWeb: { value: new THREE.Vector2(1, .6) }, uFar: { value: 0 }, uFine: { value: 1 }, // ripples: how fine, how much they blur with depth. Extra haze at the rim of open levels. Full-detail relief, on High and up
   uAir: { value: 0 }, uUp: { value: 0 }, uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }, // is there a sky in this level, and is the lens out in it
   uSunV: { value: new THREE.Vector3(0, 1, 0) }, // where the sun appears; can sit lower than the light that casts shadows
@@ -96,9 +97,9 @@ const SWAY = {
  * procedural bump, plant sway and light through thin leaves.
  */
 export function aqua(mat, o = {}) {
-  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow } = o;
+  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin } = o;
   mat.fog = false;
-  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow]);
+  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin]);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     if (flash) sh.uniforms.uFlash = flash;
@@ -122,7 +123,7 @@ export function aqua(mat, o = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${WATER}\nvarying vec3 vWP, vWN, vOP; float gH, gB; float gWet = 0.;
         ${ground ? `float relief(vec3 p, vec3 n, float fl){ vec4 a = tri(p, n, .045), b = tri(p, n, .21); return mix(b.b * .55 + a.b * .8, (sin((p.x * .8 + p.z * .35 + a.r * 14.) * 3.4) * .5 + .5) * .045 + b.r * .05, fl); }` : bump ? `float relief(vec3 p, vec3 n, float fl){ return (tri(p, n, ${(.35 * bump).toFixed(3)}).b * .3 + tri(p, n, ${(1.1 * bump).toFixed(3)}).r * .12) / ${bump.toFixed(2)}; }` : ''}
-        ${flash ? 'uniform vec4 uFlash;' : ''} ${mottle ? 'uniform vec3 uM; uniform float uMs;' : ''} ${ground ? 'uniform vec3 uSandA, uSandB, uRock, uMoss;' : ''}`)
+        ${flash ? 'uniform vec4 uFlash;' : ''} ${skin ? 'uniform vec4 uSkin;' : ''} ${mottle ? 'uniform vec3 uM; uniform float uMs;' : ''} ${ground ? 'uniform vec3 uSandA, uSandB, uRock, uMoss;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN = dot(vWN, vWN) > 1e-12 ? normalize(vWN) : vec3(0., 1., 0.); gH = 0.;
         ${clear ? `{ vec3 cv = vWP - cameraPosition, ch = uHero + vec3(0., .9, 0.) - cameraPosition; float hl = length(ch), al = dot(cv, ch) / hl; // part the fronds around the lens and along the line to the hero
@@ -140,6 +141,8 @@ export function aqua(mat, o = {}) {
           gWet = uAir * smoothstep(uSurf + 1.25, uSurf + .35, vWP.y + (n1.r - .5) * .9); diffuseColor.rgb *= mix(1., .6, gWet * smoothstep(uSurf - .6, uSurf, vWP.y));` : ''}
         ${bump ? `{ vec3 bp = vWP${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; vec4 b1 = tri(bp, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(bp, wN, ${(1.1 * bump).toFixed(3)}); gB = gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
         ${mottle ? `{ float mm = tri(vOP + 3., normalize(vOP + .001), uMs).r; float m2 = tri(vOP, normalize(vOP + .001), uMs * 3.).b; diffuseColor.rgb = mix(diffuseColor.rgb, uM, smoothstep(.5, .6, mm * .75 + m2 * .25)); gH += m2 * .02; }` : ''}`)
+      .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uSkin.rgb * (.06 + dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 2.2), uSkin.a);' : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         ${ground ? 'roughnessFactor = mix(roughnessFactor, .32, gWet * .8);' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
