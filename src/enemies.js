@@ -9,7 +9,7 @@ import { RAZOR, TALL, holesMesh } from './drift.js';
 
 const cache = {}, T = V(), D = V();
 export function spikes(n, r, len, w, tip = 0xffffff, base = 0x222222, jit = .3) { const L = []; for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996, l = len * (1 - jit + Math.abs(noise3(i * 1.7, 2, 3)) * jit * 2), c = new THREE.ConeGeometry(w, l, 6); c.translate(0, l / 2, 0); paint(c, base, tip); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(Math.cos(a) * q, y, Math.sin(a) * q))); c.translate(Math.cos(a) * q * r * .95, y * r * .95, Math.sin(a) * q * r * .95); L.push(c); } return merge(L); }
-const GEO = {
+export const GEO = {
   scuttler() { const L = []; for (let i = 0; i < 7; i++) { const w = .5 + Math.sin((i + 1) / 8 * Math.PI) * .28, s = ball(1, 20, 10); s.scale(w, .34, .2); s.translate(0, .36, .55 - i * .2); L.push(paint(s, (x, y, z) => new THREE.Color(0xf0d4c0).lerp(new THREE.Color(i % 2 ? 0xa04a78 : 0xc25a80), y > .28 ? 1 : .2))); for (const q of [-1, 1]) L.push(paint(tube([V(q * w * .8, .3, .55 - i * .2), V(q * (w + .22), .28, .55 - i * .2), V(q * (w + .3), 0, .5 - i * .22)], .05, .02, 5, 5), 0xf2b8a0)); } for (const q of [-1, 1]) { const e = ball(.12, 12, 8); e.translate(q * .24, .48, .7); L.push(paint(e, 0xfff27a)); const pu = ball(.06, 8, 6); pu.translate(q * .25, .5, .8); L.push(paint(pu, 0x140810)); L.push(paint(tube([V(q * .15, .42, .75), V(q * .4, .6, 1.05), V(q * .7, .55, 1.25)], .03, .01, 6, 4), 0xffc0a0)); } return merge(L); },
   urchin() { const g = merge([paint(ball(.6, 24, 16), 0x2a1038), spikes(110, .6, .75, .05, 0xd070ff, 0x3a1458)]); return g; },
   razor() { return RAZOR(); }, gull() { return make.gull(); }, piranha() { return make.piranha(); },
@@ -29,8 +29,8 @@ Object.assign(GEO, {
   /** The half with teeth in it. The other half is only a shell. */
   mimic() { const b = make.shell(); b.scale(1.3, -1.3, 1.3); const L = [paint(b, 0xe8b09a, 0xf6d4c0)]; for (let i = 0; i < 15; i++) { const a = (i / 14 - .5) * 3.5, c = new THREE.ConeGeometry(.09, .42 + (i % 2) * .16, 6); c.translate(Math.sin(a) * 1.08, .16, Math.cos(a) * 1.02); L.push(paint(c, 0xf2e2c0, 0xffffff)); } return merge(L); },
 });
-const STAT = { hermit: { hp: 4.5, r: .95, y: .8, pearls: 5 }, glass: { hp: 2.4, r: .8, y: 1.25, pearls: 4 }, mimic: { hp: 5, r: 1.2, y: .7, pearls: 10 },  razor: { hp: 3, r: .75, y: 1.2, pearls: 3 }, scuttler: { hp: 2.4, r: .8, y: .4, pearls: 2 }, urchin: { hp: 4, r: 1, y: .95, pearls: 3 }, jelly: { hp: 2, r: .95, y: 1.9, pearls: 2 }, spitter: { hp: 2.6, r: .8, y: 1.7, pearls: 3 }, cuda: { hp: 3, r: .8, y: 1.15, pearls: 3 }, piranha: { hp: 1.8, r: .72, y: 1.2, pearls: 2 }, gull: { hp: 2.2, r: .85, y: 3.1, pearls: 3 } };
-const FISH = ['spitter', 'cuda', 'piranha', 'glass'];
+export const STAT = { hermit: { hp: 4.5, r: .95, y: .8, pearls: 5 }, glass: { hp: 2.4, r: .8, y: 1.25, pearls: 4 }, mimic: { hp: 5, r: 1.2, y: .7, pearls: 10 },  razor: { hp: 3, r: .75, y: 1.2, pearls: 3 }, scuttler: { hp: 2.4, r: .8, y: .4, pearls: 2 }, urchin: { hp: 4, r: 1, y: .95, pearls: 3 }, jelly: { hp: 2, r: .95, y: 1.9, pearls: 2 }, spitter: { hp: 2.6, r: .8, y: 1.7, pearls: 3 }, cuda: { hp: 3, r: .8, y: 1.15, pearls: 3 }, piranha: { hp: 1.8, r: .72, y: 1.2, pearls: 2 }, gull: { hp: 2.2, r: .85, y: 3.1, pearls: 3 } };
+export const FISH = ['spitter', 'cuda', 'piranha', 'glass'];
 
 export class Enemy {
   constructor(game, o) {

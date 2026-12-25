@@ -118,6 +118,10 @@ table { border-collapse: collapse; width: 100%; margin-top: 16px; }
 #setlist { margin-top: 14px; }
 th, td { text-align: left; padding: 7px 12px 7px 0; border-top: 1px solid var(--line); }
 tr:first-child th { border: 0; }
+#keys button { padding: 5px 14px; min-height: 36px; min-width: 92px; background: rgb(255 255 255 / .1); text-align: center; }
+#keys button:hover, #keys button:focus { background: var(--coral); color: #2a0a02; }
+#keys small { margin-left: 10px; opacity: .75; }
+#keynote { margin-top: 12px; }
 .scroll { overflow-x: auto; }
 #winbody { margin-top: 14px; display: grid; gap: 12px; }
 #winbody img { width: 130px; height: 130px; border-radius: 50%; flex: none; }

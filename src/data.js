@@ -71,5 +71,7 @@ export const HINTS = {
   salt: 'Below the shimmering line the water is salt. It holds you up, so you jump higher and further', spike: 'Loose stalactites. When one starts to shake, don’t stand under it',
   hermit: 'This one hides behind its shell. Get round it, drop on it, finish a combo, or wait until it has charged',
   glass: 'Something you can see through lives here. Watch for bubbles and a shadow on the sand',
+  cleaner: 'The little blue fish heals the others. Catch it first', moray: 'Morays live in these holes. Wait for one to strike, then hit it while it is out',
+  mine: 'An old mine. Knock it away from you, and at somebody else', rov: 'A watchman. Stay out of its light, or come at it from behind',
   skills: 'You can afford a skill. Press {skills}', slam: 'This one is armoured. Wait for it to tire, then hit hard',
 };

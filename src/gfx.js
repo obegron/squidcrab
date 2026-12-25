@@ -348,7 +348,7 @@ export class Gfx {
     U.uTime.value += dt; this.impact -= raw; this.hurt = damp(this.hurt, 0, 4, raw); this.shake = damp(this.shake, 0, 7, raw); this.fade = damp(this.fade, this.fadeTo, 7, raw);
     const u = this.final.uniforms; u.uImpact.value = this.impact > 0 ? 1 : 0; u.uInk.value = this.ink; u.uHurt.value = this.hurt; u.uFade.value = this.fade < .004 ? 0 : this.fade; u.uRush.value = this.rush;
     this.sun.position.copy(U.uHero.value).addScaledVector(U.uSun.value, 55); this.sun.target.position.copy(U.uHero.value);
-    const c = this.cam, s = this.shake; if (s > .001) { c.position.x += (Math.random() - .5) * s; c.position.y += (Math.random() - .5) * s; c.rotateZ((Math.random() - .5) * s * .05); }
+    const c = this.cam, s = this.shake * (this.sway ?? 1); if (s > .001) { c.position.x += (Math.random() - .5) * s; c.position.y += (Math.random() - .5) * s; c.rotateZ((Math.random() - .5) * s * .05); }
     this.composer.render(raw);
     if (this.auto && raw < .25) { // step down after ~1.5 s of slow frames, never flip back and forth
       if (raw > 1 / 42) this.slow += raw; else this.slow = Math.max(0, this.slow - raw * 2);

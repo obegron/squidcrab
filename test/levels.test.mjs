@@ -4,14 +4,14 @@ import { LEVELS } from '../src/levels.js';
 import { Path, roofY } from '../src/path.js';
 import { solve, platforms } from './solve.mjs';
 
-let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass'];
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass'];
 for (const def of LEVELS) {
   const path = new Path(def), ys = def.floor.map(f => f[1]), jobs = solve(path), foes = def.items.filter(i => FOES.includes(i[0]));
   console.log(`${def.name}: ${path.len} m long, ${(Math.max(...ys) - Math.min(...ys)).toFixed(0)} m between lowest and highest ground, ${jobs.length} crossings`);
   for (const j of jobs) { if (!j.ok) fail(`${j.kind} at ${j.a.toFixed(0)} cannot be crossed`); for (const p of j.lost) fail(`${p.k} at ${p.s.toFixed(1)} is unreachable`); }
   for (const it of def.items) {
     const [k, s] = it; if (k === 'gate' && !foes.some(e => e[1] >= it[2] && e[1] <= it[3])) fail(`gate at ${s} guards nobody`);
-    if ((FOES.includes(k) || k === 'check' || k === 'razor' || k === 'mimic') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
+    if ((FOES.includes(k) || k === 'check' || k === 'razor' || k === 'mimic' || k === 'mine' || k === 'moray') && path.gap(s)) fail(`${k} at ${s} hangs over a gap`);
     if (!def.shore && ['rock', 'knot', 'coral', 'leaf', 'move'].includes(k) && it[3] > def.surface - 3.5) fail(`${k} at ${s} is too close to the surface`);
   }
   for (const [k, s, , y, , h] of def.items) if (k === 'float' && y + h > def.surface - 3.5) fail(`lift at ${s} swims out of the water`);
