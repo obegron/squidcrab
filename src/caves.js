@@ -26,7 +26,7 @@ const BEAM = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: fal
   fragmentShader: 'uniform sampler2D uNoise; uniform float uTime; uniform vec3 tint; varying vec3 n, v; varying vec2 q; void main(){ float l = max(length(n) * length(v), 1e-5), e = clamp(abs(dot(n, v)) / l, 0., 1.); float a = pow(e, 2.2) * smoothstep(0., .3, q.y) * smoothstep(1.5, 9., length(v)) * (.45 + texture2D(uNoise, vec2(q.x * 1.5 + uTime * .012, .3)).r) * .22; gl_FragColor = vec4(tint * a, 1.); }' });
 
 export function caves(W, geo) {
-  const p = W.path, D = W.def, list = D.items.filter(i => i[0] === 'cave'); if (!list.length) return; W.lamps ||= []; const r = rng(D.seed + 41);
+  const p = W.path, D = W.def, list = D.items.filter(i => i[0] === 'cave'); if (!list.length || W.ship) return; W.lamps ||= []; const r = rng(D.seed + 41);
   const mat = std(0xffffff, { roughness: .95, side: 2 }, { ground: { uSandA: D.pal.rock, uSandB: D.pal.rock, uRock: D.pal.rock, uMoss: D.pal.moss } }), stone = vc({ roughness: .55 }, { bump: 1.1, rim: .15, clear: 1 }), low = W.scatter.bind(W);
   for (const [, s0, s1] of list) {
     const nu = 34, a = s0 - 2.2, L = s1 - s0 + 4.4, ns = Math.ceil(L / 1.1); // in pieces, so the ones behind you aren't drawn

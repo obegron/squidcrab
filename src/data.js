@@ -43,6 +43,7 @@ export const GIFTS = {
   lake: { name: 'Silver scale', text: 'A dash keeps you safe for twice as long.' },
   rig: { name: 'Brass helmet', text: 'One more heart.' },
   fjord: { name: 'Wolffish tooth', text: 'The third hit of any combo cracks boulders and bites through armour.' },
+  trawler: { name: 'Winch spring', text: 'Your dash is ready again much sooner.' },
   trench: { name: 'The lantern', text: 'Every pearl is worth two.' },
 };
 /** Colours for the heroes, earned with full sets of moon shells. */
@@ -76,6 +77,12 @@ export const HINTS = {
   mine: 'An old mine. Knock it away from you, and at somebody else', rov: 'A watchman. Stay out of its light, or come at it from behind',
   friend: 'Somebody friendly. Go up to them and press {attack}', want: 'Something is glowing off to the side. It may be what your friend is looking for',
   exit: 'Take your time. Leave through the rising water when you are ready, or pause to go back to any clam',
+  trawl: 'Something big is being dragged along the bottom. There is no way round it',
+  plant: 'This is where the fish go to become dinner. Get to the bow',
+  belt: 'Conveyor belts carry you along. The crates can be ridden',
+  chop: 'The lamp turns red before it drops. Wait for it to land, then go',
+  ice: 'Ice. You start slowly here, and you stop slowly too',
+  overboard: 'The way is clear. Step into the light when you are ready, and jump overboard',
   beach: 'Take your time. Step into the light on the sand when you are ready, or pause to go back to any clam',
   road: 'You can drop down here, or stay high: the leaves make a road of their own',
   crack: 'Cracked rock, and something shines inside. Skadi’s slam opens it, and so does a full punch from Pavo',

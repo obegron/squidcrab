@@ -48,9 +48,12 @@ export class Path {
   floor(s) { return keyed(this.def.floor, s); }
   width(s) {
     const d = this.len - s, open = this.len - this.R - s; // alcoves widen the canyon, never narrow it
+    if (this.def.ship && s > this.def.ship - 14) { const w = keyed(this.def.width, s); return d < this.R ? Math.max(w, Math.sqrt(this.R * this.R - d * d)) : w; } // nothing organic about a ship
     const w = keyed(this.def.width, s) + Math.max(0, noise3(s * .085, this.def.seed, 2) + .1) * 6 * smooth(0, 14, open) * (1 - this.gapMask(s)) * (1 - this.tight(s));
     return d < this.R ? Math.max(w, Math.sqrt(this.R * this.R - d * d)) : w;
   }
+  /** Where the wall of a hall stands: beyond the free floor there is room for machines. */
+  wallX(s) { this.walls ||= this.def.items.filter(i => i[0] === 'cave').map(([, a, b]) => { let w = 0; for (let q = a; q <= b; q += 1) w = Math.max(w, this.width(q)); return [a, b, w + 4.6]; }); const h = this.walls.find(h => s >= h[0] && s <= h[1]); return h ? h[2] : 0; }
   /** 1 inside a tunnel or chamber: no alcoves there, and an even floor. */
   tight(s) { let k = 0; for (const [a, b] of this.def.tight || []) k = Math.max(k, smooth(a - 6, a - 1, s) * (1 - smooth(b + 1, b + 6, s))); return k; }
   gap(s) { for (const [a, b] of this.def.gaps) if (s > a && s < b) return [a, b]; return null; }
@@ -71,13 +74,17 @@ export class Path {
     return { s: clamp(k * this.step + along, 0, this.len), u: side };
   }
   height(x, z, n = this.nearest(x, z)) {
+    const D = this.def; if (D.ship && n.s >= D.ship) { // decks are flat, walls stand straight, and outside them is the sea
+      const a = Math.abs(n.u), X = this.wallX(n.s), y = this.floor(n.s), k = this.gapMask(n.s), h = k > 0 ? lerp(y, this.low(n.s) - 17, k) : y; if (n.s < D.ship + 1.7) return lerp(this.floor(D.ship - 1), this.floor(D.ship + 2), smooth(0, 1.7, n.s - D.ship));
+      return X ? (a > X - .9 ? h + 30 * smooth(X - .9, X + .4, a) : h) : a > this.width(n.s) + 2.4 ? lerp(h, D.surface - 14, smooth(0, 1.4, a - this.width(n.s) - 2.4)) : h;
+    }
     const base = this.floor(n.s), w = this.width(n.s), a = Math.abs(n.u), e = a - w - 3.4 * this.tight(n.s);
     let h0 = 0; const flat = (this.len - n.s < this.R ? .25 : 1) * (1 - .9 * this.tight(n.s));
     e > 0 && (h0 = noise3(x * .16, 7, z * .16) * 2.6 * smooth(.5, 5, e));
     let h = h0 + base + (a < w + 8 ? this.hill(x, z, n.s) * (1 - smooth(w, w + 8, a)) : 0) + (fbm(x * .11, 1.7, z * .11, 3) * .55 + noise3(x * .5, 4, z * .5) * .07) * flat;
     if (e > 0 && this.def.open) h += smooth(0, 4.5, e) * 6.6 + e * .07 + fbm(x * .06, 9, z * .06, 3) * 2.4 * smooth(3, 9, e) + smooth(24, 42, e) * 10; // a bank too high to climb, then open forest floor
     else if (e > 0) h += smooth(0, 5, e) * 8.5 + e * .55 + Math.abs(fbm(x * .07, 9, z * .07, 4)) * 15 * smooth(1, 9, e);
-    if (this.def.shore && !this.def.wild) { // on land the sea side falls away to the water; the land side keeps a bank of dunes
+    if (this.def.shore && !this.def.wild && !this.def.ship) { // on land the sea side falls away to the water; the land side keeps a bank of dunes
       const S = this.def.surface, dry = smooth(S - 1.5, S + 1.2, base); if (dry > 0) {
         let sea = n.u < 0 ? 1 : 0; if (n.s > this.len - .1) { const p = this.pts[this.pts.length - 1], q = (x - p.x) * Math.cos(p.a) + (z - p.z) * Math.sin(p.a); sea = smooth(.45, -.25, q / (a || 1)); }
         if (sea > 0) { const e0 = lerp(-5, 1.6, Math.max(smooth(S + 3, S + 5.5, base), smooth(this.len - this.R - 6, this.len - this.R + 2, n.s))), t = lerp(base, S - 1.4, smooth(0, 9.5, e - e0)) - Math.max(0, e - e0 - 6) * .17 + h0 * .5 * smooth(4, 12, e) + (fbm(x * .11, 1.7, z * .11, 3) * .4 + noise3(x * .5, 4, z * .5) * .05) * flat; h = lerp(h, t, dry * sea); }
@@ -91,6 +98,7 @@ export class Path {
 
 /** Height of the roof over a point beside the path, or 1e3 where there is only water above. */
 export function roofY(path, x, z, n) {
+  if (path.def.ship) { path.tops ||= path.def.items.filter(i => i[0] === 'cave').map(([, a, b, h]) => { let y = -1e9; for (let s = a; s <= b; s += 1) y = Math.max(y, path.floor(s)); return [a, b, y + h]; }); for (const [a, b, y] of path.tops) if (n.s >= a - 1 && n.s <= b + 1) return n.s < a + .5 || n.s > b - .5 ? Math.min(y, path.floor(n.s) + 6.4) : y; return 1e3; }
   for (const [k, s0, s1, h] of path.def.items) {
     if (k !== 'cave' || n.s < s0 - 2.2 || n.s > s1 + 2.2) continue; let top = -1e9; for (let d = -15; d <= 15; d += 3) top = Math.max(top, path.floor(clamp(n.s + d, s0, s1)) - Math.max(0, Math.abs(d) - 7) * .7);
     const a = Math.abs(n.u), w = path.width(n.s), e = Math.min(n.s - s0, s1 - n.s), out = smooth(1.6, -2.2, e), lip = out * 17; // the mouth of a cave: the roof turns up into a rock face

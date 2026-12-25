@@ -71,6 +71,12 @@ export const SCENES = {
     outro: [['boss', 'It got stuck between two teeth. I have been in such a bad mood.', 'light'], ['crab', 'You bit through a cliff.'], ['boss', 'It was a very bad mood.'], ['puffer', 'Can we go down the waterfall again?']],
     lore: 'Old Steinbit kept the fjord tidy, one shell at a time. Then a splinter lodged between its teeth, and it could not stop biting.',
   },
+  trawler: {
+    intro: [[null, 'Off the coast. Something has been dragging lines across the sea floor, and nothing is left between them.', 'fly'], ['mantis', 'That’s a trawler. Gudrun, it says on the side.'], ['cuttle', 'Where’s the crew?'], ['crab', 'They took the lifeboat a week ago. She wouldn’t stop fishing.'], ['puffer', 'Is that a net?']],
+    taunt: 'HAUL. SORT. PACK. HAUL.', small: 'Gudrun',
+    outro: [['boss', 'Is the hold full? They said that we would go home when the hold was full.', 'light'], ['crab', 'It’s full, Gudrun. It has been full for days.'], ['boss', 'Oh. Then would somebody open the gates, please.'], [null, 'Forty tons of fish go home at the same time. It sounds like applause.', 'light'], ['puffer', 'Now can we jump off the boat?']],
+    lore: 'Gudrun fished the banks for thirty years and always knew when to turn back. The splinter in her winch told her that there was room for one more haul.',
+  },
   trench: {
     intro: [[null, 'The Cold Trench. All the splinters are humming, and all of them point down.', 'fly'], ['crab', 'I was hatched on that ledge. It looked bigger.'], ['puffer', 'It’s very dark. I’m not scared. I’m just round.'], ['mantis', 'We go in together, and we come out together.'], ['crab', 'Then let’s go and turn the light back on.']],
     taunt: 'Little crab. Did you come back to look at my light?', small: 'Anglermaw',
@@ -109,6 +115,9 @@ export const FRIENDS = {
   fjord: { id: 'fia', name: 'Fia', kind: 'Dipper, a bird who walks under water', type: 'find', thing: 'Silver brooches', one: 'Silver brooch',
     hi: [['friend', 'Mind the edge! Well, there isn’t one. It’s edge all the way down.'], ['friend', 'The spring flood took my best silver off the line. Three brooches! And there’s dancing on the seventeenth of May.'], ['friend', 'They’ll be where the water is quiet. I’d fly down myself, but I’m holding on to this stone. I’ll meet you at the bottom.']],
     wait: 'Silver shines, even under a river. Look where the river stops for breath.', done: [['friend', 'All three! Listen to them jingle!'], ['mantis', 'Isn’t it hard to dance under water?'], ['friend', 'You go round slowly, and nobody hears you sing.']], after: 'Hipp, hipp! No, don’t shout hurra yet. You have to wait for the third hipp.' },
+  trawler: { id: 'kare', name: 'Kåre', kind: 'Langoustine and shop steward', type: 'free', thing: 'Colleagues freed', one: 'Colleague freed',
+    hi: [['friend', 'Mind the furrows. I had a hole here. A good one, with two doors.'], ['friend', 'Then she came by with the net. Three from my shift are up there now, in blue crates.'], ['friend', 'I’m going to get myself caught, and then I’m going to complain. If you get there first, break the crates.']],
+    wait: 'Blue crates, with bars. You’ll hear them. They’re singing the strike song.', done: [['friend', 'All three! Is anybody hurt?'], [null, 'Somebody has lost a feeler. It will grow back.'], ['friend', 'I have written it all down. Forty-one breaches of the rules, and that’s only the canteen.']], after: 'We’ve voted. We’re going home, and we’re going to dig a hole with three doors.' },
   trench: { id: 'eira', name: 'Eira', kind: 'Skadi’s little sister', type: 'free', thing: 'Hatchlings freed', one: 'Hatchling freed',
     hi: [['friend', 'Skadi? You got big!'], ['crab', 'Eira! You stayed. All this time, in the dark.'], ['friend', 'Somebody had to look after the little ones. But three of them went towards the angler’s light, and now they’re in its cages.'], ['crab', 'Then we’ll start with them.']],
     wait: 'The cages have a pale light in them. That’s how it catches you.', done: [['friend', 'All three! They want to know if you’re the crab from the story.'], ['crab', 'Which story?'], ['friend', 'The one where somebody comes back.']], after: 'When the lamp is lit, I’m going to look at everything. Twice.' },

@@ -12,12 +12,13 @@ const PAL = {
   river: { ink: .16, deep: 0x141a08, mid: 0x7d7c26, glow: 0xfff0b0, sun: 0xffeec4, sunI: 3.4, amb: 1.05, fog: .0128, sandA: 0xc8a468, sandB: 0x846038, rock: 0x5a4028, moss: 0x55702a, sunDir: [.38, 1, -.5], sunSeen: [.34, .42, -1], rays: 1, caustic: 1.15, web: [.85, .55] },
   reef: { ink: .34, deep: 0x05397c, mid: 0x1390bd, glow: 0xbdf0fb, sun: 0xfff2d2, sunI: 2.7, amb: .85, fog: .0112, sandA: 0xdcbf8c, sandB: 0xb08f62, rock: 0x86646c, moss: 0xa85a74, sunDir: [.35, 1, -.2], caustic: 1.15, web: [1.15, .45], far: 1 },
   fjord: { ink: .24, deep: 0x04242e, mid: 0x1d6f74, glow: 0xc4ecdc, sun: 0xffe6bc, sunI: 2.9, amb: .85, fog: .0125, sandA: 0x9a9a8c, sandB: 0x5e6460, rock: 0x6c727a, moss: 0x4f6a32, sunDir: [-.5, .72, -.5], sunSeen: [-.5, .36, -.8], rays: .8, caustic: .8, web: [.9, .5], skyA: 0x2f74bc, skyB: 0xd2e4ec },
+  trawler: { ink: .2, deep: 0x052a36, mid: 0x1f6a74, glow: 0xb4dcd8, sun: 0xffd9a8, sunI: 2.8, amb: .9, fog: .0135, sandA: 0xa8a490, sandB: 0x6c6c60, rock: 0x6a7076, moss: 0x5a6a48, sunDir: [-.55, .7, -.35], sunSeen: [-.55, .24, -.8], rays: .7, caustic: .8, web: [.9, .5], skyA: 0x2c6ca8, skyB: 0xd8e2e6 },
   trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
-const SPAN = ['rapids', 'roll', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
+const SPAN = ['belt', 'ice', 'rapids', 'roll', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -28,6 +29,8 @@ class Dive {
   gap(len, dy, items) { const at = this.s, y = this.y; this.last = 'gap'; this.width.push([at, 7.5]); this.gaps.push([at, at + len]); this.s += len; this.y += dy; this.key(); this.width.push([this.s, 7.5]); this.put(items, at, () => y); return this; }
   /** A cliff h high. Items sit in front of it, at negative s. */
   up(h, items) { const at = this.s, y = this.y; this.last = 'up'; this.flat.push(at - 9, at - 4, at + 1.7); this.climbs.push([at, at + 1.7]); this.s += 1.7; this.y += h; this.key(); this.put(items, at, () => y); return this; }
+  /** Up through the surface in a net, h metres, and in over the stern of a ship. Everything after this is on board. */
+  haul(h, back) { this.ship = this.s; this.items.push(['haul', this.s - back]); this.flat.push(this.s, this.s + 2); this.s += 2; this.y += h; this.key(); return this; }
   down(h) { this.last = 'down'; this.downs.push([this.s, this.s + 2]); this.flat.push(this.s, this.s + 2); this.s += 2; this.y -= h; this.key(); return this; }
   check() { this.items.push(['check', this.s + (this.last === 'walk' ? -3 : 3)]); return this; }
   /** Thorns that open once everything in the last `back` metres is beaten. */
@@ -37,7 +40,7 @@ class Dive {
   sky() { this.items.push(['cave', this.lid[0], this.s, this.lid[1]]); return this; }
   end(def) {
     this.items.unshift(['npc', 12, -4.8]); this.walk(20, 0, [['check', 5], ['home', 5, -4.6], ['power', 9, 3, 1.1, 'heart'], ['power', 9, -3, 1.1, 'heart'], ['power', 12, 0, 1.2, 'fury']], 6.5); const len = Math.ceil(this.s + def.arena), path = []; let left = len; for (const [l, t] of def.turns) { const q = Math.min(l, left); if (q > 0) path.push([q, t * q / l]); left -= q; } if (left > 0) path.push([left, 0]);
-    this.floor.push([len, this.y]); return { ...def, path, floor: this.floor, width: this.width, gaps: this.gaps, items: this.items, flat: this.flat, climbs: this.climbs, downs: this.downs, tight: this.tight };
+    this.floor.push([len, this.y]); return { ...def, ship: this.ship, path, floor: this.floor, width: this.width, gaps: this.gaps, items: this.items, flat: this.flat, climbs: this.climbs, downs: this.downs, tight: this.tight };
   }
 }
 /** Second wave: these stay hidden until everything else guarding their gate is beaten. */
@@ -297,6 +300,31 @@ const fjord = new Dive()
   .end({ id: 'fjord', name: 'Storfossen', blurb: 'Snowmelt, white water, and one very long drop to the fjord.', boss: 'wolffish', bossName: 'Old Steinbit', after: 'river', shore: true, wild: true, litter: { can: 1, bag: 1 }, pal: PAL.fjord, surface: -84, hills: .35, pitch: .2, seed: 307, arena: 22, unlock: null,
     turns: [[34, 0], [60, 38], [80, -52], [90, 48], [90, -44], [90, 40], [60, -14], [60, 0], [90, 44], [90, -40]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, reef, lake, rig, trench];
+const trawler = new Dive()
+  .walk(46, 1, [trail(6, 20, 6), ['scuttler', 26, 2], ['jelly', 33, -3], trail(26, 42, 6)])
+  .walk(42, 0, [['cuda', 9, 2], ['hint', 3, 'trawl'], trail(4, 20, 6)])
+  .haul(33, 20)
+  .walk(46, 0, [['hint', 14, 'plant'], ['check', 17], ...foes('gull', [26, 3], [29, -3]), ['scuttler', 34, 0], trail(20, 42, 8), ['rock', 33, 5.6, 1.4, 1.5], ['power', 33, 5.6, 2.6, 'shield']], 10)
+  .roof(9.5)
+  .walk(62, 0, [['hint', 2, 'belt'], ['belt', 6, 30, -3.4, 2.5, -4.5, 3], ['belt', 6, 30, 3.4, 2.5, 4.5, 0], ['belt', 34, 58, 0, 3.2, -5.5, 5], trail(8, 28, 7, 3.4), trail(36, 56, 7, 0), ['scuttler', 32, 5], ['scuttler', 32, -5], ['want', 45, -6.6], ['power', 46, 6, 1.2, 'rush']], 8.6)
+  .gap(30, 2, [['rock', 5, 0, .3, 2.1], ['move', 11, -4, .8, 2.1, 0, 8, 0, 6], ['rock', 17, 0, 1.2, 2], ['move', 21.4, 0, 1.6, 2, 4.6, 0, .4, 5], ['rock', 16.6, 6.4, 2.6, 1.4], ['moon', 16.6, 6.4, 3.8], air(5, 0, .3, 27, 0, 2, 9)]).check()
+  .sky().roof(9.5)
+  .walk(70, 0, [['hint', 2, 'chop'], ['chop', 9, 0, 7.4, 3.2, 0], ['chop', 17, 0, 7.4, 3.2, .4], ['chop', 25, 0, 7.4, 2.8, .1], trail(5, 29, 9), ['rov', 38, 0], ['want', 36, 6.2], ['power', 36, -5, 1.2, 'heart'], ['belt', 44, 67, 0, 5.4, -3.6, 0], ['chop', 48, 0, 7.4, 3.4, .2], ['chop', 55, 0, 7.4, 3.4, .55], ['chop', 62, 0, 7.4, 3.4, .9], trail(45, 66, 8)], 7.6).check()
+  .sky().roof(13.5)
+  .walk(22, 0, [['scuttler', 7, 2], trail(3, 10, 4)], 8)
+  .up(8, [['rock', -9.5, -3, 1.7, 2.1], ['rock', -5.8, 2, 3.5, 2], ['rock', -3, -2.4, 5.3, 1.9], air(-9.5, -3, 1.7, -5.8, 2, 3.5, 3), air(-5.8, 2, 3.5, -3, -2.4, 5.3, 3)])
+  .walk(26, 0, [...foes('scuttler', [10, -3], [12, 3]), ['rov', 17, 0], ...late(['scuttler', 11, 4], ['scuttler', 11, -4]), trail(4, 21, 6)], 8.6).gate(21).check()
+  .sky().roof(8.5)
+  .walk(56, -9, [['hint', 2, 'ice'], ['ice', 3, 54], ['chop', 14, -4, 2.2, 3.4, 0, 'press'], ['chop', 20, 4, 2.2, 3.4, .35, 'press'], ['chop', 27, 0, 2.4, 3.2, .7, 'press'], ['scuttler', 35, 3], ['scuttler', 38, -3], trail(5, 50, 12)], 8.6)
+  .walk(20, 0, [...crack(10, -5), ['want', 13, 5.8], trail(4, 16, 4)], 8.6).check()
+  .gap(34, 3, [['rock', 5, 0, .3, 2], ['move', 10.6, 0, .8, 2.1, 6, 0, .8, 5], ['rock', 22, -1.5, 2, 2], ['move', 27, 4, 2.4, 2, 0, -7, .2, 5.5], air(5, 0, .3, 30, 0, 2.6, 9)]).check()
+  .sky().roof(9)
+  .walk(58, 0, [['belt', 5, 53, 0, 5, 3.4, 0], ['chop', 12, -3, 2.3, 3, 0, 'press'], ['chop', 12, 3, 2.3, 3, .5, 'press'], ['chop', 21, 0, 3, 3, .25, 'press'], ['chop', 30, -3, 2.3, 2.8, .5, 'press'], ['chop', 30, 3, 2.3, 2.8, 0, 'press'], ['chop', 39, 0, 7.4, 3, .6], ['chop', 47, 0, 7.4, 3, .1], trail(6, 52, 13), ['rock', 25.5, -6, 2.4, 1.2], ['moon', 25.5, -6, 3.7]], 7.6)
+  .sky()
+  .walk(34, 0, [...foes('gull', [12, 3], [15, -4], [18, 0]), ['scuttler', 20, 2], ...late(['rov', 17, 0], ['scuttler', 15, -4], ['scuttler', 15, 4]), trail(4, 28, 7), ['power', 25, -5, 1.2, 'magnet']], 10).gate(25).check()
+  .end({ id: 'trawler', name: 'The Trawler', blurb: 'She has a net, a fish factory and no crew. Get caught, then get out.', boss: 'winch', bossName: 'Gudrun', after: 'fjord', shore: true, open: true, litter: null, pal: PAL.trawler, surface: 26, hills: .4, pitch: .27, seed: 419, arena: 20, unlock: null,
+    turns: [[24, 0], [50, 24]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, reef, lake, rig, trench];
 /** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);
