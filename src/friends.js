@@ -87,7 +87,7 @@ export class Friends {
   /** What attack does right now instead of attacking, if anything: { text, go }. */
   offer() {
     const g = this.game, p = g.player; if (g.state !== 'play' || !p.grounded || g.boss?.on && !g.boss.dead || g.enemies.some(e => e.alive && !e.wait && e.g.visible && e.pos.distanceTo(p.pos) < 4.5)) return null;
-    if (g.bossDone && this.exit.position.distanceTo(p.pos) < 2.6) return { text: 'to leave this dive', go: () => g.win() };
+    if (g.bossDone && this.exit.position.distanceTo(p.pos) < 2.6) return { text: p.dry() ? 'to leave the beach' : 'to leave this dive', go: () => g.win() };
     if (Math.hypot(this.pos.x - p.pos.x, this.pos.z - p.pos.z) < 3.9 && Math.abs(this.pos.y - p.pos.y) < 2.5) return { text: 'to talk to ' + this.def.name, go: () => this.talk() }; return null;
   }
   talk() {
