@@ -53,7 +53,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
 - `src/drift.js`: currents (`stream` along the path, `drift` across it), the lift jelly (`float`) and the razor clam.
-- `src/floors.js`: what lies on the bottom of each dive. `src/audio.js`: all sound, with the background of each place in `AMB`.
+- `src/floors.js`: what lies on the bottom of each dive. `src/audio.js`: all sound (`play(name, loudness, position)` is heard from that position), with the background of each place in `AMB`.
 - `src/caves.js`, `src/lake.js`: cave roofs, dripstone, falling stalactites and the cave-in (`cavein`), and the lake with its salt line. Caves are written `roof(height)` … `sky()` in the level data, and `salt` sets the height of the line.
 - `src/gfx.js`: water, light, particles, post-processing and quality tiers.
 - `src/world.js`: turns level data into terrain, platforms and scenery.
