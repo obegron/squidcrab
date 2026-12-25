@@ -28,7 +28,7 @@ export class World {
   }
   async build(progress) {
     progress(.05); await this.terrain(p => progress(.05 + p * .4)); this.cliffs(); if (this.shore) this.sea = new Sea(this, this.gfx); this.items(); progress(.6); await tick();
-    this.dress(); floors(this, geo); caves(this, geo); halocline(this); for (const f of this.later) f(); this.index(); progress(.85); await tick(); litter(this, geo); this.life(); this.brine(); this.gfx.palette(this.def.pal, this.def.surface); this.gfx.scene.add(this.g); this.gfx.thin(); progress(1);
+    this.dress(); floors(this, geo); caves(this, geo); halocline(this); for (const f of this.later) f(); this.index(); this.unbury(); progress(.85); await tick(); litter(this, geo); this.life(); this.brine(); this.gfx.palette(this.def.pal, this.def.surface); this.gfx.scene.add(this.g); this.gfx.thin(); progress(1);
   }
   dispose() { this.sea?.dispose(); this.gfx.scene.remove(this.g); this.g.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.material) o.material.dispose(); }); }
 
@@ -146,7 +146,7 @@ export class World {
       else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') this.moons.push(this.makeMoon(w.x, y, w.z)); else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, wait: it[3] === 'late' });
     }
     this.bossGate = this.makeGate(p.len - p.R - 1.5, null); this.bossGate.k = 0;
-    const pm = this.pearlMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 18, 14), aqua(new THREE.MeshPhysicalMaterial({ color: 0xfff4ea, roughness: .12, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, emissive: 0xffb8a0, emissiveIntensity: .28 }), { rim: .6 }), this.pearls.length + 80); pm.frustumCulled = false; this.g.add(pm); this.pearlBase = this.pearls.length;
+    const pm = this.pearlMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 18, 14), aqua(new THREE.MeshPhysicalMaterial({ color: 0xfff4ea, roughness: .12, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, emissive: 0xffb8a0, emissiveIntensity: .28 }), { rim: .6 }), this.pearls.length + 160); pm.frustumCulled = false; this.g.add(pm); this.pearlBase = this.pearls.length;
   }
   /** Weed around the lip of a rock, so the edge you aim for is easy to see. */
   fringe(me, R, r, glow) { const n = Math.round(R * 7), im = new THREE.InstancedMesh(glow ? geo('glow') : geo('grass'), glow ? std(0xffffff, { vertexColors: true, emissive: glow, emissiveIntensity: .5 }) : std(0xffffff, { vertexColors: true, side: 2 }, { sway: 'soft', leaf: .5 }), n); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + r() * .3, q = R * (.88 + r() * .1); im.setMatrixAt(i, mat4(Math.cos(a) * q, -.07, Math.sin(a) * q, 0, r() * 6, 0, .28 + r() * .3)); } me.add(im); }
@@ -163,7 +163,26 @@ export class World {
   }
   makePower(kind, x, y, z) { const c = POWERS[kind].color, g = new THREE.Group(), core = { heart: () => { const h = new THREE.Shape(); h.moveTo(0, -.3); h.bezierCurveTo(-.55, .05, -.3, .42, 0, .18); h.bezierCurveTo(.3, .42, .55, .05, 0, -.3); return new THREE.ExtrudeGeometry(h, { depth: .12, bevelSize: .05, bevelThickness: .05, bevelSegments: 3 }).translate(0, 0, -.06); }, shield: () => new THREE.TorusGeometry(.22, .08, 12, 24), fury: () => new THREE.ConeGeometry(.2, .55, 5), rush: () => new THREE.TorusKnotGeometry(.16, .055, 60, 8), magnet: () => new THREE.TorusGeometry(.2, .08, 10, 20, Math.PI * 1.1) }[kind](); const a = new THREE.Mesh(core, std(c, { emissive: c, emissiveIntensity: 1.1, roughness: .3 }, { rim: .4 })), b = new THREE.Mesh(new THREE.SphereGeometry(.56, 24, 18), aqua(new THREE.MeshPhysicalMaterial({ color: c, transparent: true, opacity: .16, roughness: .05, clearcoat: 1, depthWrite: false }), { rim: 1.4 })); g.add(a, b); g.position.set(x, y, z); this.g.add(g); return { kind, g, a, y, on: true, back: 0 }; }
   makeMoon(x, y, z) { const pts = []; for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * 11, q = .05 + t * t * .42; pts.push(V(Math.cos(a) * q, Math.sin(a) * q, (1 - t) * .06)); } const g = tube(pts, .02, .26, 60, 12), m = aqua(new THREE.MeshPhysicalMaterial({ color: 0xe9e4ff, roughness: .15, iridescence: 1, clearcoat: 1, emissive: 0x9fb4ff, emissiveIntensity: .6 }), { rim: 1 }); const me = this.mesh(g, m, x, y, z, 0, 1.15); return { me, y, on: true, at: V(x, y, z) }; }
-  dropPearls(p, n, life = 14) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; let q = this.pearls.slice(this.pearlBase).find(q => !q.on); if (!q) { if (this.pearls.length >= this.pearlBase + 80) return n - i; q = {}; this.pearls.push(q); } Object.assign(q, { x: p.x, y: p.y + .5, z: p.z, vx: Math.cos(a) * 3.5, vy: 6 + Math.random() * 2, vz: Math.sin(a) * 3.5, on: true, loose: life, wait: .45 }); } return 0; }
+  /** Is a pearl here inside a rock, a log or a root? Gives back what it is stuck in. */
+  stuck(x, y, z, pad = .35) { return this.near(x, z).find(c => { if (c.off || c.mover || (!c.r && !c.still)) return false; const q = this.at(c, x, z), dx = x - q.x, dz = z - q.z; if (y > q.y1 + .1 || y < q.y0) return false; if (c.r) return Math.hypot(dx, dz) < c.r + pad; const u = dx * Math.cos(c.a) + dz * Math.sin(c.a), v = dx * Math.sin(c.a) - dz * Math.cos(c.a); return Math.abs(u) < c.hx + pad && Math.abs(v) < c.hz + pad; }); }
+  /** Trails are laid in straight lines, and some run through a platform. Those pearls go on top of it, or beside it if it is tall. */
+  unbury() {
+    const P = this.path; for (const q of this.pearls) {
+      const c = this.stuck(q.x, q.y, q.z, 0); if (!c) continue; const top = this.at(c, q.x, q.z).y1 + .8, low = q.y - this.ground(q.x, q.z) < 1.2; let to = top - q.y < 2.4 && !this.stuck(q.x, top, q.z, 0) ? [q.x, top, q.z] : null;
+      for (let r = .5; r < 6 && !to; r += .5) for (let i = 0; i < 16 && !to; i++) { const x = q.x + Math.cos(i * .3927) * r, z = q.z + Math.sin(i * .3927) * r, n = P.nearest(x, z), y = low ? this.ground(x, z) + .8 : q.y; if (Math.abs(n.u) > P.width(n.s) - .6 || (low && P.gapMask(n.s) > 0) || y < this.ground(x, z) + .5 || this.stuck(x, y, z)) continue; to = [x, y, z]; }
+      if (to) [q.x, q.y, q.z] = [q.x0, q.y0, q.z0] = to;
+    }
+  }
+  /** Loose pearls bounce, but only to places you can walk to: not up the banks, not down a gap, not into a rock. */
+  settle(p, dt) {
+    const P = this.path; p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const n = P.nearest(p.x, p.z), w = P.width(n.s) - .4, k = Math.min(1, 9 * dt), gap = P.def.gaps.find(([a, b]) => n.s > a - 1.6 && n.s < b + 1.6); /* the lips slope */ let g = this.ground(p.x, p.z) + .3, busy = false;
+    if (Math.abs(n.u) > w) { const c = P.at(n.s), f = w / Math.abs(n.u); p.x += (c.x + (p.x - c.x) * f - p.x) * k; p.z += (c.z + (p.z - c.z) * f - p.z) * k; p.vx = p.vz = 0; busy = Math.abs(n.u) > w + .1; }
+    if (gap) { const back = n.s - gap[0] < gap[1] - n.s, s = back ? gap[0] - 2.4 : gap[1] + 2.4, c = [clamp(n.u, -w, w), 0, 2.5, -2.5, 4, -4].map(u => P.P(s, u)).find(q => !this.stuck(q.x, this.ground(q.x, q.z) + .3, q.z, .5)) || P.P(s, 0), d = Math.hypot(c.x - p.x, c.z - p.z) || 1, m = Math.min(d, 9 * dt); p.x += (c.x - p.x) / d * m; p.z += (c.z - p.z) / d * m; p.vx = p.vz = 0; g = Math.max(g, P.floor(back ? gap[0] : gap[1]) + .6); busy = true; }
+    const c = !gap && this.stuck(p.x, p.y - .3, p.z, .2); if (c) { const q = this.at(c, p.x, p.z), top = q.y1; if (top - p.y < .7) g = Math.max(g, top + .3); else { const dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz) || 1; p.x += dx / d * 5 * dt; p.z += dz / d * 5 * dt; p.vx = p.vz = 0; busy = true; } }
+    if (p.y < g) { p.y = g; p.vy = Math.abs(p.vy) * .45; p.vx *= .6; p.vz *= .6; } p.rest = !busy && p.y < g + .05 && Math.abs(p.vy) < .5 && Math.hypot(p.vx, p.vz) < .1;
+  }
+  /** Scatter n pearls. Gives back how many there was no room for. */
+  dropPearls(p, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28; let q = this.pearls.slice(this.pearlBase).find(q => !q.on); if (!q) { if (this.pearls.length >= this.pearlBase + 160) return n - i; q = {}; this.pearls.push(q); } Object.assign(q, { x: p.x, y: p.y + .5, z: p.z, vx: Math.cos(a) * 3.5, vy: 6 + Math.random() * 2, vz: Math.sin(a) * 3.5, on: true, loose: true, rest: false, pull: 0, wait: .45 }); } return 0; }
 
   // ---- scenery ------------------------------------------------------------
   scatter(g, m, n, o) {
@@ -228,8 +247,8 @@ export class World {
     for (const a of this.anim) a(dt); const parts = this.gfx.parts, t = this.t;
     let i = 0; for (const p of this.pearls) {
       if (!p.on) { this.pearlMesh.setMatrixAt(i++, mat4(0, -99, 0, 0, 0, 0, 0)); continue; }
-      if (p.loose) { p.loose -= dt; p.wait -= dt; p.vy -= 14 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const g = this.ground(p.x, p.z) + .3; if (p.y < g) { p.y = g; p.vy = Math.abs(p.vy) * .45; p.vx *= .6; p.vz *= .6; } if (p.loose <= 0) p.on = false; }
-      const dx = hero.x - p.x, dy = hero.y + .6 - p.y, dz = hero.z - p.z, d = Math.hypot(dx, dy, dz); if (d < magnet && !(p.wait > 0)) { p.pull = Math.min(22, (p.pull || 4) + 40 * dt); const k = Math.min(1, p.pull * dt / d); p.x += dx * k; p.y += dy * k; p.z += dz * k; } p.d = d; this.pearlMesh.setMatrixAt(i++, mat4(p.x, p.y + (p.loose ? 0 : Math.sin(t * 2 + p.x + p.z) * .08), p.z, 0, t, 0, 1));
+      if (p.loose) { p.wait -= dt; if (!p.rest) this.settle(p, dt); }
+      const dx = hero.x - p.x, dy = hero.y + .6 - p.y, dz = hero.z - p.z, d = Math.hypot(dx, dy, dz); if (d < magnet && !(p.wait > 0)) { p.pull = Math.min(22, (p.pull || 4) + 40 * dt); const k = Math.min(1, p.pull * dt / d); p.x += dx * k; p.y += dy * k; p.z += dz * k; p.rest = false; } else if (p.pull) { /* got away: back to where it belongs */ if (p.loose) { p.pull = 0; p.vx = p.vy = p.vz = 0; } else { const k = Math.min(1, 4 * dt); p.x += (p.x0 - p.x) * k; p.y += (p.y0 - p.y) * k; p.z += (p.z0 - p.z) * k; if (Math.hypot(p.x0 - p.x, p.y0 - p.y, p.z0 - p.z) < .03) { p.x = p.x0; p.y = p.y0; p.z = p.z0; p.pull = 0; } } } p.d = d; this.pearlMesh.setMatrixAt(i++, mat4(p.x, p.y + (p.loose ? 0 : Math.sin(t * 2 + p.x + p.z) * .08), p.z, 0, t, 0, 1));
     }
     this.pearlMesh.count = i; this.pearlMesh.instanceMatrix.needsUpdate = true;
     for (const p of this.powers) { if (!p.on && p.back > 0) { p.back -= dt; if (p.back <= 0) p.on = true; } p.g.visible = p.on; p.g.position.y = p.y + Math.sin(t * 1.6 + p.y) * .14; p.a.rotation.y = t * 1.6; } for (const m of this.moons) { m.me.visible = m.on; m.me.rotation.y = t * 1.2; m.me.position.y = m.y + Math.sin(t * 1.4) * .12; }

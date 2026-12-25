@@ -65,7 +65,7 @@ export class Enemy {
   hit(d, from, o = {}) {
     if (!this.alive || (this.kind === 'razor' && this.k < .5)) return false; if (this.guarded(from, o)) { if (this.kind === 'hermit' && !o.quiet) { this.squash = .4; this.game.ui.hint('hermit'); } return 'clink'; } this.hp -= d; this.flash.value.set(1, 1, 1, .95); this.squash = 1; if (o.freeze) this.frozen = o.freeze; if (o.toxin) this.poison = 3; if (from && !o.quiet) { D.subVectors(this.pos, from).setY(0).normalize(); this.vel.addScaledVector(D, o.heavy ? 12 : 7); this.stun = Math.max(this.stun, o.heavy ? (this.kind === 'hermit' ? 1.8 : .7) : .3); } if (this.hp <= 0) this.die(); return 'hit';
   }
-  die(quiet) { this.alive = false; this.g.visible = false; if (this.c) this.c.off = true; const g = this.game; if (quiet) return; g.sound.play('die', 1, this.pos); g.gfx.parts.burst(this.pos, 20, { speed: 6, size: .45, color: 0xffa0c0, life: .5 }); g.gfx.parts.burst(this.pos, 14, { speed: 4, size: .26, kind: 1, life: 1 }); g.world.dropPearls(this.pos, this.pearls); }
+  die(quiet) { this.alive = false; this.g.visible = false; if (this.c) this.c.off = true; const g = this.game; if (quiet) return; g.sound.play('die', 1, this.pos); g.gfx.parts.burst(this.pos, 20, { speed: 6, size: .45, color: 0xffa0c0, life: .5 }); g.gfx.parts.burst(this.pos, 14, { speed: 4, size: .26, kind: 1, life: 1 }); g.gain(g.world.dropPearls(this.pos, this.pearls)); }
   /** Waits under the sand, trembles, then shoots up. Once it is out it is stuck there for a while: hit it, or climb on it. */
   razor(dt, d) {
     const g = this.game, p = g.player, c = this.c, fy = this.fy, held = this.stun > 0 || this.frozen > 0, x = this.home.x, z = this.home.z; if (!held) this.cd -= dt; let shake = 0;
