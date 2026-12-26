@@ -1,5 +1,5 @@
 // Everything you hear is synthesised: no files to load.
-const SONG = { trawler: { root: 43, scale: [0, 2, 3, 5, 7, 10], ch: [[0, 7, 12, 15], [0, 7, 10, 14], [-4, 3, 8, 12], [-2, 5, 10, 14]], bpm: 112 }, fjord: { root: 50, scale: [0, 2, 4, 6, 7, 9, 11], ch: [[0, 7, 12, 16], [-5, 2, 7, 14], [-3, 4, 9, 16], [2, 9, 14, 18]], bpm: 92 }, mekong: { root: 46, scale: [0, 2, 5, 7, 9], ch: [[0, 7, 12, 14], [-2, 5, 10, 14], [-5, 2, 7, 12], [-3, 4, 9, 14]], bpm: 80 }, lake: { root: 52, scale: [0, 2, 4, 6, 7, 11], ch: [[0, 7, 11, 18], [2, 9, 14, 18], [-3, 4, 11, 16], [-5, 2, 7, 14]], bpm: 72 }, rig: { root: 40, scale: [0, 3, 5, 6, 7, 10], ch: [[0, 7, 12, 15], [0, 6, 12, 15], [-4, 3, 8, 12], [-2, 5, 10, 13]], bpm: 88 }, shore: { root: 55, scale: [0, 2, 4, 7, 9], ch: [[0, 7, 12, 16], [5, 9, 12, 17], [-3, 4, 9, 12], [-5, 2, 7, 14]], bpm: 104 }, river: { root: 45, scale: [0, 2, 4, 6, 7, 9], ch: [[0, 7, 14, 16], [2, 9, 14, 18], [-3, 4, 9, 16], [-5, 2, 11, 14]], bpm: 92 }, kelp: { root: 50, scale: [0, 2, 4, 7, 9], ch: [[0, 7, 12, 16], [-3, 4, 9, 12], [-7, 0, 5, 9], [-5, 2, 7, 11]], bpm: 84 }, mangrove: { root: 48, scale: [0, 3, 5, 7, 10], ch: [[0, 7, 10, 15], [-4, 3, 8, 12], [-2, 5, 10, 14], [-5, 2, 7, 10]], bpm: 76 }, reef: { root: 53, scale: [0, 2, 4, 7, 9, 11], ch: [[0, 7, 11, 16], [-3, 4, 7, 12], [5, 9, 12, 16], [-5, 2, 7, 12]], bpm: 100 }, trench: { root: 43, scale: [0, 1, 5, 7, 8], ch: [[0, 7, 12, 13], [1, 8, 12, 17], [-4, 3, 8, 12], [-2, 5, 8, 13]], bpm: 62 } };
+import { Music } from './music.js';
 // The sound of the place itself. bed: how high the constant rush reaches and how loud it is. hum: a steady low note. every: seconds between the small sounds in `one`.
 const AMB = {
   kelp: { bed: [230, .12], every: [4, 9], one: s => s.swell(150, 420, 4.5, .12) },
@@ -15,23 +15,24 @@ const AMB = {
   trench: { bed: [95, .16], hum: [33, .045], every: [11, 24], one: s => s.call() },
 };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
+const MIX = .72;
 export class Sound {
   constructor() { this.vol = { music: .6, sfx: .8 }; this.pearl = 0; this.pt = 0; }
   start() {
     if (this.c) { this.c.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.c = new C(); this.master = c.createDynamicsCompressor(); this.master.connect(c.destination);
-    this.sfx = c.createGain(); this.mus = c.createGain(); this.sfx.connect(this.master); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 3200; this.mus.connect(this.lp); this.lp.connect(this.master);
+    this.sfx = c.createGain(); this.mus = c.createGain(); this.sfx.connect(this.master); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 5200; this.mus.connect(this.lp); this.lp.connect(this.master);
     const n = this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 2.4, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 2.6; } this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = this.rg = c.createGain(); rg.gain.value = .5; this.rev.connect(rg); rg.connect(this.master);
     const bed = c.createBufferSource(); bed.buffer = n; bed.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 240; const g = c.createGain(); g.gain.value = .11; this.bed = { f, g }; const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .09; lg.gain.value = 110; lfo.connect(lg); lg.connect(f.frequency); lfo.start(); bed.connect(f); f.connect(g); g.connect(this.sfx); bed.start();
     this.lfo = lg; this.amb = c.createGain(); this.amb.connect(this.sfx); this.sides = [-.8, -.35, .35, .8].map(v => { if (!c.createStereoPanner) return this.amb; const p = c.createStereoPanner(); p.pan.value = v; p.connect(this.amb); return p; });
     this.echo = c.createGain(); this.echo.gain.value = 0; this.sfx.connect(this.echo); this.echo.connect(this.rev); // a cave answers everything
-    const ho = this.ho = c.createOscillator(), h2 = c.createOscillator(), hg = this.hum = c.createGain(); this.h2 = h2; hg.gain.value = 0; ho.connect(hg); h2.connect(hg); hg.connect(this.amb); ho.start(); h2.start(); this.volume(); this.next = c.currentTime + .1; this.beat = 0;
+    const ho = this.ho = c.createOscillator(), h2 = c.createOscillator(), hg = this.hum = c.createGain(); this.h2 = h2; hg.gain.value = 0; ho.connect(hg); h2.connect(hg); hg.connect(this.amb); ho.start(); h2.start(); this.musWet = c.createGain(); this.musWet.connect(this.rev); this.music = new Music(c, this.mus, this.musWet, n); this.volume();
   }
-  volume() { if (this.c) { this.sfx.gain.value = this.vol.sfx; this.mus.gain.value = this.vol.music * .55; } }
+  volume() { if (this.c) { this.sfx.gain.value = this.vol.sfx; this.mus.gain.value = this.musWet.gain.value = this.vol.music * MIX; } }
 /** What the place does to the sound: above water the muffling lifts, a cave closes in and echoes, and salt water dulls it. */
   place(up, cave = 0, salt = 0) {
     if (!this.c || !this.bed || !this.id) return; const n = Math.round(cave * 4) / 4, key = this.id + up + n + (salt > .5); if (key === this.at) return; this.at = key; const A = AMB[this.id], t = this.c.currentTime, k = (p, v) => p.setTargetAtTime(v, t, .3), d = 1 - n * .35 - (salt > .5 ? .3 : 0);
-    k(this.lp.frequency, up ? 11000 : 3200 * d); k(this.bed.f.frequency, up ? 950 : A.bed[0] * d); k(this.bed.g.gain, up ? .1 : A.bed[1]); k(this.lfo.gain, up ? 110 : A.bed[0] * d * .4); k(this.rg.gain, .5 + n * .4); k(this.echo.gain, n * .22); k(this.hum.gain, A.hum && !up ? A.hum[1] : 0); if (A.hum) { this.ho.frequency.value = A.hum[0]; this.h2.frequency.value = A.hum[0] * 2.01; }
+    k(this.lp.frequency, up ? 14000 : 5200 * d); k(this.bed.f.frequency, up ? 950 : A.bed[0] * d); k(this.bed.g.gain, up ? .1 : A.bed[1]); k(this.lfo.gain, up ? 110 : A.bed[0] * d * .4); k(this.rg.gain, .5 + n * .4); k(this.echo.gain, n * .22); k(this.hum.gain, A.hum && !up ? A.hum[1] : 0); if (A.hum) { this.ho.frequency.value = A.hum[0]; this.h2.frequency.value = A.hum[0] * 2.01; }
   }
   // Small sounds for the background, each somewhere to one side.
   get side() { return this.sides[Math.floor(Math.random() * 4)]; }
@@ -73,14 +74,9 @@ export class Sound {
     })[k]?.();
   }
   update() {
-    const c = this.c; if (!c || !this.id || c.state !== 'running') return; const S = SONG[this.id], bpm = this.boss ? S.bpm * 1.55 : S.bpm, e = 30 / bpm; if (this.next < c.currentTime - 1) this.next = c.currentTime + .05;
+    const c = this.c; if (!c || !this.id || c.state !== 'running') return; this.music.play(this.id, this.boss); this.music.update();
     const A = AMB[this.id]; if (!this.boss && c.currentTime > (this.ambT || 0)) { if (this.ambT) A.one(this); this.ambT = c.currentTime + A.every[0] + Math.random() * (A.every[1] - A.every[0]); }
-    while (this.next < c.currentTime + .25) {
-      const b = this.beat++, at = this.next - c.currentTime, ch = S.ch[Math.floor(b / 16) % 4], o = this.mus; this.next += e;
-      if (b % 16 === 0) for (const n of ch) for (const d of [-.06, .06]) { const os = c.createOscillator(), g = c.createGain(), s = c.currentTime + at, L = e * 17; os.type = this.boss ? 'sawtooth' : 'triangle'; os.frequency.value = hz(S.root + n + d); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(this.boss ? .022 : .045, s + L * .3); g.gain.linearRampToValueAtTime(0, s + L); os.connect(g); g.connect(o); g.connect(this.rev); os.start(s); os.stop(s + L); }
-      if (b % 8 === 0 || (this.boss && b % 2 === 0)) this.tone(hz(S.root - 12 + ch[0]), hz(S.root - 12 + ch[0]), this.boss ? .22 : 1.1, this.boss ? .3 : .2, 'triangle', at, o);
-      if (Math.random() < (this.boss ? .55 : .42)) { const n = Math.random() < .5 ? ch[Math.floor(Math.random() * 4)] : S.scale[Math.floor(Math.random() * S.scale.length)]; this.tone(hz(S.root + 24 + n), hz(S.root + 24 + n), .55, .075, 'sine', at, o, .7); this.tone(hz(S.root + 36 + n), hz(S.root + 36 + n), .12, .025, 'triangle', at, o, .5); }
-      if (this.boss) { if (b % 4 === 0) this.tone(130, 38, .2, .5, 'sine', at, o); if (b % 8 === 4) this.hiss(1800, 900, .13, .09, .7, at); if (b % 2) this.hiss(7000, 6000, .04, .03, 1, at); }
-    }
   }
+  /** How hot things are, 0 to 1: the drums come in when somebody is after you. rage: the boss is on its last legs. */
+  mood(heat, rage) { const m = this.music; if (m) { m.heat += (heat - m.heat) * .02; m.rage = rage; } }
 }
