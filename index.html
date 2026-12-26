@@ -38,7 +38,7 @@
 <div id="fail" hidden><h2>This browser couldn't start the game</h2><p>Squidcrab needs WebGL 2. Turn on hardware acceleration in your browser settings, or try a current version of Chrome, Edge or Firefox. If you opened the file straight from disk, run <code>npm start</code> instead.</p></div>
 
 <section id="title" class="screen" hidden><h1>Squidcrab</h1><nav id="titlenav"></nav><p id="mode"></p></section>
-<section id="pause" class="screen panel" hidden><h2>Paused</h2><nav id="pausenav"></nav></section>
+<section id="pause" class="screen panel" hidden><header><h2>Paused</h2><time id="now"></time></header><nav id="pausenav"></nav></section>
 <section id="levels" class="screen panel wide" hidden><h2>Choose a dive</h2><div id="levelgrid"></div><div id="levelopts"></div><nav><button data-act="back">Back</button></nav></section>
 <section id="skills" class="screen panel wide" hidden><header><h2>Skills</h2><div class="purse"><span class="pearl"></span><b id="skillpearls">0</b></div></header><div id="skillgrid"></div><nav><button data-act="back">Back</button></nav></section>
 <section id="settings" class="screen panel" hidden><h2>Settings</h2><div id="setlist"></div><nav><button data-act="back">Back</button></nav></section>

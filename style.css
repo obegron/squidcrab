@@ -92,6 +92,7 @@ h1 { font-size: clamp(3.625rem, 12vw, 9.875rem); letter-spacing: -.01em; }
 .panel { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(31.25rem, 94vw); max-height: 94vh; overflow: auto; overscroll-behavior: contain; padding: clamp(1.125rem, 3vw, 2.125rem); border-radius: 1.375rem; background: rgb(4 34 43 / .95); box-shadow: 0 1.5rem 5rem rgb(0 12 16 / .6); }
 .panel.wide { width: min(75rem, 96vw); }
 .panel h2 { font-size: 2.375rem; }
+#now { font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #pausenav button, #winnav button { font-size: 1.375rem; }
 .row { font-size: 1.25rem; }
 .panel > nav { margin-top: 1.25rem; display: grid; gap: .375rem; justify-items: start; }
