@@ -80,6 +80,7 @@ export const HINTS = {
   glass: 'Something you can see through lives here. Watch for bubbles and a shadow on the sand',
   cleaner: 'The little blue fish heals the others. Catch it first', gulper: 'A gulper eel. Get out of the way when the mouth opens, then hit it while it is full',
   goblin: 'A goblin shark. The jaws reach further than you think. Step aside, then hit it while they hang out',
+  bottles: 'Somebody up there is throwing beer bottles in. Keep off the rings. Once a bottle has landed, jump into its bubbles and they carry you up',
   crayfish: 'Crayfish block from the front and shoot off backwards. Get behind them, drop on them, or wait until they have pinched',
   perch: 'Perch hunt in packs, but only one of them attacks at a time',
   pike: 'Pike wait among the reeds. When one turns to face you, get out of its line',

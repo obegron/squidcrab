@@ -20,7 +20,7 @@ const PAL = {
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
-const SPAN = ['belt', 'ice', 'rapids', 'roll', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin']; // these run from one s to another
+const SPAN = ['belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -347,11 +347,18 @@ const tarn = new Dive()
   .gap(56, 1, [['leaf', 5, 0, .4, 2.1], ['leaf', 11, -2.6, 1.4, 2], ['leaf', 16.6, .4, 2.4, 2], ['leaf', 22.4, 3, 3, 2], ['leaf', 28.4, .2, 3.4, 2.4], ['leaf', 34.4, -2.8, 3, 2], ['leaf', 40.2, 0, 2.4, 2], ['leaf', 46, 2.4, 1.8, 2], ['rock', 51.4, 0, 1.4, 2], air(5, 0, .4, 11, -2.6, 1.4, 3), air(11, -2.6, 1.4, 16.6, .4, 2.4, 3), air(16.6, .4, 2.4, 22.4, 3, 3, 3), air(22.4, 3, 3, 28.4, .2, 3.4, 3), air(28.4, .2, 3.4, 34.4, -2.8, 3, 3), air(34.4, -2.8, 3, 40.2, 0, 2.4, 3), air(40.2, 0, 2.4, 46, 2.4, 1.8, 3)]).check()
   .walk(34, 0, [['pike', 18, 7], ['crayfish', 13, -3], ...late(['perch', 20, -3], ['perch', 22, 3], ['pike', 25, -7]), trail(5, 30, 8), ...ledge(26, 6.4, 6.6)], 10).gate(26)
   .down(14)
-  .walk(46, 7, [['roll', 8, 42, [0, 4, -4, 2, -2]], trail(6, 18, 4, 4), trail(22, 32, 4, -4), trail(35, 44, 4, 1)], 9.5).check()
+  .walk(46, 7, [['hint', 0, 'bottles'], ['bottles', 8, 42, [0, 4, -4, 2, -2]], trail(6, 18, 4, 4), trail(22, 32, 4, -4), trail(35, 44, 4, 1)], 9.5).check()
   .gap(34, -3, [['rock', 5, -1, .2, 2.1], ['log', 11.6, 1, -.4, 5.6, 2.3, -14], ['move', 18.4, -2, -.8, 2.3, 0, 5, 0, 6], ['leaf', 24.6, 0, -1.4, 2.1], ['rock', 30, 0, -2.2, 2], air(5, -1, .2, 11.6, 1, -.4, 3), air(24.6, 0, -1.4, 30, 0, -2.2, 3)])
+  // Under the bathing place: crates that somebody left to cool, and more bottles on the way down.
+  .walk(28, 0, [['crayfish', 11, -3], ['crayfish', 15, 3], trail(4, 24, 6)]).check()
+  .up(11, [['rock', -10, 0, 1, 2.2, 'back'], ['vent', -10, 0, 1, 6.6], ['pearls', -10, 0, -10, 0, 4, 2.6, 7], ['leaf', -5, 2.6, 6.2, 2.1], ['leaf', -3.2, -2, 8.8, 2], air(-5, 2.6, 6.2, -3.2, -2, 8.8, 3)])
+  .walk(48, 1, [['bottles', 6, 45, [-3, 3, 0, 5, -5, 1]], trail(6, 16, 4, -4), ['pearls', 20, 0, 26, 0, 4, 5, 5], trail(30, 38, 4, 4), trail(40, 46, 3)], 9.5).check()
+  .gap(50, 2, [['rock', 5, 0, .4, 2.1, 'back'], ['rock', 11.4, -2.6, 1.8, 2, 'back'], ['log', 17.6, 0, 2.4, 5.6, 2.3, 16], ['rock', 24, 2.4, 3.4, 2, 'back'], ['move', 30, 0, 3.4, 2.3, 7, 0, .6, 6], ['leaf', 43, 0, 3, 2.2], air(5, 0, .4, 11.4, -2.6, 1.8, 3), air(11.4, -2.6, 1.8, 24, 2.4, 3.4, 5), air(30, 0, 3.6, 37, 0, 4.2, 4)]).check()
+  .walk(38, 0, [['perch', 14, -3], ['perch', 16, 3], ['pike', 21, 7], ...late(['pike', 24, -7], ['pike', 27, 7], ['crayfish', 20, 0]), trail(5, 32, 8), ['power', 33, 4, 1.2, 'shield']], 10).gate(28)
+  .down(10)
   .walk(38, -1, [['crayfish', 12, 0], ['perch', 20, -3], ['perch', 22, 3], ['perch', 24, 0], ['eka', 30, -7, -.5], ['want', 31, 6.6], trail(5, 34, 9), ['power', 27, 0, 1.2, 'magnet']], 10)
   .end({ id: 'tarn', name: 'Näckrossjön', blurb: 'A Swedish forest lake: brown water, white lilies, and something old among the reeds.', boss: 'pike', bossName: 'Gammelgäddan', after: 'fjord', litter: { bottle: 1, can: 1 }, pal: PAL.tarn, surface: 33, hills: .5, pitch: .22, seed: 419, arena: 23, unlock: null,
-    turns: [[60, 0], [70, 45], [80, -65], [80, 60], [80, -65], [80, 65], [80, -60], [80, 60], [80, -40]] });
+    turns: [[60, 0], [70, 45], [80, -65], [80, 60], [80, -65], [80, 65], [80, -60], [80, 60], [80, -55], [80, 40], [60, 0]] });
 
 // Under the pack ice. Slippery where it shines, dark blue where the seals have dug, and open water between the floes.
 const arctic = new Dive()

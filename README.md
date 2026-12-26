@@ -64,7 +64,7 @@ Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize 
 
 Between dives you walk around on a map: a small sea bed with a miniature of every dive. Lit stones lead to the dives that are open, and a tall light marks the next one. Friends you have helped move in there. Four treasures each need one particular hero, and nothing you need to go on is ever behind one. “Choose a dive” is still there as a list.
 
-Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
+Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. Somebody in a rowing boat throws beer bottles in: they fill up, sink, and for a few seconds the bubbles carry you up. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
 
 Some creatures live in one place only: the snail crab of the Mekong hides behind its shell, Mirror Lake has a fish you can see through, and not every clam in the Cold Trench is a clam. Lantern Reef has morays and a fish that heals the others, and on Deepwater Nine there are old mines to knock about and a robot that keeps watch. Part of the Mekong cave falls in behind you.
 
@@ -77,6 +77,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
 - `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
+- `src/bottle.js`: the beer bottles in Näckrossjön and the crates (`bottles`, and `rock` with `'back'`, in `src/levels.js`).
 - `src/events.js`: the lava, the bursting pipe and the boulders (`lava`, `pipe` and `roll` in `src/levels.js`).
 - `src/fjord.js`: Storfossen. The river has a sloping surface of its own (`River`), a current with things in it (`rapids`) and the waterfall (`Fall`).
 - `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
