@@ -37,11 +37,11 @@ export const SKILLS = {
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
   shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
-  river: { name: 'Live wire', text: 'Dash through enemies to shock them.' },
+  river: { name: 'Live wire', text: 'Dash through enemies to shock them, once each.' },
   mekong: { name: 'Queen’s barb', text: 'Dropping on an enemy hurts twice as much and refills some tide.' },
   reef: { name: 'Venom', text: 'The third hit of a combo poisons.' },
   delta: { name: 'Hippo hide', text: 'After a hit, nothing can hurt you for twice as long.' },
-  lake: { name: 'Silver scale', text: 'A dash keeps you safe for twice as long.' },
+  lake: { name: 'Silver scale', text: 'A dash keeps you safe for twice as long. Take a breath between them.' },
   hole: { name: 'Lusca’s breath', text: 'When you have run out of tide, it comes back twice as fast.' },
   rig: { name: 'Brass helmet', text: 'One more heart.' },
   fjord: { name: 'Wolffish tooth', text: 'The third hit of any combo cracks boulders and bites through armour.' },
@@ -71,7 +71,7 @@ export const HINTS = {
   move: '{move} to move, {look} to look around', jump: '{jump} to jump, and again in the water for a second kick',
   attack: '{attack} to attack. Dropping on soft enemies works too', special: '{special} for your special. {swap} changes hero',
   eat: 'Sepia eats pearls. Each one refills some tide and heals her a little, and you still keep it to spend',
-  bounce: 'Anemones bounce you. They never run out', dash: '{dash} to dash. Nothing can touch you while you do',
+  bounce: 'Anemones bounce you. They never run out', dash: '{dash} to dash. Nothing can touch you while you do, but a second one straight after won’t protect you',
   land: 'Only Skadi and Pavo can go ashore. The swimmers wait for you in the water', surf: 'Big waves sweep this beach. Jump them, or get up on a rock',
   sea: 'Back under water. {swap} brings the swimmers in again', stream: 'The river runs hard here. It carries you one way and fights you the other',
   chamber: 'A diver’s pressure chamber. It fills your hearts and tide, then opens the far hatch', jet: 'Burst pipes blow across the deck. Go when they stop for breath',
