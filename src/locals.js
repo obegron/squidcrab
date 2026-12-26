@@ -21,7 +21,7 @@ Object.assign(GEO, {
   rov() { return make.rov(); },
 });
 
-class Local extends Enemy {
+export class Local extends Enemy {
   constructor(game, o) { super(game, o); this.build?.(); }
   /** What every creature does first. False when there's nothing more to do this frame. */
   begin(dt) {
@@ -106,5 +106,5 @@ class Rov extends Local {
   }
 }
 
-const KINDS = { cleaner: Cleaner, moray: Moray, mine: Mine, rov: Rov };
+export const KINDS = { cleaner: Cleaner, moray: Moray, mine: Mine, rov: Rov };
 export const spawn = (game, o) => new (KINDS[o.kind] || Enemy)(game, o);

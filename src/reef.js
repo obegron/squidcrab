@@ -8,18 +8,18 @@ import { lerp, clamp, damp, smooth, noise3, wrapAngle } from './path.js';
 
 const C = c => new THREE.Color(c), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = V(), S = V(), T = V(), COL = C(0);
 const vc = (o = {}, a = {}) => std(0xffffff, { vertexColors: true, roughness: .4, side: 2, ...o }, a), set = (im, i, x, y, z, rx, ry, rz, k) => im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.setScalar(k)));
-const flat = (pts, c) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ShapeGeometry(s); g.rotateY(-Math.PI / 2); return paint(g, typeof c === 'function' ? c : () => c); };
+export const flat = (pts, c) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))), g = new THREE.ShapeGeometry(s); g.rotateY(-Math.PI / 2); return paint(g, typeof c === 'function' ? c : () => c); };
 /**
  * A fish from its outline, nose at +z .62, tail at -z. `h` half height, `w` half width, `deep` where it is tallest (0 nose, 1 tail),
  * `at(z, y, s)` the colour: z along the fish, y from -1 (belly) to 1 (back). Fins are flat outlines, [z, y].
  */
-function fish({ h, w, deep = .4, snout = .5, stem = .16, at, tail, fins = [], eye = .045, eyeAt = [.42, .1], n = 30, rad = 16 }) {
+export function fish({ h, w, deep = .4, snout = .5, stem = .16, at, tail, fins = [], eye = .045, eyeAt = [.42, .1], n = 30, rad = 16 }) {
   const pos = [], ix = [], col = [], t = new THREE.Color(); for (let i = 0; i <= n; i++) { const u = i / n, z = .62 - 1.14 * u, a = u < deep ? Math.pow(Math.sin(u / deep * Math.PI / 2), snout) : lerp(stem, 1, Math.pow(Math.cos((u - deep) / (1 - deep) * Math.PI / 2), 1.15)); for (let j = 0; j <= rad; j++) { const q = j / rad * 6.2832, y = Math.cos(q), x = Math.sin(q); pos.push(x * w * Math.pow(a, .8), y * h * a, z); t.copy(at(z, y, Math.abs(x))); col.push(t.r, t.g, t.b); } }
   for (let i = 0; i < n; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; ix.push(a, b, a + 1, b, b + 1, a + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); const L = [g, flat(...tail), ...fins.map(f => flat(...f))];
   if (eye) for (const q of [-1, 1]) { const e = ball(eye, 9, 7), k = w * .86; e.scale(.5, 1, 1); L.push(paint(e.clone().translate(q * k, h * eyeAt[1] * 2, eyeAt[0]), 0xf4f0e0), paint(e.scale(1.1, .62, .62).translate(q * (k + .004), h * eyeAt[1] * 2, eyeAt[0]), 0x060608)); } return merge(L.map(g => g.index ? g : g));
 }
-const forked = (c, y = .3, z = -.95) => [[[-.46, 0], [z, y], [-.72, 0], [z, -y]], c], round = (c, y = .2) => [[[-.44, .06], [-.6, y], [-.82, y * .8], [-.88, 0], [-.82, -y * .8], [-.6, -y], [-.44, -.06]], c];
+export const forked = (c, y = .3, z = -.95) => [[[-.46, 0], [z, y], [-.72, 0], [z, -y]], c]; export const round = (c, y = .2) => [[[-.44, .06], [-.6, y], [-.82, y * .8], [-.88, 0], [-.82, -y * .8], [-.6, -y], [-.44, -.06]], c];
 const K = { orange: C(0xff7414), white: C(0xfff8f0), black: C(0x0c0a0c), blue: C(0x1438f0), sun: C(0xffd21c), teal: C(0x18b0a8), pink: C(0xf0609a), coral: C(0xff6a4a), lilac: C(0xc058d8), silver: C(0xd8e4ea), steel: C(0x2a5a78) };
 const band = (z, a, b) => z > a && z < b;
 const MODEL = {

@@ -8,7 +8,7 @@ import { ball, cap } from './heroes.js';
 import { RAZOR, TALL, holesMesh } from './drift.js';
 
 /** How often each kind makes itself heard, in seconds. */
-const SPEAK = { moray: 2.6, mine: 1.5, rov: 1.7, glass: 1.4, hermit: 1.8, mimic: 2.8, cleaner: 1.9, scuttler: 1.6 };
+const SPEAK = { moray: 2.6, mine: 1.5, rov: 1.7, glass: 1.4, hermit: 1.8, mimic: 2.8, cleaner: 1.9, scuttler: 1.6, gulper: 3.1, goblin: 2.4 };
 const cache = {}, T = V(), D = V();
 export function spikes(n, r, len, w, tip = 0xffffff, base = 0x222222, jit = .3) { const L = []; for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996, l = len * (1 - jit + Math.abs(noise3(i * 1.7, 2, 3)) * jit * 2), c = new THREE.ConeGeometry(w, l, 6); c.translate(0, l / 2, 0); paint(c, base, tip); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(Math.cos(a) * q, y, Math.sin(a) * q))); c.translate(Math.cos(a) * q * r * .95, y * r * .95, Math.sin(a) * q * r * .95); L.push(c); } return merge(L); }
 export const GEO = {

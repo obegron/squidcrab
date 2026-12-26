@@ -5,7 +5,7 @@ import { Path, roofY } from '../src/path.js';
 import { solve, platforms, reach } from './solve.mjs';
 import { FRIENDS, SCENES } from '../src/story.js';
 
-let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass'];
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'spider', 'leopard'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin'];
 for (const def of LEVELS) {
   const path = new Path(def), ys = def.floor.map(f => f[1]), jobs = solve(path), foes = def.items.filter(i => FOES.includes(i[0]));
   console.log(`${def.name}: ${path.len} m long, ${(Math.max(...ys) - Math.min(...ys)).toFixed(0)} m between lowest and highest ground, ${jobs.length} crossings`);
