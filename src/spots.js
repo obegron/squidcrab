@@ -4,8 +4,8 @@ import { smooth, noise3 } from './path.js';
 export const REACH = 82; // metres from the middle to the edge
 /** One place for every dive: metres east and south of the middle. `road` is where the road there comes from; without it, that is the dive that opens this one. */
 export const SPOTS = {
-  kelp: { x: 0, z: 60, tint: 0xb8a860 }, shore: { x: -34, z: 53, tint: 0xf4dca8 }, mangrove: { x: 31, z: 44, tint: 0x8a7a48 }, river: { x: 58, z: 14, tint: 0x9a6a30 }, reef: { x: 6, z: 18, tint: 0xf0c8b0 }, lake: { x: -26, z: 22, tint: 0x9ac0a8 },
-  fjord: { x: 32, z: -11, tint: 0x7a8a78 }, mekong: { x: 62, z: -21, tint: 0xa8804c }, trawler: { x: 14, z: -36, tint: 0x8a9a9a }, tarn: { x: 46, z: -50, tint: 0x8a6430 }, arctic: { x: 9, z: -67, tint: 0xe8f6ff }, rig: { x: -36, z: -8, tint: 0x9a8a68 }, hole: { x: -64, z: 5, tint: 0x4a8ac0 }, trench: { x: -43, z: -46, tint: 0x3a4058, road: 'rig' },
+  kelp: { x: 0, z: 60, tint: 0xb8a860 }, shore: { x: -34, z: 53, tint: 0xf4dca8 }, mangrove: { x: 32, z: 46, tint: 0x8a7a48 }, river: { x: 62, z: 12, tint: 0x9a6a30 }, reef: { x: 6, z: 18, tint: 0xf0c8b0 }, lake: { x: -26, z: 22, tint: 0x9ac0a8 },
+  fjord: { x: 32, z: -11, tint: 0x7a8a78 }, mekong: { x: 62, z: -21, tint: 0xa8804c }, trawler: { x: 14, z: -36, tint: 0x8a9a9a }, delta: { x: 34, z: 18, tint: 0xd8a860 }, tarn: { x: 46, z: -50, tint: 0x8a6430 }, arctic: { x: 9, z: -67, tint: 0xe8f6ff }, rig: { x: -36, z: -8, tint: 0x9a8a68 }, hole: { x: -64, z: 5, tint: 0x4a8ac0 }, trench: { x: -43, z: -46, tint: 0x3a4058, road: 'rig' },
 };
 /** Four things only one hero each can get at. They hold pearls and nothing you need, so nobody is ever stuck. */
 export const TREASURES = [{ hero: 'crab', x: -58, z: 28 }, { hero: 'mantis', x: 57, z: 42 }, { hero: 'puffer', x: -10, z: -13 }, { hero: 'cuttle', x: -68, z: -20 }];

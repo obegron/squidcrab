@@ -158,10 +158,7 @@ export class Pit extends World {
     const { d, hx, hz, hr } = l, n = Math.round(hr * 13), im = l.weed = new THREE.InstancedMesh(make.glow(1 + d % 3), vc({ emissive: 0x2fd8ff, emissiveIntensity: d > 220 ? .85 : .35 }, { sway: 'soft', glowN: 1 }), n); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + this.r() * .1, q = hr + out + this.r() * .6; im.setMatrixAt(i, M.compose(T.set(hx + Math.cos(a) * q, 0, hz + Math.sin(a) * q), Q.setFromEuler(E.set(0, this.r() * 6, 0)), S.setScalar(.4 + this.r() * .5))); } im.position.y = -d; im.castShadow = false; this.slab(d).add(im);
   }
   /** Most of the hole is out of sight when you start. Draw all of it once while the loading screen is up, or it would stutter on the way down. */
-  warm(gfx) {
-    const was = []; gfx.scene.traverse(o => { if (!o.isLight) was.push([o, o.visible, o.frustumCulled]); }); const all = k => { for (const [o] of was) { o.visible = true; o.frustumCulled = false; } for (const q of this.swaps) { q.me.material = q[k]; } gfx.render(0, 0); };
-    all('ghost'); all('solid'); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; }
-  }
+  warm(gfx) { const all = k => () => { for (const q of this.swaps) q.me.material = q[k]; }; gfx.warm(all('ghost'), all('solid')); }
   /** What you have sunk past would hide you from the lens above, so it melts away, and comes back if you do. */
   fades(me, y) { const solid = me.material, ghost = solid.clone(); ghost.alphaHash = true; ghost.onBeforeCompile = solid.onBeforeCompile; ghost.customProgramCacheKey = solid.customProgramCacheKey; this.swaps.push({ me, y, solid, ghost }); }
   mast(L, W) { const L0 = [paint(new THREE.CylinderGeometry(W * .46, W * .5, L, 18, 1).rotateX(Math.PI / 2), 0x5a3a20, 0x94683c)]; for (let z = -L / 2 + 2; z < L / 2; z += 2.6) L0.push(paint(new THREE.TorusGeometry(W * .5, .09, 6, 20).translate(0, 0, z), 0x2e3438)); for (const q of [-1, 1]) L0.push(paint(tube([V(q * W * .3, -.2, -L * .3), V(q * W * 1.1, -2.6, -L * .1), V(q * W * .5, -1.4, L * .12), V(q * W * .3, -.2, L * .3)], .06, .06, 30, 5), 0xb09a6a)); return merge(L0).translate(0, -W * .46, 0); }

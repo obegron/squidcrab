@@ -88,7 +88,8 @@ export class Path {
     let h0 = 0; const flat = (this.len - n.s < this.R ? .25 : 1) * (1 - .9 * this.tight(n.s));
     e > 0 && (h0 = noise3(x * .16, 7, z * .16) * 2.6 * smooth(.5, 5, e));
     let h = h0 + base + (a < w + 8 ? this.hill(x, z, n.s) * (1 - smooth(w, w + 8, a)) : 0) + (fbm(x * .11, 1.7, z * .11, 3) * .55 + noise3(x * .5, 4, z * .5) * .07) * flat;
-    if (e > 0 && this.def.open) h += smooth(0, 4.5, e) * 6.6 + e * .07 + fbm(x * .06, 9, z * .06, 3) * 2.4 * smooth(3, 9, e) + smooth(24, 42, e) * 10; // a bank too high to climb, then open forest floor
+    if (e > 0 && this.def.plain !== undefined) h = lerp(h, Math.max(base + 3.6, this.def.plain) + noise3(x * .05, 9, z * .05) * 1.5 + noise3(x * .16, 7, z * .16) * .4 + smooth(26, 44, e) * 5, smooth(0, 4.2, e)); // one level plain, and the path is cut into it
+    else if (e > 0 && this.def.open) h += smooth(0, 4.5, e) * 6.6 + e * .07 + fbm(x * .06, 9, z * .06, 3) * 2.4 * smooth(3, 9, e) + smooth(24, 42, e) * 10; // a bank too high to climb, then open forest floor
     else if (e > 0) h += smooth(0, 5, e) * 8.5 + e * .55 + Math.abs(fbm(x * .07, 9, z * .07, 4)) * 15 * smooth(1, 9, e);
     if (this.def.shore && !this.def.wild && !this.def.ship) { // on land the sea side falls away to the water; the land side keeps a bank of dunes
       const S = this.def.surface, dry = smooth(S - 1.5, S + 1.2, base); if (dry > 0) {

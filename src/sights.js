@@ -6,7 +6,7 @@ import { clamp, lerp } from './path.js';
 
 const T = V(), sm = t => t * t * (3 - 2 * t), WAIT = () => 150 + Math.random() * 210;
 /** Seas shallow enough, and with open water above, for anything to come down from the top. */
-const SEAS = ['kelp', 'shore', 'mangrove', 'river', 'reef', 'lake', 'tarn'];
+const SEAS = ['kelp', 'shore', 'mangrove', 'river', 'reef', 'lake', 'tarn', 'delta'];
 
 /** A spoon lure: a dished bit of metal, a red bead and three barbs. Hangs from its ring at the origin. */
 function lure() {

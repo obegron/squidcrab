@@ -345,6 +345,10 @@ export class Gfx {
   lens() { const up = this.air && this.cam.position.y > U.uSurf.value ? 1 : 0; if (up === U.uUp.value) return up; U.uUp.value = up; this.scene.environment = up ? this.envAir : this.env; const h = up ? this.dryHemi : this.wetHemi; this.hemi.color.copy(h[0]); this.hemi.groundColor.copy(h[1]); return up; }
   /** One or two frames of stark ink-and-paper, thrown up at the instant of a heavy hit. */
   impactFrame(at, t = .055) { if (!this.flashes) return; const p = at.clone().project(this.cam); this.final.uniforms.uC.value.set(p.x * .5 + .5, p.y * .5 + .5); this.impact = t; }
+  /** Draw everything once while the loading screen is up, seen or not. Otherwise the first glimpse of each new thing stutters. */
+  warm(...looks) {
+    const was = []; this.scene.traverse(o => { if (!o.isLight) was.push([o, o.visible, o.frustumCulled]); }); for (const [o] of was) { o.visible = true; o.frustumCulled = false; } for (const f of looks.length ? looks : [() => { }]) { f(); this.render(0, 0); } for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; }
+  }
   render(dt, raw) {
     this.lens();
     U.uTime.value += dt; this.impact -= raw; this.hurt = damp(this.hurt, 0, 4, raw); this.shake = damp(this.shake, 0, 7, raw); this.fade = damp(this.fade, this.fadeTo, 7, raw);

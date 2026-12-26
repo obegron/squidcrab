@@ -37,15 +37,16 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 | 3 | Mangrove Roots | Mudjaw | Kelp Forest |
 | 4 | The Drowned Forest | Poraquê | Mangrove Roots |
 | 5 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
-| 6 | Storfossen | Old Steinbit | The Drowned Forest |
-| 7 | The Trawler | Gudrun | Storfossen |
-| 8 | Näckrossjön | Gammelgäddan | Storfossen |
-| 9 | Under the Ice | Leonora | Näckrossjön |
-| 10 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 11 | Mirror Lake | Old Silver | Lantern Reef |
-| 12 | The Blue Hole | Lusca | Mirror Lake |
-| 13 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 14 | The Cold Trench | Anglermaw | All the others |
+| 6 | The Okavango | Mma Kubu | The Drowned Forest |
+| 7 | Storfossen | Old Steinbit | The Drowned Forest |
+| 8 | The Trawler | Gudrun | Storfossen |
+| 9 | Näckrossjön | Gammelgäddan | Storfossen |
+| 10 | Under the Ice | Leonora | Näckrossjön |
+| 11 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 12 | Mirror Lake | Old Silver | Lantern Reef |
+| 13 | The Blue Hole | Lusca | Mirror Lake |
+| 14 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 15 | The Cold Trench | Anglermaw | All the others |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. The Blue Hole has no path at all: you step off the rim and sink 660 metres, steering between ledges, stone columns and sharks and through the decks of a wreck, and a clam wakes as you pass it. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
@@ -56,6 +57,8 @@ Lantern Reef and the Mekong Caves each have an empty shell you can walk into and
 There is more than one way along. Where a cliff drops away you can often stay up on a road of leaves instead. Cracked boulders open to Skadi's slam or a full punch from Pavo, and some ledges are so high that only Fugu can float up to them. None of it is needed to finish a dive, but moon shells hide there.
 
 The ground has a say too. Near the end of the Cold Trench lava wells up and hardens into a staircase, on Deepwater Nine a pipe bursts and falls into a bridge, and in Kelp Forest, the Mekong Caves and Mirror Lake boulders come rolling down a slope. Step aside, jump them, or smash them. In the Drowned Forest you ride a raft of logs down a hundred metres of river, and early in the Cold Trench a lamp comes looking for you: stay in the shadow of the rocks. Storfossen is a Norwegian river that washes you along its bed, past stones you can shelter behind and salmon on their way up, and then over a waterfall into the fjord. On the Trawler you are caught in the net, hauled on board, and have to get out through the fish factory: conveyor belts, cutting blades, presses and ice.
+
+The Okavango is a plain in flood. Gnus gallop over it, and you see the legs: a red line shows where they will come down, and the grass between the lines is safe. Zebras, impalas and giraffes come down to drink, an elephant's trunk lifts you when it does, and the mounds in the mud are sleeping lungfish that throw you off. In the Drowned Forest it is fruit season: soft fruit refills tide, Brazil nut pods hold pearls, and the tambaqui want both.
 
 Once in a long while something comes down from above: a fishing lure, or a bird after a fish.
 
@@ -73,7 +76,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the fourteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the fifteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
@@ -87,6 +90,8 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/reef.js`: who lives on Lantern Reef. Every fish there is an outline and a colour rule in `MODEL`. `sc.world.whale()` calls the whale shark.
 - `src/chart.js`, `src/spots.js`: the map you walk on, and where everything lies on it.
 - `src/deep.js`, `src/tarn.js`, `src/arctic.js`: the creatures of the Cold Trench, and everything in the Swedish lake and under the ice, bosses included.
+- `src/delta.js`: the Okavango. The herd (`Runner`, `Herd`), the elephant (`Trunk`), the drinkers (`Sip`), the lungfish (`burrow`), its fish and its boss.
+- `src/fruit.js`: fruit, nuts and the fish that eat them (`fruit` in the level data).
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.

@@ -15,13 +15,14 @@ const PAL = {
   trawler: { ink: .2, deep: 0x052a36, mid: 0x1f6a74, glow: 0xb4dcd8, sun: 0xffd9a8, sunI: 2.8, amb: .9, fog: .0135, sandA: 0xa8a490, sandB: 0x6c6c60, rock: 0x6a7076, moss: 0x5a6a48, sunDir: [-.55, .7, -.35], sunSeen: [-.55, .24, -.8], rays: .7, caustic: .8, web: [.9, .5], skyA: 0x2c6ca8, skyB: 0xd8e2e6 },
   tarn: { ink: .18, deep: 0x1a0f06, mid: 0x8a5a1e, glow: 0xf4d490, sun: 0xffe6b4, sunI: 3, amb: 1, fog: .0135, sandA: 0x9a7a4c, sandB: 0x4e3a22, rock: 0x7c7872, moss: 0x5e6a2a, sunDir: [.42, 1, -.4], sunSeen: [.4, .4, -1], rays: 1, caustic: 1.1, web: [.85, .55] },
   arctic: { ink: .22, deep: 0x04263e, mid: 0x2f8ab4, glow: 0xbfe8f8, sun: 0xffeedd, sunI: 2.1, amb: .85, fog: .012, sandA: 0x8298a4, sandB: 0x465c6a, rock: 0xa4c8dc, moss: 0xe8f6fc, sunDir: [-.4, 1, -.45], sunSeen: [-.42, .34, -1], rays: 1, caustic: .8, web: [.7, .5] },
+  delta: { ink: .2, deep: 0x123a34, mid: 0x5aa07a, glow: 0xfbeaa8, sun: 0xffeccb, sunI: 3, amb: 1.05, fog: .0125, sandA: 0xc8905a, sandB: 0x7c4c2c, rock: 0x9a6248, moss: 0x7c8a40, sunDir: [-.45, 1, .3], sunSeen: [-.4, .5, 1], rays: 1, caustic: 1.2, web: [.9, .6] },
   hole: { ink: .3, deep: 0x02245a, mid: 0x1583c4, glow: 0xb8ecfa, sun: 0xfff2d8, sunI: 2.9, amb: .95, fog: .0098, sandA: 0xe0cda2, sandB: 0xb09a74, rock: 0xc0ae92, moss: 0x7c6a62, sunDir: [.22, 1, .3], sunSeen: [.3, .5, 1], rays: 1, caustic: 1.1, web: [1.1, .5], far: 1 },
   trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
 
 const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
-const SPAN = ['belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin']; // these run from one s to another
+const SPAN = ['belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin', 'herd', 'fruit']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -184,9 +185,9 @@ const shore = new Dive()
 const river = new Dive()
   .walk(46, 1, [trail(6, 20, 6), ['stream', 10, 40, 2.6], ['hint', 9, 'stream'], ['piranha', 28, 3], ['piranha', 31, -3], trail(26, 42, 6)])
   .gap(24, 2, [['leaf', 5, 0, .6, 2.2], ['leaf', 10.4, 2.5, 1.4, 2], ['log', 16, 0, 1.8, 5, 2.3, -20], ['leaf', 21, 0, 2, 1.8], air(5, 0, .6, 21, 0, 2, 7)]).check()
-  .walk(30, 2, [['want', 25, 6.4], ...foes('scuttler', [11, -3], [13, 3]), ['jelly', 19, 0], trail(5, 26, 7), ['log', 20, -5.4, 2.2, 5, 2.4, 0], ['power', 20, -5.4, 3.4, 'shield']])
+  .walk(30, 2, [['want', 25, 6.4], ...foes('scuttler', [11, -3], [13, 3]), ['fruit', 4, 27], ['jelly', 19, 0], trail(5, 26, 7), ['log', 20, -5.4, 2.2, 5, 2.4, 0], ['power', 20, -5.4, 3.4, 'shield']])
   .up(10, [['root', -14, 4, -.2, -8, 3.4, 3.2, .6, .9], ['knot', -6.6, 3, 3.4, 1.9], ['leaf', -4, -1, 5.2, 2], ['leaf', -7, -4.4, 6.8, 2], ['log', -3.4, -4.6, 8.4, 4, 2.2, 90], air(-13, 4, .8, -8, 3.4, 3.4, 4), air(-6.6, 3, 3.4, -4, -1, 5.2, 3), air(-4, -1, 5.2, -7, -4.4, 6.8, 3)])
-  .walk(24, 0, [...foes('piranha', [11, 3], [13, -3], [16, 0]), trail(4, 20, 6)]).check()
+  .walk(34, 0, [['fruit', 3, 31], ...foes('piranha', [11, 3], [13, -3], [26, 0]), trail(4, 30, 8)]).check()
   .gap(40, -5, [['log', 5, 0, .3, 5.4, 2.3, 10], ['leaf', 11.4, 2, .6, 2.1], ['move', 16.6, -3, 0, 2.2, 0, 6, 0, 6], ['knot', 22.4, 0, -.8, 2], ['root', 23.4, .4, -.9, 33, 1.6, -3, 1.6, .9], ['knot', 34.4, 1.8, -3, 1.9], ['leaf', 21.6, -6, 1, 1.6], ['moon', 21.6, -6, 2.2], air(5, 0, .4, 16, 0, .4, 5), air(25, .5, .2, 32, 1.4, -1.6, 5)]).check()
   .walk(48, 0, [['stream', 8, 42, -3], ...foes('piranha', [16, 4], [19, -4]), ['spitter', 27, 0], ['scuttler', 32, 3], ['scuttler', 34, -3], trail(6, 42, 11), ['knot', 24, 6, 2.2, 1.8], ['power', 24, 6, 3.4, 'rush']], 10)
   .up(8, [['log', -10, 0, 1.8, 5, 2.4, 90], ['leaf', -5.8, 2.6, 3.6, 2], ['leaf', -3, -1.4, 5.4, 2], air(-10, 0, 1.8, -3, -1.4, 5.4, 6)])
@@ -195,7 +196,7 @@ const river = new Dive()
   .walk(9, 0).down(11).check()
   .walk(34, -2, [...foes('piranha', [12, -3], [14, 3], [17, 0], [20, 4]), ...late(['piranha', 16, 5], ['piranha', 16, -5], ['spitter', 29, 3], ['spitter', 29, -3]), trail(5, 30, 8), ['power', 26, 0, 1.2, 'fury'], ['hint', -8, 'road'], ...road([5, -2, 11.6], [11.5, 1.5, 12.4], [18, -1.5, 13.2], [24.5, 1.5, 13.4], [30.5, 0, 12.8]), ['moon', 24.5, 1.5, 14.6]], 10).gate(25)
   .gap(104, -2, [['raft', 3.2, 0, .1, 2.6, 97.4, 0, -2, [['hop', 18], ['snag', 30, 1], ['hop', 41], ['duck', 52], ['snag', 63, -1], ['hop', 74], ['duck', 84]]], air(25.5, 1.8, -.4, 30.5, .8, -.5, 3), air(48, -2.3, -.9, 52, -2, -1, 3), air(69, 2.3, -1.3, 73, 2.1, -1.4, 3), air(82, .8, -1.6, 85, .4, -1.7, 2)]).check()
-  .walk(26, 0, [['urchin', 12, 3], ['urchin', 15, -3], ['jelly', 20, 0], ['want', 7, -6.4], trail(4, 22, 6)])
+  .walk(36, 0, [['fruit', 3, 24], ['urchin', 12, 3], ['urchin', 16, -3], ['jelly', 24, 0], ['want', 7, -6.4], trail(4, 22, 6)])
   .up(13, [['log', -14, -2, 1.7, 5, 2.4, 80], ['leaf', -9.6, 2.4, 3.4, 2], ['leaf', -5.2, -.6, 5.2, 2], ['knot', -7.6, -4.6, 6.8, 1.9], ['root', -7, -3.4, 6.7, -5, 3.6, 8.8, .6, .85], ['knot', -4.2, 5, 9, 1.9], ['leaf', -2.8, .8, 10.8, 2], air(-14, -2, 1.7, -9.6, 2.4, 3.4, 3), air(-9.6, 2.4, 3.4, -5.2, -.6, 5.2, 3), air(-6.8, -2.4, 7.4, -5.2, 3, 9, 4)])
   .walk(20, 0, [['spitter', 13, 0], ['piranha', 11, -4], trail(4, 17, 5)]).check()
   .down(6)
@@ -382,6 +383,30 @@ const arctic = new Dive()
   .end({ id: 'arctic', name: 'Under the Ice', blurb: 'Pack ice, playful seals, and penguins who really shouldn’t be here.', boss: 'leopard', bossName: 'Leonora', after: 'tarn', litter: { bag: 1 }, pal: PAL.arctic, surface: 36, hills: .7, pitch: .2, seed: 523, arena: 23, unlock: null,
     turns: [[60, 0], [70, -45], [80, 65], [80, -60], [80, 65], [80, -65], [80, 60], [80, -60], [80, 60], [80, -40]] });
 
+// The Okavango in flood: a shallow plain that the gnus cross, and between the plains the deep channels where the hippos walk.
+const delta = new Dive()
+  .walk(44, 1, [trail(6, 20, 6), ['sip', 17, 6.4, 'zebra'], ['sip', 21, 8, 'zebra'], ['sip', 15, -8.4, 'impala'], ['hint', 24, 'lung'], ['scuttler', 28, 1], trail(26, 36, 4)], 9.5)
+  .up(5, [['bounce', -4, 0, 17], ['pearls', -4, 0, -4, 0, 4, 3, 7]])
+  .walk(26, 0, [['tiger', 13, 3], ['tiger', 16, -3], trail(4, 22, 6), ['sip', 8, 7.6, 'impala']], 9.5).check()
+  .walk(54, 0, [['herd', 5, 49], trail(8, 16, 3, -4), trail(20, 30, 4, 4), trail(34, 46, 5, -2), ['power', 27, -6, 1.2, 'shield']], 10).check()
+  .down(13)
+  .walk(50, -1, [['barbel', 15, 0], ['barbel', 26, -4], ['want', 32, 6.8], ['tiger', 35, 3], ['tiger', 37, -3], trail(5, 46, 11), ['power', 42, 4, 1.2, 'heart']], 10).gate(38).check()
+  .gap(48, 5, [['leaf', 5, 0, .4, 2.2], ['leaf', 11, 2.6, 1.4, 2.1], ['rock', 17, 0, 2.4, 2.1], ['move', 23.4, -2, 2.6, 2.3, 7.4, 2, 1, 6.5], ['leaf', 37, 0, 4, 2.2], ['leaf', 43, -2, 4.6, 2.1], ['leaf', 17, 7, 4.2, 1.7], ['moon', 17, 7, 5.4], air(5, 0, .4, 11, 2.6, 1.4, 3), air(11, 2.6, 1.4, 17, 0, 2.4, 3), air(24, -2, 3, 31, 0, 4, 4), air(37, 0, 4, 43, -2, 4.6, 3)]).check()
+  .walk(44, 0, [['scuttler', 11, -3], ['scuttler', 13, 3], ...crack(19, -5.6), trail(5, 30, 8), ['sip', 22, 8, 'giraffe'], ['sip', 10, -8.6, 'zebra']], 9.5)
+  .up(9, [['rock', -9.6, 0, 1, 2.3], ['vent', -9.6, 0, 1, 7.4, 'trunk'], ['pearls', -9.6, 0, -9.6, 0, 4, 3, 8], ['leaf', -4.4, -2.6, 7.2, 2.1], air(-9.6, 0, 7.4, -4.4, -2.6, 7.2, 2)])
+  .walk(22, 0, [['tiger', 12, 0], trail(3, 18, 5), ['power', 16, 5, 1.2, 'rush']], 9.5).check()
+  .walk(66, 0, [['herd', 5, 62], ['want', 33, -6.8], trail(8, 16, 3, 4), trail(22, 32, 4, -4), trail(38, 48, 4, 4), trail(52, 62, 4), ['scuttler', 25, 3], ['scuttler', 41, -3], ['power', 47, 6, 1.2, 'heart']], 10).check()
+  .down(9)
+  .walk(40, -2, [['barbel', 14, 3], ['barbel', 22, -3], ...ledge(30, 6.6, 6.6), trail(5, 36, 9), ['sip', 26, -9, 'gnu']], 10)
+  .gap(40, 4, [['leaf', 5, 0, .4, 2.2], ['log', 11.6, 0, 1, 5.6, 2.3, 14], ['leaf', 18, -2.4, 2, 2.1], ['leaf', 24, .6, 2.8, 2.1], ['rock', 30, 0, 3.4, 2.1], ['leaf', 35.6, 0, 3.8, 2], air(5, 0, .4, 11.6, 0, 1, 3), air(11.6, 0, 1, 24, .6, 2.8, 5), air(30, 0, 3.4, 35.6, 0, 3.8, 3)]).check()
+  .walk(40, 0, [['tiger', 13, -4], ['tiger', 15, 4], ['barbel', 22, 0], ...late(['tiger', 20, -4], ['tiger', 22, 4], ['barbel', 27, 0]), trail(5, 34, 9), ['power', 34, 4, 1.2, 'shield'], ['sip', 30, -8.8, 'zebra'], ['sip', 33, -8, 'zebra']], 10).gate(32).check()
+  .up(7, [['bounce', -4.4, 0, 20], ['pearls', -4.4, 0, -4.4, 0, 4, 3, 9]])
+  .walk(50, 0, [['herd', 4, 46], ['tiger', 24, 0], trail(6, 44, 11), ['power', 22, 6, 1.2, 'magnet']], 10).check()
+  .down(8)
+  .walk(34, 0, [['barbel', 13, -3], ['want', 22, 6.6], ['sip', 18, -8.4, 'giraffe'], ['sip', 26, 8.4, 'gnu'], trail(5, 30, 8)], 10)
+  .end({ id: 'delta', name: 'The Okavango', blurb: 'Half the year this is grass. Mind the hooves, and don’t wake anybody in the mud.', boss: 'hippo', bossName: 'Mma Kubu', after: 'river', litter: { cap: 1 }, pal: PAL.delta, surface: 14, plain: 4.4, open: true, hills: .35, pitch: .2, seed: 733, arena: 23, unlock: null,
+    turns: [[60, 0], [70, 50], [80, -65], [80, 60], [80, -60], [80, 65], [80, -60], [80, 55], [60, 0]] });
+
 /** Straight down. Items are [kind, metres deep, degrees round the wall, ...]; src/shaft.js knows how wide the hole is and how fast you sink, and src/pit.js builds it. A plate is a crust right across, with one hole in it: [plate, depth, x, z, size]. */
 const strand = (d0, x0, z0, d1, x1, z1, n = 5) => ['strand', d0, x0, z0, d1, x1, z1, n];
 const plates = (...L) => L.flatMap(([d, x, z, r], i) => [['plate', d, x, z, r], ...(i ? [strand(L[i - 1][0] + 2.5, L[i - 1][1], L[i - 1][2], d - .5, x, z)] : [])]);
@@ -408,6 +433,6 @@ const hole = { id: 'hole', pit: true, name: 'The Blue Hole', blurb: 'There is no
     ['hint', 548, 'fall'], ...plates([560, 4, 0, 4.4], [572, -1, 4, 4.2], [584, -4, -2, 4.2], [596, 2, -4, 4.4]), ['rocks', 554, 598], strand(544, -3, 0, 559, 4, 0, 6), ['moon', 578, 200, 10.5],
     ['check', 610, 90, 4.6], ['home', 610, 90], ['power', 610, 66, 1.2, 'heart'], ['power', 610, 116, 1.2, 'heart'], ['power', 620, 270, 3, 'fury'], ['helix', 616, 644, 16, 6, 270, 760]] };
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, tarn, arctic, reef, lake, hole, rig, trench];
+export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, trench];
 /** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);
