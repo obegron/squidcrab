@@ -62,6 +62,8 @@ Beating a boss doesn't end the dive. You can stay, go back to any clam from the 
 
 Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when all the other bosses are beaten, and the story ends when Anglermaw is too. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
 
+Between dives you walk around on a map: a small sea bed with a miniature of every dive. Lit stones lead to the dives that are open, and a tall light marks the next one. Friends you have helped move in there. Four treasures each need one particular hero, and nothing you need to go on is ever behind one. “Choose a dive” is still there as a list.
+
 Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
 
 Some creatures live in one place only: the snail crab of the Mekong hides behind its shell, Mirror Lake has a fish you can see through, and not every clam in the Cold Trench is a clam. Lantern Reef has morays and a fish that heals the others, and on Deepwater Nine there are old mines to knock about and a robot that keeps watch. Part of the Mekong cave falls in behind you.
@@ -80,6 +82,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
 - `src/ruins.js`: the temple in the Mekong Caves. Galleries are `ruin` in the level data, towers are the `towers` list, and gateways and railings are listed in the file.
 - `src/reef.js`: who lives on Lantern Reef. Every fish there is an outline and a colour rule in `MODEL`. `sc.world.whale()` calls the whale shark.
+- `src/chart.js`, `src/spots.js`: the map you walk on, and where everything lies on it.
 - `src/deep.js`, `src/tarn.js`, `src/arctic.js`: the creatures of the Cold Trench, and everything in the Swedish lake and under the ice, bosses included.
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).

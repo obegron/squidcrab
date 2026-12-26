@@ -36,7 +36,7 @@ function apsara(pose = 0) {
 }
 
 /** A tower shaped like a lotus bud, 13.5 tall and 2.6 from the middle to each side. `left` is how much of it still stands. */
-function tower(seed, left = 1) {
+export function tower(seed, left = 1) {
   const r = rng(seed * 77 + 5), L = [], T = [[2.6, 0, .5], [2.4, .5, .45], [2.2, .95, .4]].map(([a, y, h]) => loft([[a, y - (y ? 0 : 5)], [a, y + h - .12], [a + .1, y + h - .1], [a + .08, y + h], [a - .15, y + h]])); L.push(...T); const top = 13.5 * left; let y = 1.35;
   const crumble = (x, z) => .5 + noise3(x * .9 + seed, 3, z * .9) * 1.6 + (x * Math.cos(seed) + z * Math.sin(seed)) * .45;
   if (top > 5) { L.push(loft([[1.85, y], [1.95, y + .15], [1.8, y + .3], [1.8, y + 2.7], [1.95, y + 2.85], [2.1, y + 3.1], [2.12, y + 3.3], [1.9, y + 3.35]])); for (let k = 0; k < 4; k++) { const D = [box(1.5, 2.5, .3, 0, y + 1.3, 1.85), box(.9, 2, .1, 0, y + 1.1, 2.02), box(.05, 2, .06, 0, y + 1.1, 2.09), box(1.6, .32, .5, 0, y + 2.6, 1.95), gable(.95, 1.5, .22).translate(0, y + 2.72, 1.9), gable(.62, 1, .1).translate(0, y + 2.76, 2.12)]; for (const q of [-1, 1]) D.push(new THREE.CylinderGeometry(.09, .1, 2.3, 10).translate(q * .62, y + 1.2, 2.08), box(.3, .2, .3, q * .62, y + 2.4, 2.08), apsara(q > 0 ? 0 : 1).scale(.6, .75, .6).translate(q * 1.2, y + .55, 1.86)); for (const g of D) L.push(g.rotateY(k * 1.5708)); } y += 3.35; }

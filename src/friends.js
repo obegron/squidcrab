@@ -1,4 +1,5 @@
 // The friendly ones: somebody to talk to in every dive, and the small favour they ask.
+import { KIND } from './data.js';
 import * as THREE from 'three';
 import { std, U } from './gfx.js';
 import { make, merge, paint, tube, warp, V } from './flora.js';
@@ -73,7 +74,7 @@ const CAGE = {
   river() { return CAGE.bars(0x7a4a20, 0xc89050); }, trawler() { return CAGE.bars(0x2a6fb8, 0x8ac0f0); }, trench() { return CAGE.bars(0x3a4460, 0x9ab8e0); },
 };
 const INSIDE = { trawler: () => merge(lango(0xf0905a, 0xffd0b0)).scale(.5, .5, .5), shore: () => merge(crabby(0xf0a050, 0xffe0a0)).scale(.42, .42, .42), river: () => make.fish(0x20d0ff, 0xff2a3a).scale(1.5, 1.5, 1.5), trench: () => merge(crabby(0x8ac8f0, 0xf4fbff)).scale(.45, .45, .45) };
-const SIZE = { kare: .95, tove: 1.05, rio: 1.25, pla: 1, hugo: 1.05, knut: .95, eira: .85, dipa: 1.05, fia: .95, sture: 1.1, pontus: .95 }, LIFT = { rio: 1.35, pla: 1.3, dipa: 1.1, sture: 1.25 };
+const SIZE = { kare: .95, tove: 1.05, rio: 1.25, pla: 1, hugo: 1.05, knut: .95, eira: .85, dipa: 1.05, fia: .95, sture: 1.1, pontus: .95 }; export const LIFT = { rio: 1.35, pla: 1.3, dipa: 1.1, sture: 1.25 };
 const skin = (o = {}, a = {}) => std(0xffffff, { vertexColors: true, roughness: .5, side: 2, ...o }, { rim: .45, ...a });
 /** Four flippers for Tove, paddling slowly. They reach the sand. */
 const flippers = b => { for (const [q, z, k, y] of [[1, .55, .95, .5], [-1, .55, .95, .5], [1, -1.15, .55, .42], [-1, -1.15, .55, .42]]) { const f = new THREE.Mesh(paint(make.flipper().clone(), (x, y, z) => C(0x6a8040).lerp(C(0xb8c078), noise3(x * 5, 1, z * 5) > .1 ? .7 : 0)), b.material), o = z > 0 ? 0 : 1.6; f.scale.set(q * k, k, k); f.position.set(q * .82, y, z); f.castShadow = true; f.onBeforeRender = () => { const t = performance.now() * .0016 + o; f.rotation.set(0, q * Math.cos(t) * .16, q * (-.2 + Math.sin(t) * .24), 'YXZ'); }; b.add(f); } };
@@ -114,8 +115,8 @@ export class Friends {
   }
   talk() {
     const g = this.game, F = this.def, one = t => [['friend', t]]; let L; if (this.done) L = one(F.after); else if (this.ready) { L = F.done; this.done = true; this.keep(q => { q.done = q.met = true; }); } else if (!this.met) { L = F.hi; this.met = true; this.keep(q => { q.met = true; q.got = this.got.slice(); }); } else L = one(F.wait);
-    const paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === Object.keys(FRIENDS).length; if (paid) g.gain(THANKS);
-    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? 'Every friend helped. You have one more heart' : `${F.name} gives you ${THANKS} pearls`); });
+    const paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === KIND; if (paid) g.gain(THANKS);
+    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? `${KIND} friends helped. You have one more heart` : `${F.name} gives you ${THANKS} pearls`); });
   }
   open(b) { this.light.position.copy(b.pos).setY(b.fy + 1.6); this.light.visible = true; this.exit.visible = !this.game.world.whirl; }
   update(dt) {

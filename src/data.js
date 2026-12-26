@@ -62,7 +62,10 @@ export const POWERS = {
 };
 
 // Shown once each, when first useful. {tokens} become keys or pad buttons.
+/** So many friends helped earn one more heart. */
+export const KIND = 9;
 export const HINTS = {
+  chart: 'Walk to a ring of light and press {attack} to dive. The tall light shows where to go next, and coloured bubbles mean a treasure for one of you',
   move: '{move} to move, {look} to look around', jump: '{jump} to jump, and again in the water for a second kick',
   attack: '{attack} to attack. Dropping on soft enemies works too', special: '{special} for your special. {swap} changes hero',
   eat: 'Sepia eats pearls. Each one refills some tide and heals her a little, and you still keep it to spend',

@@ -167,6 +167,9 @@ export class World {
       else if (k === 'power') this.powers.push(this.makePower(it[4], w.x, y, w.z)); else if (k === 'moon') { const m = this.makeMoon(w.x, y, w.z), c = this.nooks.find(n => n.col && Math.hypot(n.at.x - w.x, n.at.z - w.z) < 1); if (c) { c.moon = m; m.shut = true; } this.moons.push(m); } else this.enemies.push({ kind: k, s, x: w.x, z: w.z, y: gy, a: w.a, wait: it[3] === 'late' });
     }
     this.bossGate = this.makeGate(p.len - p.R - 1.5, null); this.bossGate.k = 0;
+    this.pearly();
+  }
+  pearly() {
     const pm = this.pearlMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 18, 14), aqua(new THREE.MeshPhysicalMaterial({ color: 0xfff4ea, roughness: .12, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.6, emissive: 0xffb8a0, emissiveIntensity: .28 }), { rim: .6 }), this.pearls.length + 160); pm.frustumCulled = false; this.g.add(pm); this.pearlBase = this.pearls.length;
   }
   /** Weed around the lip of a rock, so the edge you aim for is easy to see. */

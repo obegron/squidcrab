@@ -13,6 +13,7 @@ const AMB = {
   lake: { bed: [150, .05], every: [4, 11], one: s => s.drip() },
   tarn: { bed: [170, .07], every: [1.6, 6], one: s => { const q = Math.random(); if (q < .16) for (let i = 0, n = 2 + Math.floor(Math.random() * 3); i < n; i++) { s.tone(660, 655, .16, .045, 'sine', i * .95, s.amb, .9); s.tone(524, 520, .26, .05, 'sine', i * .95 + .3, s.amb, .9); } else if (q < .75) s.pop(420 + Math.random() * 500, .05); else s.creak(96 + Math.random() * 40, .06); } }, // a cuckoo, somewhere above
   arctic: { bed: [420, .09], hum: [41, .028], every: [2.2, 7], one: s => { const q = Math.random(), o = s.side; if (q < .45) { const f = 1500 + Math.random() * 1400; s.tone(f, f * .12, .3, .06, 'sine', 0, o, 1); s.tone(f * .7, f * .1, .5, .03, 'sine', .05, o, 1); } else if (q < .75) { const f = 700 + Math.random() * 700; for (let i = 0; i < 6; i++) s.tone(f * (1.5 - i * .1), f * (1.42 - i * .1), .1, .035, 'sine', i * .11, o, .9); } else s.creak(52 + Math.random() * 20, .08); } }, // ice that rings when it cracks, and seals that trill
+  chart: { bed: [260, .1], every: [3, 9], one: s => { Math.random() < .6 ? s.swell(170, 460, 4.5, .1) : s.pop(300 + Math.random() * 400, .06); } },
   rig: { bed: [170, .1], hum: [49, .03], every: [2.1, 2.1], one: s => { s.tone(62, 34, .5, .11, 'sine', 0, s.amb); s.tone(118, 70, .2, .05, 'triangle', .02, s.amb, .4); if (Math.random() < .13) s.creak(150 + Math.random() * 90, .07); } }, // the pumps never stopped
   trench: { bed: [95, .16], hum: [33, .045], every: [11, 24], one: s => s.call() },
 };

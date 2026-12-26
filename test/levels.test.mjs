@@ -1,6 +1,7 @@
 // Proves each level can be finished: every gap and cliff has a chain of jumps, every gate has a guard,
 // nothing stands over a hole, the ground is never too steep, and the path never runs into itself.
-import { LEVELS } from '../src/levels.js';
+import { SPOTS, TREASURES, REACH, bed, from, upNext } from '../src/spots.js';
+import { LEVELS, isOpen } from '../src/levels.js';
 import { Path, roofY } from '../src/path.js';
 import { solve, platforms, reach } from './solve.mjs';
 import { FRIENDS, SCENES } from '../src/story.js';
@@ -59,5 +60,16 @@ for (const def of LEVELS) {
     for (const it of def.items) if (['razor', 'mine', 'moray', 'mimic', 'rock', 'knot', 'coral', 'log', 'bounce', 'power', 'check'].includes(it[0]) && it[0] !== 'check' && Math.hypot(it[1] - s, it[2] - u) < 2.4 + (typeof it[4] === 'number' && !['mine', 'moray', 'razor'].includes(it[0]) ? it[4] - 1 : 0)) fail(`${k} at ${s} is on top of ${it[0]} at ${it[1]}`);
   }
   if (def.items.filter(i => i[0] === 'moon').length !== 3) fail(`expected 3 moon shells, found ${def.items.filter(i => i[0] === 'moon').length}`);
+}
+// The map: every dive has a place, nothing overlaps, and you can walk between all of them with any hero.
+{
+  const say = m => { console.log('  ✗ map: ' + m); bad++; }, P = LEVELS.map(l => { const p = SPOTS[l.id]; if (!p) say(`${l.id} has no place`); return { id: l.id, ...p }; }), T = TREASURES.map(t => ({ id: t.hero + '’s treasure', ...t })), all = [...P, ...T];
+  if (Object.keys(SPOTS).length !== LEVELS.length) say('a place without a dive'); if (new Set(TREASURES.map(t => t.hero)).size !== TREASURES.length) say('two treasures for one hero');
+  all.forEach((a, i) => { if (Math.hypot(a.x, a.z) > REACH - 6) say(`${a.id} is too close to the edge`); for (const b of all.slice(i + 1)) { const d = Math.hypot(a.x - b.x, a.z - b.z); if (d < (T.includes(a) || T.includes(b) ? 19 : 27)) say(`${a.id} and ${b.id} are ${d.toFixed(0)} m apart`); } });
+  for (const a of all) for (let i = 0; i < 12; i++) { const h = bed(a.x + Math.cos(i) * 4, a.z + Math.sin(i) * 4); if (Math.abs(h - bed(a.x, a.z)) > .8) { say(`the ground at ${a.id} isn’t level`); break; } }
+  for (let x = -REACH + 8; x < REACH - 8; x += 2) for (let z = -REACH + 8; z < REACH - 8; z += 2) if (Math.hypot(x, z) < REACH - 8 && Math.hypot(bed(x + .5, z) - bed(x - .5, z), bed(x, z + .5) - bed(x, z - .5)) > .7) say(`too steep to walk at ${x}, ${z}`);
+  for (const l of LEVELS) if (!from(l.id, LEVELS) && l.id !== 'kelp') say(`no road to ${l.id}`);
+  // Played in the order the map suggests, there is always a next dive until the last one is done.
+  const S = { cleared: [] }; for (let n = 0; n < LEVELS.length; n++) { const id = upNext(LEVELS, S, isOpen); if (!id) { say(`nowhere to go after ${S.cleared.length} dives`); break; } S.cleared.push(id); } if (upNext(LEVELS, S, isOpen)) say('there is a next dive when all are done');
 }
 console.log(bad ? `${bad} problem(s)` : 'All levels can be finished.'); process.exit(bad ? 1 : 0);

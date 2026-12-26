@@ -151,6 +151,17 @@ tr:first-child th { border: 0; }
 /* Story */
 #quest { position: absolute; right: clamp(.75rem, 2.4vw, 1.75rem); top: calc(clamp(.75rem, 2.4vw, 1.75rem) + 2.625rem); max-width: 44vw; text-align: right; font-weight: 700; font-size: 1.125rem; color: #ffe9b0; }
 #use { position: fixed; left: 50%; bottom: 24vh; transform: translateX(-50%); padding: .625rem 1.125rem; border-radius: .75rem; background: rgb(3 26 34 / .86); font-size: 1.1875rem; font-weight: 700; pointer-events: none; white-space: nowrap; }
+#tags { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#tags span { position: absolute; left: 0; top: 0; font: 400 1.375rem/1 Bagel, sans-serif; white-space: nowrap; text-shadow: 0 .125rem .5rem #021318, 0 0 .1875rem #021318; opacity: 0; }
+#tags .next { color: #ffe08a; font-size: 1.625rem; }
+#tags .shut { color: #c3cfca; }
+#place { position: fixed; left: clamp(1.25rem, 4vw, 4rem); bottom: 7vh; max-width: min(27rem, 80vw); pointer-events: none; text-shadow: 0 .125rem .75rem rgb(2 19 24 / .9), 0 0 .1875rem rgb(2 19 24 / .8); }
+#place h2 { font-size: clamp(2rem, 4.4vw, 3.5rem); }
+#place p { font-size: 1.25rem; margin-top: .375rem; }
+#place .how { font-size: 1.0625rem; font-weight: 700; color: #ffe9b0; }
+.touch #place { bottom: auto; top: 5.5rem; left: max(1rem, env(safe-area-inset-left)); max-width: 40vw; }
+.touch #place h2 { font-size: 1.375rem; } .touch #place p { font-size: .8125rem; }
+#place:not([hidden]) ~ #hint { bottom: auto; top: 21vh; }
 .scene #hud, .scene #hint, .scene #toast, .scene #use { visibility: hidden; }
 #scene { position: fixed; inset: 0; z-index: 2; }
 #scene::before, #scene::after { content: ''; position: absolute; left: 0; right: 0; height: 9vh; background: #020c10; animation: bar .45s ease-out; }

@@ -1,6 +1,6 @@
 // Movement, combat and specials for whichever hero is out front.
 import * as THREE from 'three';
-import { JUMP, BUOY, EAT, HEROES, HERO_IDS } from './data.js';
+import { JUMP, BUOY, EAT, HEROES, HERO_IDS, KIND } from './data.js';
 import { MODELS } from './heroes.js';
 import { damp, clamp, wrapAngle, lerp } from './path.js';
 import { V } from './flora.js';
@@ -17,7 +17,7 @@ export class Player {
   /** Heroes you can change to: all of them, except the one the other player has. */
   get free() { const q = this.game.mate(this); return this.game.save.s.heroes.filter(k => k !== q?.id); }
   sk(k) { return this.game.save.s.skills[k] || 0; }
-  get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0) + (Object.values(this.game.save.s.quests).filter(q => q.done).length >= 9 ? 1 : 0); }
+  get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0) + (Object.values(this.game.save.s.quests).filter(q => q.done).length >= KIND ? 1 : 0); }
   reset(p, yaw) {
     this.ride?.off(this);
     this.pos.copy(p); this.prev.copy(p); this.vel.set(0, 0, 0); this.yaw = this.vyaw = yaw; this.on = null; this.grounded = false; this.coyote = this.buf = this.abuf = this.dash = this.dcd = this.inv = this.cloak = this.cloud = this.charge = this.punch = this.air = this.hoverT = 0;
@@ -81,7 +81,7 @@ export class Player {
     for (const c of W.streams) if (this.s > c.s0 && this.s < c.s1 && this.dash <= 0) { const a = W.path.at(this.s).a, k = c.v * W.lee(this.s, this.u, this.pos.y) * Math.min(1, (this.s - c.s0) / 3, (c.s1 - this.s) / 3) * (this.on ? .3 : 1) * dt; /* a foothold breaks the current */ this.pos.x += (c.side ? Math.cos(a) : Math.sin(a)) * k; this.pos.z += (c.side ? Math.sin(a) : -Math.cos(a)) * k; }
     if (this.grounded && !this.on) for (const b of W.belts) b.push(this, dt); const slip = this.grounded && !this.on && W.ices.some(([a, b]) => this.s > a && this.s < b);
     for (const j of W.jets) if (j.on && this.dash <= 0) { const x = this.pos.x - j.x, z = this.pos.z - j.z, f = x * j.dx + z * j.dz, q = Math.abs(-x * j.dz + z * j.dx); if (f > 0 && f < j.len && q < 1.15 && Math.abs(this.pos.y + .6 - j.y) < 1.5) { const k = 1 - f / j.len * .5; this.vel.x = damp(this.vel.x, j.dx * 19 * k, 22, dt); this.vel.z = damp(this.vel.z, j.dz * 19 * k, 22, dt); this.charge = 0; } }
-    const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
+    const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (W.brisk || 1) * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
     if (this.dbuf > 0 && this.dcd <= 0 && !this.slam && (this.grounded || this.adash > 0 || this.power.rush)) {
       const jet = this.id === 'cuttle' && this.sk('jet'); this.dbuf = 0; this.dash = jet ? .27 : .19; this.dcd = this.power.rush ? .22 : [.75, .52, .32][this.sk('current')] * (g.gift('trawler') ? .65 : 1); if (!this.grounded) this.adash--; if (this.want.lengthSq() > .04) this.yaw = Math.atan2(this.want.x, this.want.z); this.vel.set(Math.sin(this.yaw) * 21, 0, Math.cos(this.yaw) * 21); this.inv = Math.max(this.inv, g.gift('lake') ? this.dash * 2 + .1 : this.dash + .06); this.zap = 0; this.atk = -1; if (this.puff) this.unpuff(); g.sound.play('dash'); T.copy(this.pos).y += .7; g.gfx.parts.burst(T, 12, { speed: 3, size: .22, kind: 1, life: .7 }); this.pad.rumble(.1, .4, 70); g.stats.dash = true;
     }
