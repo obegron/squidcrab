@@ -126,7 +126,12 @@ export class Guide {
   near(p, r = 3) { return this.W.dives.find(o => Math.hypot(o.at.x - p.pos.x, o.at.z - p.pos.z) < r && Math.abs(o.at.y - p.pos.y) < 3); }
   offer() {
     const g = this.game, p = g.player; if (g.state !== 'play' || !p.grounded) return null; const o = this.near(p); if (o?.open) return { text: 'to dive to ' + o.def.name, go: () => g.ui.dive(o.i, g.clam(o.i)) };
-    const f = this.W.dives.find(o => o.pal && Math.hypot(o.pal.at.x - p.pos.x, o.pal.at.z - p.pos.z) < 3.4); return f ? { text: 'to talk to ' + f.pal.F.name, go: () => { g.sound.say(390); g.ui.banner(f.pal.F.name, f.pal.F.after); g.ui.bt = 6; } } : null;
+    const f = this.W.dives.find(o => o.pal && Math.hypot(o.pal.at.x - p.pos.x, o.pal.at.z - p.pos.z) < 3.4); return f ? { text: 'to talk to ' + f.pal.F.name, go: () => this.talk(f.pal) } : null;
+  }
+  /** A real conversation, with the same camera and words as down in the dives. */
+  talk({ F, g, at, lift }) {
+    const ui = this.game.ui; this.def = F; this.pos.copy(at); this.lift = lift; if (!ui.faces[F.id]) { const p = g.position.clone(), y = g.rotation.y; ui.friend({ def: F, g }); g.position.copy(p); g.rotation.y = y; } ui.faces.friend = ui.faces[F.id];
+    this.game.scene.play([['friend', F.after]]);
   }
   update(dt) {
     const g = this.game, t = this.W.t; for (const o of this.W.dives) if (o.pal) { const f = o.pal, p = g.near(f.at), x = p.pos.x - f.at.x, z = p.pos.z - f.at.z, d = Math.hypot(x, z); f.g.visible = d < 90; f.g.rotation.y += wrapAngle((d < 13 ? Math.atan2(x, z) : f.yaw) - f.g.rotation.y) * Math.min(1, dt * 3); f.g.position.y = f.at.y + f.lift + Math.sin(t * 1.7 + o.i) * (f.lift ? .16 : 0); f.g.scale.y = 1 + Math.sin(t * 2.1 + o.i) * .018; }

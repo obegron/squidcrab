@@ -41,7 +41,7 @@ kbd { font: 700 .9375rem/1 Albert, sans-serif; display: inline-block; padding: .
 #toast.on { opacity: 1; }
 #banner { position: fixed; left: clamp(1.25rem, 6vw, 5.625rem); bottom: 30vh; pointer-events: none; opacity: 0; transform: translateY(.875rem); transition: opacity .4s, transform .4s; text-shadow: 0 .125rem 1rem rgb(2 19 24 / .85); max-width: 80vw; }
 #banner.on { opacity: 1; transform: none; }
-body.scene #banner { visibility: hidden; }
+body.scene #banner, body.scene #place { visibility: hidden; }
 #banner h2 { font-size: clamp(2.375rem, 7vw, 5.25rem); }
 #banner p { font-size: 1.25rem; margin-top: .5rem; }
 #banner.foe { bottom: 9vh; }
