@@ -256,7 +256,7 @@ const C = new THREE.Color();
 /** Expanding shock rings and slash arcs. */
 export class Rings {
   constructor(scene) {
-    this.list = []; const geo = new THREE.RingGeometry(.72, 1, 64, 1).rotateX(-Math.PI / 2), arc = new THREE.RingGeometry(.45, 1, 32, 1, Math.PI * .1, Math.PI * .8).rotateX(-Math.PI / 2);
+    this.list = []; const geo = new THREE.RingGeometry(.72, 1, 64, 1).rotateX(-Math.PI / 2), arc = new THREE.RingGeometry(.45, 1, 32, 1, Math.PI * .1, Math.PI * .8).rotateX(Math.PI / 2); // the swing opens towards +z, which is where a hero looks
     for (let i = 0; i < 18; i++) {
       const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color() }, a: { value: 1 }, inr: { value: .72 } },
         vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 c; uniform float a, inr; varying vec3 p; void main(){ float r = (length(p.xz) - inr) / (1. - inr); gl_FragColor = vec4(c * a * smoothstep(0., .8, r) * smoothstep(1., .9, r) * 2.2, 1.); }' });

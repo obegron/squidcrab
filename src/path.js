@@ -39,6 +39,9 @@ export class Path {
     this.R = def.arena;
     this.edge = 1.3; // how far past the walkway you can get: partway up the bank's steep face, never onto the flat top
     this.flat = [...def.gaps.flat(), ...(def.flat || []), this.len - this.R]; // keep hills away from edges you jump from
+    // Temple towers, [metres, side, size, how much still stands]: the ground is levelled for each, right beside the path. Then five in a row behind the arena, the middle one the tallest.
+    if (def.towers) { const e = this.pts[this.pts.length - 1], yE = this.floor(this.len); this.courts = def.towers.map(([s, q, k, left]) => { let w = 0; for (let d = -4; d <= 4; d++) w = Math.max(w, this.width(s + d)); const c = this.P(s, q * (w + 1.6 + 2.7 * k)); return { x: c.x, z: c.z, a: c.a, y: this.floor(s), k, left, r: 2.7 * k + .5 }; });
+      for (const [t, k, left, out] of [[0, 2.7, 1, 11], [-.44, 1.8, 1, 7], [.44, 1.8, .62, 7], [-.86, 1.3, .62, 5], [.86, 1.4, 1, 5.5], [-1.3, 1.1, .5, 4.4], [1.3, 1.1, .62, 4.4]]) { const d = this.R + out; this.courts.push({ x: e.x + Math.sin(e.a + t) * d, z: e.z - Math.cos(e.a + t) * d, a: e.a + t, y: yE, k, left, r: 2.7 * k + .5 }); } }
   }
   at(s) {
     const f = clamp(s, 0, this.len) / this.step, i = Math.min(Math.floor(f), this.pts.length - 2), t = f - i, p = this.pts[i], q = this.pts[i + 1];
@@ -74,6 +77,9 @@ export class Path {
     return { s: clamp(k * this.step + along, 0, this.len), u: side };
   }
   height(x, z, n = this.nearest(x, z)) {
+    let h = this.land(x, z, n); if (this.courts) for (const c of this.courts) { const d = Math.hypot(x - c.x, z - c.z); if (d < c.r * 1.3 + 1.8) h = lerp(c.y, h, smooth(c.r, c.r * 1.3 + 1.8, d)); } return h;
+  }
+  land(x, z, n) {
     const D = this.def; if (D.ship && n.s >= D.ship) { // decks are flat, walls stand straight, and outside them is the sea
       const a = Math.abs(n.u), X = this.wallX(n.s), y = this.floor(n.s), k = this.gapMask(n.s), h = k > 0 ? lerp(y, this.low(n.s) - 17, k) : y; if (n.s < D.ship + 1.7) return lerp(this.floor(D.ship - 1), this.floor(D.ship + 2), smooth(0, 1.7, n.s - D.ship));
       return X ? (a > X - .9 ? h + 30 * smooth(X - .9, X + .4, a) : h) : a > this.width(n.s) + 2.4 ? lerp(h, D.surface - 14, smooth(0, 1.4, a - this.width(n.s) - 2.4)) : h;

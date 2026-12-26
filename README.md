@@ -69,11 +69,13 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/levels.js`: the eleven levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
-- `src/slide.js`: the shell slides. `RIDES` lists the bends and what is in the way.
+- `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
 - `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
 - `src/events.js`: the lava, the bursting pipe and the boulders (`lava`, `pipe` and `roll` in `src/levels.js`).
 - `src/fjord.js`: Storfossen. The river has a sloping surface of its own (`River`), a current with things in it (`rapids`) and the waterfall (`Fall`).
-- `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`) and the jump over the bow (`Overboard`).
+- `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
+- `src/ruins.js`: the temple in the Mekong Caves. Galleries are `ruin` in the level data, towers are the `towers` list, and gateways and railings are listed in the file.
+- `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.
 - `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`, `src/bosses4.js`, `src/bosses5.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.

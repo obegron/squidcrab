@@ -97,7 +97,7 @@ export class Friends {
   /** What attack does right now instead of attacking, if anything: { text, go }. */
   offer() {
     const g = this.game, p = g.player; if (g.state !== 'play' || !p.grounded || g.boss?.on && !g.boss.dead || g.enemies.some(e => e.alive && !e.wait && e.g.visible && e.pos.distanceTo(p.pos) < 4.5)) return null;
-    if (g.bossDone && this.exit.position.distanceTo(p.pos) < 2.6) return { text: g.world.ship ? 'to jump overboard' : p.dry() ? 'to leave the beach' : 'to leave this dive', go: () => g.world.overboard ? g.world.overboard.enter(g) : g.win() };
+    if (g.bossDone && !g.world.whirl && this.exit.position.distanceTo(p.pos) < 2.6) return { text: g.world.ship ? 'to jump overboard' : p.dry() ? 'to leave the beach' : 'to leave this dive', go: () => g.world.overboard ? g.world.overboard.enter(g) : g.win() };
     if (Math.hypot(this.pos.x - p.pos.x, this.pos.z - p.pos.z) < 3.9 && Math.abs(this.pos.y - p.pos.y) < 2.5) return { text: 'to talk to ' + this.def.name, go: () => this.talk() }; return null;
   }
   talk() {
@@ -105,7 +105,7 @@ export class Friends {
     const paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === Object.keys(FRIENDS).length; if (paid) g.gain(THANKS);
     g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? 'Every friend helped. You have one more heart' : `${F.name} gives you ${THANKS} pearls`); });
   }
-  open(b) { this.light.position.copy(b.pos).setY(b.fy + 1.6); this.light.visible = true; this.exit.visible = true; }
+  open(b) { this.light.position.copy(b.pos).setY(b.fy + 1.6); this.light.visible = true; this.exit.visible = !this.game.world.whirl; }
   update(dt) {
     const g = this.game, p = g.player, W = g.world, t = this.t += dt, F = this.def, live = g.state === 'play';
     if (live) { const far = p.s > W.path.len * .55 ? this.home : this.start; if (far !== this.place && Math.hypot(this.pos.x - p.pos.x, this.pos.z - p.pos.z) > 40) { this.place = far; this.pos.copy(far.pos); this.yaw = far.yaw; } }

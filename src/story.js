@@ -38,11 +38,11 @@ export const SCENES = {
   river: {
     intro: [[null, 'The Drowned Forest. Every year the river climbs into the trees. This year it has not gone back down.', 'fly'], ['puffer', 'My spines are tingling. Is that normal?'], ['crab', 'There’s lightning in the water. Something is holding the flood here.']],
     taunt: 'The river rises when I say so.', small: 'Poraquê',
-    outro: [['boss', 'I kept the lights on for everyone. Then I could not switch them off.', 'light'], ['puffer', 'It’s all right. I can’t always deflate, either.'], ['crab', 'Look, the water is turning. The birds will get their trees back.']],
+    outro: [['boss', 'I kept the lights on for everyone. Then I could not switch them off.', 'light'], ['puffer', 'It’s all right. I can’t always deflate, either.'], ['crab', 'Look, the water is turning. The birds will get their trees back.'], ['cuttle', 'It’s turning a lot. Where is it all going?']],
     lore: 'Poraquê lit the river at night so that nobody got lost. The splinter gave her more light than she could hold.',
   },
   mekong: {
-    intro: [[null, 'The Mekong Caves. The river has been digging here for a million years, and it is not finished.', 'fly'], ['cuttle', 'It’s dark, it drips, and there are red lights. I vote we go round.'], ['crab', 'There’s no round. Watch the ceiling, and if the hill starts to shake, run.']],
+    intro: [[null, 'The Mekong Caves. Somebody built a temple here, with towers like lotus buds. Then the river moved in.', 'fly'], ['mantis', 'The stone ladies on the walls are dancing!'], ['cuttle', 'It’s dark, it drips, and there are red lights. I vote we go round.'], ['crab', 'There’s no round. Watch the ceiling, and if the hill starts to shake, run.']],
     taunt: 'Who walks on my bed?', small: 'The Queen',
     outro: [['boss', 'I was asleep under the sand. Everyone stepped so softly, once.', 'light'], ['crab', 'We’ll step softly on the way out.'], ['puffer', 'I always do. I float.']],
     lore: 'The Riverbed Queen slept so quietly that fishermen used to thank her for it. The splinter would not let her close her eyes.',
