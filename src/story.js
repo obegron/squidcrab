@@ -59,6 +59,12 @@ export const SCENES = {
     outro: [['boss', 'I looked into the mirror, and three of me looked back. I couldn’t remember which one I was.', 'light'], ['cuttle', 'The one on the left. He had the kindest face.'], ['crab', 'Get some rest, old fish.']],
     lore: 'Old Silver was alone in the lake for sixty years. The splinter gave him company, but only his own.',
   },
+  hole: {
+    intro: [[null, 'The Blue Hole. Once it was a dry cave, and then the sea came in through the roof.', 'fly'], ['mantis', 'How deep is it?'], ['cuttle', 'I dropped a pearl to find out. I’m still listening.'], ['puffer', 'It’s breathing. Holes don’t breathe, do they?'], ['crab', 'Something down there does. Tuck your legs in. We’re not going to walk this one.']],
+    taunt: 'In comes the tide. In come you.', small: 'Lusca',
+    outro: [['boss', 'Ah. I have been holding my breath since spring.', 'light'], ['puffer', 'I know the feeling!'], ['boss', 'They used to set their clocks by me. In, and out, twice a day. Then something sharp went down the wrong way.'], ['crab', 'Slowly, then. In.'], [null, 'All over the reef, the tide turns. It is exactly on time.', 'light'], ['mantis', 'And how do we get up again?'], ['boss', 'Hold on to your shells. Out.']],
+    lore: 'Lusca breathed the tide in and out of the hole, twice a day, for longer than there have been clocks. The splinter gave her hiccups.',
+  },
   rig: {
     intro: [[null, 'Deepwater Nine. The divers went home, and somebody forgot to tell the machines.', 'fly'], ['mantis', 'What are they pumping?'], ['crab', 'Nothing. Not for years. But there’s a light down at the bottom, and it isn’t electric.']],
     taunt: 'Nobody goes home before the whistle.', small: 'The Old Roughneck',
@@ -121,6 +127,9 @@ export const FRIENDS = {
   lake: { id: 'dipa', name: 'Dipa', kind: 'Young stingray', type: 'lead', thing: 'Dipa’s brother', one: 'Kai is following you',
     hi: [['friend', 'My brother swam through the mirror! He said that there’s another lake on the other side.'], ['friend', 'I went after him, but the water down there pushes me up again. I’m too flat.'], ['friend', 'He’s called Kai. He looks just like me, but he’s wrong about everything.']],
     wait: 'Kai? He’ll be at the bottom of something. He always is.', done: [['friend', 'You were gone for hours! Was there another lake?'], [null, 'Kai draws a fish in the sand. Then he draws a much bigger fish.'], ['friend', 'He says it’s the same lake, but there’s more of it.']], after: 'We’re going through the mirror together tomorrow. I’ll hold on to his tail.' },
+  hole: { id: 'nestor', name: 'Nestor', kind: 'Nautilus, who takes the stairs', type: 'find', thing: 'Line tags', one: 'Line tag',
+    hi: [['friend', 'Going down? I go down every morning and come up every night. My family has done it for five hundred million years.'], ['friend', 'You see the line there? The divers left it. I read the tags, so that I know when to stop.'], ['friend', 'Three of them have come loose and landed on the ledges. Last night I missed my floor by eighty metres. Would you bring them to the last clam?']],
+    wait: 'Sixty, a hundred and eighty, and three hundred and forty-six. Look for a yellow light, and slow down in time.', done: [['friend', 'All three! Now I can find my own bed again.'], ['cuttle', 'What’s at the bottom?'], ['friend', 'I’ve never asked. She snores.']], after: 'Going up? No? Then mind the last step. It’s fifty metres.' },
   rig: { id: 'otto', name: 'Otto', kind: 'Little octopus in a big helmet', type: 'find', thing: 'Brass keys', one: 'Brass key',
     hi: [['friend', 'Halt! Diver on duty! Ha, no, it’s only me. I found the helmet.'], ['friend', 'Grandpa runs the machines. He hasn’t slept since the divers left, and he won’t listen to me.'], ['friend', 'There are three brass keys that lock the pumps. If you find them, I can turn it all off, and he can go to bed.']],
     wait: 'Three keys. Grandpa hides them in corners, and then he forgets which corners.', done: [['friend', 'Click. Click. Click. Do you hear that?'], ['crab', 'I don’t hear anything.'], ['friend', 'I know! Isn’t it wonderful?']], after: 'Grandpa snores. It’s louder than the pumps were.' },

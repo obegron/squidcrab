@@ -43,10 +43,11 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 | 9 | Under the Ice | Leonora | Näckrossjön |
 | 10 | Lantern Reef | Queen Volitans | Mangrove Roots |
 | 11 | Mirror Lake | Old Silver | Lantern Reef |
-| 12 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 13 | The Cold Trench | Anglermaw | All the others |
+| 12 | The Blue Hole | Lusca | Mirror Lake |
+| 13 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 14 | The Cold Trench | Anglermaw | All the others |
 
-On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
+On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. The Blue Hole has no path at all: you step off the rim and sink 660 metres, steering between ledges, stone columns and sharks and through the decks of a wreck, and a clam wakes as you pass it. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
 Anglermaw swallowed the lamp that lit the trench, and splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
 
@@ -72,13 +73,14 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the thirteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the fourteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
 - `src/nooks.js`: the cracked boulders and the signs under Fugu's ledges. `road`, `ledge` and `crack` in `src/levels.js` place them.
 - `src/bottle.js`: the beer bottles in Näckrossjön and the crates (`bottles`, and `rock` with `'back'`, in `src/levels.js`).
 - `src/events.js`: the lava, the bursting pipe and the boulders (`lava`, `pipe` and `roll` in `src/levels.js`).
+- `src/pit.js`, `src/shaft.js`: the Blue Hole. `shaft.js` knows how wide it is and how fast you sink at every depth, and `pit.js` builds the shaft and everything in it. Its level data is `[kind, depth, degrees round the wall, …]`.
 - `src/fjord.js`: Storfossen. The river has a sloping surface of its own (`River`), a current with things in it (`rapids`) and the waterfall (`Fall`).
 - `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
 - `src/ruins.js`: the temple in the Mekong Caves. Galleries are `ruin` in the level data, towers are the `towers` list, and gateways and railings are listed in the file.
@@ -88,7 +90,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.
-- `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`, `src/bosses4.js`, `src/bosses5.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
+- `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`, `src/bosses4.js`, `src/bosses5.js`, `src/bosses6.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
 - `src/coop.js`: two players. The bubble, and the point between the two that the camera follows. `game.heroes` is everybody, `game.up` everybody not in a bubble, and `game.player` whoever the code running right now is about.

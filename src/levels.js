@@ -15,6 +15,7 @@ const PAL = {
   trawler: { ink: .2, deep: 0x052a36, mid: 0x1f6a74, glow: 0xb4dcd8, sun: 0xffd9a8, sunI: 2.8, amb: .9, fog: .0135, sandA: 0xa8a490, sandB: 0x6c6c60, rock: 0x6a7076, moss: 0x5a6a48, sunDir: [-.55, .7, -.35], sunSeen: [-.55, .24, -.8], rays: .7, caustic: .8, web: [.9, .5], skyA: 0x2c6ca8, skyB: 0xd8e2e6 },
   tarn: { ink: .18, deep: 0x1a0f06, mid: 0x8a5a1e, glow: 0xf4d490, sun: 0xffe6b4, sunI: 3, amb: 1, fog: .0135, sandA: 0x9a7a4c, sandB: 0x4e3a22, rock: 0x7c7872, moss: 0x5e6a2a, sunDir: [.42, 1, -.4], sunSeen: [.4, .4, -1], rays: 1, caustic: 1.1, web: [.85, .55] },
   arctic: { ink: .22, deep: 0x04263e, mid: 0x2f8ab4, glow: 0xbfe8f8, sun: 0xffeedd, sunI: 2.1, amb: .85, fog: .012, sandA: 0x8298a4, sandB: 0x465c6a, rock: 0xa4c8dc, moss: 0xe8f6fc, sunDir: [-.4, 1, -.45], sunSeen: [-.42, .34, -1], rays: 1, caustic: .8, web: [.7, .5] },
+  hole: { ink: .3, deep: 0x02245a, mid: 0x1583c4, glow: 0xb8ecfa, sun: 0xfff2d8, sunI: 2.9, amb: .95, fog: .0098, sandA: 0xe0cda2, sandB: 0xb09a74, rock: 0xc0ae92, moss: 0x7c6a62, sunDir: [.22, 1, .3], sunSeen: [.3, .5, 1], rays: 1, caustic: 1.1, web: [1.1, .5], far: 1 },
   trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
@@ -381,6 +382,32 @@ const arctic = new Dive()
   .end({ id: 'arctic', name: 'Under the Ice', blurb: 'Pack ice, playful seals, and penguins who really shouldn’t be here.', boss: 'leopard', bossName: 'Leonora', after: 'tarn', litter: { bag: 1 }, pal: PAL.arctic, surface: 36, hills: .7, pitch: .2, seed: 523, arena: 23, unlock: null,
     turns: [[60, 0], [70, -45], [80, 65], [80, -60], [80, 65], [80, -65], [80, 60], [80, -60], [80, 60], [80, -40]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, tarn, arctic, reef, lake, rig, trench];
+/** Straight down. Items are [kind, metres deep, degrees round the wall, ...]; src/shaft.js knows how wide the hole is and how fast you sink, and src/pit.js builds it. A plate is a crust right across, with one hole in it: [plate, depth, x, z, size]. */
+const strand = (d0, x0, z0, d1, x1, z1, n = 5) => ['strand', d0, x0, z0, d1, x1, z1, n];
+const plates = (...L) => L.flatMap(([d, x, z, r], i) => [['plate', d, x, z, r], ...(i ? [strand(L[i - 1][0] + 2.5, L[i - 1][1], L[i - 1][2], d - .5, x, z)] : [])]);
+/** The same in wood. A fifth number means that the hatch is shut until the sharks round it are beaten. */
+const decks = (...L) => plates(...L).map(i => i[0] === 'plate' ? ['deck', ...i.slice(1), L.find(l => l[0] === i[1])[4]] : i);
+const hole = { id: 'hole', pit: true, name: 'The Blue Hole', blurb: 'There is no path here, only down. Step off the edge.', boss: 'lusca', bossName: 'Lusca', after: 'lake', litter: null, pal: PAL.hole, surface: 24, pitch: .3, seed: 611, arena: 20, deep: 660, unlock: null,
+  path: [], floor: [[0, 0]], width: [[0, 20]], gaps: [], downs: [], climbs: [], items: [
+    ['npc', 12, 0], ['hint', 0, 'edge'], ['hint', 14, 'sink'], ['helix', 9, 60, 26, 9, 90, 520],
+    // The blue: coral plates all the way round, jellies, and a wheel of jacks
+    ['ledge', 26, 60, 3], ['ledge', 37, 170, 2.8], ['ledge', 48, 270, 3], ['ledge', 60, 20, 3.2], ['ledge', 72, 120, 2.8], ['ledge', 76, 215, 2.6], ['ledge', 86, 330, 2.6], ['jacks', 44, 11.5],
+    ['jelly', 42, 0, 5], ['jelly', 45, 180, 6], ['jelly', 57, 100, 5], ['jelly', 63, 250, 7], ['jelly', 68, 0, 3], ['jelly', 80, 60, 5], ['jelly', 83, 190, 5], ['jelly', 88, 300, 6], ['urchin', 72, 120],
+    ['power', 48, 270, 1.2, 'shield'], ['want', 60, 20], ['hint', 78, 'riser'], ['riser', 99, 240, 25], ['moon', 76, 215], ['helix', 66, 96, 14, 6, 180, 520], ['check', 102, 90, 4],
+    // Stone teeth: old columns to steer between, sharks, and a roof that hasn't finished falling
+    ['plate', 113, 5, 3, 4.6], ['hint', 105, 'crust'], ['teeth', 124, 200], ['hint', 122, 'teeth'], ['beam', 126, 20, 0, 2.4], ['beam', 135, 100, 5, 2.2], ['beam', 143, 60, -6, 2.4], ['shark', 151, 9.5, 1], ['ledge', 152, 200, 3], ['urchin', 152, 200], ['beam', 163, 150, 4, 2.2], ['shark', 169, 9, -1], ['ledge', 172, 30, 3],
+    ['ledge', 180, 130, 3.2], ['want', 180, 130], ['beam', 184, 40, -5, 2.4], ['shark', 191, 10, 1], ['beam', 199, 120, 5, 2.2], ['power', 172, 30, 1.2, 'heart'], ['helix', 116, 206, 30, 7, 0, 1000], ['check', 210, 270, 4], ['power', 210, 285, 1.2, 'heart'],
+    // The cloud: you see a few metres. The pearls know the way
+    ['hint', 222, 'cloud'], strand(216, 0, -4, 239, 6, 0, 8), ...plates([240, 6, 0, 3.8], [252, -5, 5, 3.6], [264, -4, -7, 3.6], [276, 7, -4, 3.5], [288, 0, 6, 3.6]), strand(290, 0, 6, 301, 4, 0, 4), ['moon', 264, 40, 11], ['jelly', 246, 300, 5], ['jelly', 258, 180, 7], ['jelly', 270, 330, 5], ['jelly', 282, 60, 6], ['power', 276, 160, 9, 'magnet'], ['check', 302, 0, 4],
+    // The breath: down for four seconds, up for four
+    ['hint', 310, 'breath'], ...plates([330, 5, 4, 4.4], [346, -5, 2, 4.4], [362, 2, -6, 4.4], [378, -3, 4, 4.4]), ['jelly', 324, 200, 5], ['jelly', 338, 120, 6], ['jelly', 354, 330, 6], ['jelly', 370, 210, 6], ['jelly', 386, 0, 5], ['shark', 354, 10.5, 1], ['want', 346, 330, 10], ['urchin', 362, 170, 9], ['urchin', 378, 330, 8], ['power', 362, 60, 10, 'heart'], ['ledge', 386, 280, 2.8], ['check', 398, 180, 4],
+    // The wreck: she went down in here long ago and got stuck. Her hatches are the only way through, and two of them are shut
+    strand(402, -4, 0, 415, -4, 3, 5), ...decks([417, -4, 3, 3.6], [433, 5, 3, 3.6], [451, 0, -5, 3.8, 1], [467, 3, 4, 3.6]), ['hint', 408, 'wreck'], ['urchin', 417, 0, 9], ['urchin', 433, 200, 8], ['mast', 425, 70, 0, 1.5], ['jelly', 427, 180, 7], ['shark', 445, 9.5, 1, 451], ['shark', 446, 9.5, -1, 451], ['power', 451, 60, 11, 'heart'], ['jelly', 459, 300, 7], ['jelly', 460, 120, 7], ['mast', 460, 10, -3, 1.4], ['urchin', 467, 230, 9],
+    ['check', 480, 270, 4], ...decks([497, 4, -3, 3.6], [515, -4, 2, 3.8, 1], [530, 2, 4, 3.6]), ['mast', 489, 140, 3, 1.5], ['barrels', 484, 528], ['jelly', 505, 30, 7], ['shark', 508, 9.5, 1, 515], ['shark', 509, 8, -1, 515], ['shark', 510, 10.5, 1, 515], ['power', 515, 300, 11, 'fury'], ['mast', 522, 100, -4, 1.4], ['check', 540, 180, 4],
+    // The fall
+    ['hint', 548, 'fall'], ...plates([560, 4, 0, 4.4], [572, -1, 4, 4.2], [584, -4, -2, 4.2], [596, 2, -4, 4.4]), ['rocks', 554, 598], strand(544, -3, 0, 559, 4, 0, 6), ['moon', 578, 200, 10.5],
+    ['check', 610, 90, 4.6], ['home', 610, 90], ['power', 610, 66, 1.2, 'heart'], ['power', 610, 116, 1.2, 'heart'], ['power', 620, 270, 3, 'fury'], ['helix', 616, 644, 16, 6, 270, 760]] };
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, tarn, arctic, reef, lake, hole, rig, trench];
 /** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

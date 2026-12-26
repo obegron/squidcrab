@@ -4,10 +4,26 @@ import { SPOTS, TREASURES, REACH, bed, from, upNext } from '../src/spots.js';
 import { LEVELS, isOpen } from '../src/levels.js';
 import { Path, roofY } from '../src/path.js';
 import { solve, platforms, reach } from './solve.mjs';
+import { Shaft, LIP, BREATH, wide, rate, spot, ledge } from '../src/shaft.js';
 import { FRIENDS, SCENES } from '../src/story.js';
 
 let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
+/** A dive that goes straight down: a way through every crust that you have time to reach, and nothing you want inside the stone. */
+function pit(def) {
+  const I = def.items, of = k => I.filter(i => i[0] === k), path = new Shaft(def), L = [...of('ledge'), ...of('check').map(i => [...i.slice(0, 3), i[3]])].map(([, d, a, r]) => ({ d, deg: a, ...ledge(d, a, r) })), P = [...of('plate'), ...of('deck')].map(([, d, x, z, r]) => ({ d, x, z, r })).sort((a, b) => a.d - b.d), on = (d, a) => L.find(l => l.d === d && l.deg === a);
+  console.log(`${def.name}: ${def.deep} m straight down, ${L.length} ledges, ${P.length} crusts`);
+  for (const p of P) { if (Math.hypot(p.x, p.z) + p.r > wide(p.d) - 1) fail(`the hole at ${p.d} is in the wall`); if (p.r < 2.5) fail(`the hole at ${p.d} is too small`); for (const l of L) if (Math.abs(l.d - p.d) < 3) fail(`ledge at ${l.d} is too close to the crust at ${p.d}`); }
+  // Sinking without slowing down, there is time to steer from one hole to the next.
+  P.forEach((p, i) => { const q = P[i - 1]; if (!q || p.d - q.d > 40) return; let t = 0; for (let d = q.d; d < p.d; d += .5) t += .5 / Math.max(2, rate(d, def.items && d > BREATH.from && d < BREATH.to ? 2 : 0)); const need = Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r + 1.2; if (need > t * 7.5) fail(`no time to get from the hole at ${q.d} to the one at ${p.d}`); });
+  // However it breathes, a breath in takes you further than a breath out brings you back.
+  for (let d = 15; d < def.deep; d += 5) { let y = 0; for (let t = 0; t < BREATH.beat; t += .02) y += rate(d, t) * .02; if (y < 12) fail(`you hardly sink at ${d}`); }
+  const depth = of('check').map(i => i[1]); depth.forEach((d, i) => { const was = i ? depth[i - 1] : 0; if (d - was > 115 || d - was < 40) fail(`${d - was} m between clams at ${was} and ${d}`); if (path.width(d) > 14) fail(`you could miss the clam at ${d}`); });
+  for (const [k, d, a, r, kind] of I) { if ((k === 'beam' || k === 'mast') && wide(d) - Math.abs(r) - kind < 4) fail(`beam at ${d} leaves no room`); if (['jelly', 'shark'].includes(k) && (k === 'shark' ? a : r) > wide(d) - 1.5) fail(`${k} at ${d} is in the wall`); if (k === 'moon' && !on(d, a) && !(r < wide(d) - 1.5)) fail(`moon at ${d} is out of reach`); if (k === 'want' && !on(d, a)) { const p = P.find(p => p.d === d), q = spot(d, a, r); if (!p || Math.hypot(q.x - p.x, q.z - p.z) < p.r + 1.5 || r > wide(d) - 2) fail(`want at ${d} has nothing to stand on`); } if (k === 'home' && !of('check').some(c => c[1] === d && c[2] === a)) fail('nobody can get home'); if (k === 'urchin' && !on(d, a) && !P.some(p => p.d === d)) fail(`urchin at ${d} hangs in the water`); }
+  for (const [, d, , , , shut] of of('deck')) if (shut && !of('shark').some(s => s[4] === d && s[1] < d && s[1] > d - 9)) fail(`the hatch at ${d} is shut and nobody guards it`); for (const s of of('shark')) if (s[4] && !of('deck').some(k => k[1] === s[4] && k[5])) fail(`the shark at ${s[1]} guards nothing`);
+  for (const [, d, , h] of of('riser')) if (P.some(p => p.d < d && p.d > d - h - 2)) fail(`the bubbles at ${d} hit a crust`); if (of('moon').length !== 3 || of('want').length !== 3 || !of('npc').length) fail('something is missing'); const S = SCENES[def.id]; if (!FRIENDS[def.id] || !S?.intro.length || !S.outro.length || !S.taunt || !S.lore) fail('no story');
+}
 for (const def of LEVELS) {
+  if (def.pit) { pit(def); continue; }
   const path = new Path(def), ys = def.floor.map(f => f[1]), jobs = solve(path), foes = def.items.filter(i => FOES.includes(i[0]));
   console.log(`${def.name}: ${path.len} m long, ${(Math.max(...ys) - Math.min(...ys)).toFixed(0)} m between lowest and highest ground, ${jobs.length} crossings`);
   for (const j of jobs) { if (!j.ok) fail(`${j.kind} at ${j.a.toFixed(0)} cannot be crossed`); for (const p of j.lost) fail(`${p.k} at ${p.s.toFixed(1)} is unreachable`); }
