@@ -9,7 +9,7 @@ const T = V(), D = V(), C = c => new THREE.Color(c);
 class Boss extends Base {
   mat(o, a) { return super.mat(o, { clear: 1, ...a }); }
   /** Is the player on this line, and low enough to be hit? */
-  lash(x0, z0, yaw, len, w, h = 1.5) { const p = this.game.player, x = p.pos.x - x0, z = p.pos.z - z0, f = x * Math.sin(yaw) + z * Math.cos(yaw), q = Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)); return f > -1 && f < len && q < w && p.pos.y < this.fy + h && p.hurt(1, T.set(x0, this.fy, z0).clone()); }
+  lash(x0, z0, yaw, len, w, h = 1.5) { this.game.each(p => { const x = p.pos.x - x0, z = p.pos.z - z0, f = x * Math.sin(yaw) + z * Math.cos(yaw), q = Math.abs(x * Math.cos(yaw) - z * Math.sin(yaw)); if (f > -1 && f < len && q < w && p.pos.y < this.fy + h) p.hurt(1, V(x0, this.fy, z0)); }); }
   dust(x, z, n = 1, up = 1.5) { for (let i = 0; i < n; i++) this.game.gfx.parts.emit(x + (Math.random() - .5) * 3, this.fy + .2, z + (Math.random() - .5) * 3, 0, up, 0, 1.2, this.game.world.def.pal.sandB, .8, 2, { grow: 1 }); }
 }
 
@@ -32,7 +32,7 @@ class Ray extends Boss {
   wave(t) { const p = this.geo.attributes.position, B = this.base; for (let i = 0; i < B.length; i++) { const [x, y, z] = B[i], a = Math.abs(x) / 4, up = (Math.sin(t * 3.4 * this.beat + z * .55 - Math.abs(x) * .5) * .75 + this.lift_()) * a * a * 1.25; p.setXYZ(i, x * (1 - Math.abs(up) * a * .08), y + up, z); } p.needsUpdate = true; this.geo.computeVertexNormals(); }
   lift_() { return this.wing || 0; }
   *script() {
-    const g = this.game, p = g.player; let i = 0; yield* this.wait(.5);
+    const g = this.game, p = g.prey; let i = 0; yield* this.wait(.5);
     for (; ;) {
       const s = i % 2 ? 1 : -1; this.alt = 1.3; yield* this.wait(this.rage ? .7 : 1.2, dt => { const a = Math.atan2(this.pos.x - this.c.x, this.pos.z - this.c.z) + s * .6, x = this.c.x + Math.sin(a) * 11, z = this.c.z + Math.cos(a) * 11; this.face(dt, 3.4, Math.atan2(x - this.pos.x, z - this.pos.z)); this.pos.addScaledVector(this.dir(), 7.5 * dt); this.wall(4); });
       const k = (this.rage ? ['bury', 'sting', 'skim', 'slap'] : ['sting', 'bury', 'slap'])[i++ % (this.rage ? 4 : 3)];
@@ -80,7 +80,7 @@ class Barracuda extends Boss {
   circle(dt, v = 11, R = 13, s = 1) { const a = Math.atan2(this.pos.x - this.c.x, this.pos.z - this.c.z) + s * .5, x = this.c.x + Math.sin(a) * R, z = this.c.z + Math.cos(a) * R; this.face(dt, 5, Math.atan2(x - this.pos.x, z - this.pos.z)); this.pos.addScaledVector(this.dir(), v * dt); this.wall(3); }
   *dart(v = 34) { const g = this.game, d = this.dir(); let far = 0; g.sound.play('dash', 1, this.pos); this.touch = 1; while (far < 42) { const dt = yield; this.pos.addScaledVector(d, v * dt); far += v * dt; g.gfx.parts.emit(this.pos.x - d.x * 3, this.pos.y + Math.random() - .5, this.pos.z - d.z * 3, 0, 0, 0, .35, 0xdff8ff, .5, 1); if (this.wall(3) && far > 5) break; } }
   *script() {
-    const g = this.game, p = g.player; let i = 0; yield* this.wait(.4);
+    const g = this.game, p = g.prey; let i = 0; yield* this.wait(.4);
     for (; ;) {
       const s = i % 2 ? 1 : -1; this.alt = 1.7; yield* this.wait(this.rage ? .8 : 1.4, dt => this.circle(dt, 11, 13, s)); const k = (this.rage ? ['mirror', 'dart', 'scales', 'mirror', 'dart'] : ['dart', 'mirror', 'scales'])[i++ % (this.rage ? 5 : 3)];
       if (k === 'dart') { // straight lines, one after the other, and then into the wall
@@ -90,7 +90,7 @@ class Barracuda extends Boss {
       } else { // three of him, and only one is breathing. Hit that one and the trick is off
         g.sound.play('moon'); g.gfx.rings.spawn(this.pos, .5, 7, .6, 0xe8fff8, { y: 0 }); this.touch = 1; this.found = false; this.split = 1; const o = Math.random() * 6.28, w = Math.floor(Math.random() * 3); let a = Math.atan2(this.pos.x - p.pos.x, this.pos.z - p.pos.z); const all = [this, ...this.ghosts], slot = [w, (w + 1) % 3, (w + 2) % 3]; for (const q of this.ghosts) { q.pos.copy(this.pos); q.yaw = this.yaw; q.g.visible = true; }
         const place = (dt, sp) => { a += dt * sp; all.forEach((q, j) => { const b = a + slot[j] * 2.094, R = 9.5; T.set(p.pos.x + Math.sin(b) * R, 0, p.pos.z + Math.cos(b) * R).sub(this.c).setY(0); if (T.length() > this.R - 3) T.setLength(this.R - 3); T.add(this.c); q.pos.x = damp(q.pos.x, T.x, 5, dt); q.pos.z = damp(q.pos.z, T.z, 5, dt); q.yaw += wrapAngle(Math.atan2(p.pos.x - q.pos.x, p.pos.z - q.pos.z) - q.yaw) * (1 - Math.exp(-9 * dt)); }); for (let j = 0; j < 2; j++) if (Math.random() < dt * 26) g.gfx.parts.emit(this.pos.x + Math.sin(this.yaw) * 3.4, this.pos.y + .3, this.pos.z + Math.cos(this.yaw) * 3.4, (Math.random() - .5), 2, (Math.random() - .5), .28, 0xffffff, 1.3, 1); };
-        g.ui.toast('Only one of them breathes', 'mirror'); for (let n = this.rage ? 2 : 1; n-- && !this.found;) { let t = this.rage ? 2 : 2.6; while (t > 0 && !this.found) { const dt = yield; t -= dt; place(dt, .9); } if (this.found) break; g.sound.play('warn', 1, this.pos); for (const q of all) { q.yaw = Math.atan2(p.pos.x - q.pos.x, p.pos.z - q.pos.z); g.mark({ line: 1, x: q.pos.x, z: q.pos.z, yaw: q.yaw, w: 2.6, len: 22, t: .75 }); } t = .75; while (t > 0 && !this.found) t -= yield; if (this.found) break; g.sound.play('dash', 1, this.pos); let far = 0; while (far < 19) { const dt = yield; far += 32 * dt; for (const q of all) { q.pos.x += Math.sin(q.yaw) * 32 * dt; q.pos.z += Math.cos(q.yaw) * 32 * dt; if (q !== this && Math.hypot(q.pos.x - p.pos.x, q.pos.z - p.pos.z) < 1.7 && p.pos.y < this.fy + 2.6) p.hurt(1, q.pos); } this.wall(3); } }
+        g.ui.toast('Only one of them breathes', 'mirror'); for (let n = this.rage ? 2 : 1; n-- && !this.found;) { let t = this.rage ? 2 : 2.6; while (t > 0 && !this.found) { const dt = yield; t -= dt; place(dt, .9); } if (this.found) break; g.sound.play('warn', 1, this.pos); for (const q of all) { q.yaw = Math.atan2(p.pos.x - q.pos.x, p.pos.z - q.pos.z); g.mark({ line: 1, x: q.pos.x, z: q.pos.z, yaw: q.yaw, w: 2.6, len: 22, t: .75 }); } t = .75; while (t > 0 && !this.found) t -= yield; if (this.found) break; g.sound.play('dash', 1, this.pos); let far = 0; while (far < 19) { const dt = yield; far += 32 * dt; for (const q of all) { q.pos.x += Math.sin(q.yaw) * 32 * dt; q.pos.z += Math.cos(q.yaw) * 32 * dt; if (q !== this) g.each(p => { if (Math.hypot(q.pos.x - p.pos.x, q.pos.z - p.pos.z) < 1.7 && p.pos.y < this.fy + 2.6) p.hurt(1, q.pos); }); } this.wall(3); } }
         this.split = 0; for (const q of this.ghosts) { q.g.visible = false; g.gfx.parts.burst(T.copy(q.pos).setY(this.pos.y), 26, { speed: 6, size: .4, color: 0xe8ffff, life: .7 }); } g.sound.play(this.found ? 'clink' : 'hit'); if (this.found) { this.crash(.5); g.ui.toast('Found him'); } this.alt = 1; this.lean = 1; yield* this.open(this.found ? 3.8 : 2.4); this.lean = 0;
       }
       yield* this.wait(.25);

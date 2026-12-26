@@ -103,7 +103,7 @@ export class Friends {
   talk() {
     const g = this.game, F = this.def, one = t => [['friend', t]]; let L; if (this.done) L = one(F.after); else if (this.ready) { L = F.done; this.done = true; this.keep(q => { q.done = q.met = true; }); } else if (!this.met) { L = F.hi; this.met = true; this.keep(q => { q.met = true; q.got = this.got.slice(); }); } else L = one(F.wait);
     const paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === Object.keys(FRIENDS).length; if (paid) g.gain(THANKS);
-    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { g.player.hp++; g.ui.hearts(); } g.ui.toast(all ? 'Every friend helped. You have one more heart' : `${F.name} gives you ${THANKS} pearls`); });
+    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? 'Every friend helped. You have one more heart' : `${F.name} gives you ${THANKS} pearls`); });
   }
   open(b) { this.light.position.copy(b.pos).setY(b.fy + 1.6); this.light.visible = true; this.exit.visible = true; }
   update(dt) {
@@ -112,6 +112,7 @@ export class Friends {
     const x = p.pos.x - this.pos.x, z = p.pos.z - this.pos.z, d = Math.hypot(x, z), near = d < 14 && !g.crew; this.yaw += wrapAngle((near ? Math.atan2(x, z) : this.place.yaw) - this.yaw) * Math.min(1, dt * 3); const hop = near && !this.met && this.lift === 0 ? Math.abs(Math.sin(t * 5)) * .12 : 0; this.g.position.copy(this.pos).y += this.lift + hop + Math.sin(t * 1.7) * (this.lift ? .16 : 0); this.g.rotation.set(0, this.yaw, Math.sin(t * 1.3) * .035); this.g.scale.y = 1 + Math.sin(t * 2.1) * .018; this.g.visible = d < 90;
     this.bang.visible = !g.crew && g.state !== 'scene' && !this.done && (!this.met || this.ready); this.bang.position.copy(this.g.position).y += (this.def.id === 'hugo' ? 2.9 : this.lift ? 1.5 : 2.3) + Math.sin(t * 3) * .1; this.bang.rotation.y = t * 1.6;
     let song = null; for (const o of this.wants) {
+      const p = g.near(o.home);
       if (o.on) {
         const l = Math.hypot(o.home.x - p.pos.x, o.home.z - p.pos.z); o.g.visible = l < 80; if (l < 24) song = o; o.jolt = damp(o.jolt, 0, 8, dt); if (F.type === 'free') { const j = o.jolt + Math.max(0, Math.sin(t * 1.9 + o.i) - .86) * 2.4; o.cage.rotation.set(Math.sin(t * 38) * j * .09, 0, Math.cos(t * 33) * j * .09); o.in.rotation.y = Math.sin(t * 1.4) * .9; o.in.position.x = Math.sin(t * 2.2) * .16; }
         else { o.in.position.y = 1.1 + Math.sin(t * 2 + o.i) * .13; o.in.rotation.y = F.type === 'lead' ? Math.sin(t * .7) * 1.2 : t * 1.3; if (live && l < 1.8 && Math.abs(p.pos.y - o.home.y) < 2.2) this.take(o); } if (l < 30 && Math.random() < dt * 5) g.gfx.parts.emit(o.home.x + (Math.random() - .5) * 1.4, o.home.y + .3, o.home.z + (Math.random() - .5) * 1.4, 0, 1.1, 0, .16, F.type === 'lead' ? 0x8affc0 : 0xffe08a, 1.4);
@@ -121,7 +122,7 @@ export class Friends {
     }
     if (live && song && (this.chime -= dt) <= 0) { this.chime = 2.4; g.sound.play('want', 1, song.home); }
     this.exitM.uniforms.a.value = damp(this.exitM.uniforms.a.value, g.bossDone && g.state !== 'scene' ? 1 : 0, 1.5, dt); if (this.exit.visible && Math.random() < dt * 22) { const a = Math.random() * 6.28; g.gfx.parts.emit(this.exit.position.x + Math.cos(a) * 1.7, this.exit.position.y + .2, this.exit.position.z + Math.sin(a) * 1.7, 0, (g.world.shore && !g.world.wild ? 1 : 4) + Math.random() * 3, 0, .2, g.world.shore && !g.world.wild ? 0xffd87a : 0xffffff, 1.8, g.world.shore && !g.world.wild ? 0 : 1); }
-    if (this.light.visible) { this.light.rotation.y = t * 1.2; this.light.children[0].position.y = Math.sin(t * 1.6) * .2; if (live) { D.subVectors(T.copy(p.pos).setY(p.pos.y + 1), this.light.position); const l = D.length(); if (l < 1.4) { this.light.visible = false; g.sound.play('moon'); g.gfx.parts.burst(T, 50, { speed: 7, size: .4, color: 0xfff0b0, life: 1.2 }); g.gfx.rings.spawn(T, .4, 5, .7, 0xfff0b0); g.ui.toast(this.id === 'trench' ? 'The lamp itself' : 'A splinter of the lamp'); } else this.light.position.addScaledVector(D, Math.min(1, dt * 7 / l)); } }
+    if (this.light.visible) { const p = g.near(this.light.position); this.light.rotation.y = t * 1.2; this.light.children[0].position.y = Math.sin(t * 1.6) * .2; if (live) { D.subVectors(T.copy(p.pos).setY(p.pos.y + 1), this.light.position); const l = D.length(); if (l < 1.4) { this.light.visible = false; g.sound.play('moon'); g.gfx.parts.burst(T, 50, { speed: 7, size: .4, color: 0xfff0b0, life: 1.2 }); g.gfx.rings.spawn(T, .4, 5, .7, 0xfff0b0); g.ui.toast(this.id === 'trench' ? 'The lamp itself' : 'A splinter of the lamp'); } else this.light.position.addScaledVector(D, Math.min(1, dt * 7 / l)); } }
   }
   /** The little one, on your heels until its parent has it back. */
   follow(o, dt, t) {

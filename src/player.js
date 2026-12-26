@@ -12,6 +12,10 @@ export class Player {
     this.pos = V(); this.prev = V(); this.vel = V(); this.at = V(); this.r = .62; this.h = 1.3; this.id = 'crab'; this.yaw = this.vyaw = 0; this.power = {}; this.reset(V(), 0);
   }
   get hero() { return HEROES[this.id]; }
+  /** The controls this hero answers to. */
+  get pad() { return this.seat || this.game.input; }
+  /** Heroes you can change to: all of them, except the one the other player has. */
+  get free() { const q = this.game.mate(this); return this.game.save.s.heroes.filter(k => k !== q?.id); }
   sk(k) { return this.game.save.s.skills[k] || 0; }
   get maxHp() { return 5 + this.sk('shell') + (this.game.gift('rig') ? 1 : 0) + (Object.values(this.game.save.s.quests).filter(q => q.done).length >= 9 ? 1 : 0); }
   reset(p, yaw) {
@@ -26,10 +30,10 @@ export class Player {
   /** Is most of the hero out of the water? */
   dry() { const W = this.game.world; return !!W?.shore && !W.wild && this.pos.y > W.def.surface - .9; }
   /** Swimmers can't cross land. The walker you used last takes over, and your choice of hero for next time isn't touched. */
-  ashore(quiet) { if (this.hero.land) { this.landId = this.id; return; } const was = this.hero.name, L = this.game.save.s.heroes; this.swap(L.includes(this.landId) ? this.landId : 'crab'); this.game.ui.hero(); if (quiet) return; this.game.sound.play('swap'); T.copy(this.pos).y += .8; this.game.gfx.parts.burst(T, 16, { speed: 5, size: .3, color: this.hero.color, life: .5 }); this.game.ui.toast(`${was} can’t leave the water. ${this.hero.name} takes over`); }
+  ashore(quiet) { if (this.hero.land) { this.landId = this.id; return; } const was = this.hero.name, L = this.free.filter(k => HEROES[k].land); this.swap(L.includes(this.landId) ? this.landId : L[0] || 'crab'); this.game.ui.hero(); if (quiet) return; this.game.sound.play('swap'); T.copy(this.pos).y += .8; this.game.gfx.parts.burst(T, 16, { speed: 5, size: .3, color: this.hero.color, life: .5 }); this.game.ui.toast(`${was} can’t leave the water. ${this.hero.name} takes over`); }
   /** Caught by a big wave. */
   washed(nx, nz) { if (this.inv > 0 || this.dash > 0 || this.game.state !== 'play') return; this.hurt(.5, T.set(this.pos.x - nx, this.pos.y, this.pos.z - nz).clone()); this.vel.x = nx * 11; this.vel.z = nz * 11; }
-  cycle(d) { let L = this.game.save.s.heroes; if (this.dry()) { L = L.filter(k => HEROES[k].land); if (L.length < 2) { this.game.sound.play('no'); this.game.ui.hint('land', true); return; } } if (L.length < 2) return; this.swap(L[(Math.max(0, L.indexOf(this.id)) + d + L.length) % L.length]); this.game.sound.play('swap'); T.copy(this.pos).y += .8; this.game.gfx.parts.burst(T, 16, { speed: 5, size: .3, color: this.hero.color, life: .5 }); this.game.gfx.parts.burst(T, 10, { speed: 3, size: .22, kind: 1, life: .8 }); this.game.save.s.hero = this.id; this.game.ui.hero(); }
+  cycle(d) { let L = this.free; if (this.dry()) { L = L.filter(k => HEROES[k].land); if (L.length < 2) { this.game.sound.play('no'); if (this.game.pair) this.game.ui.toast('Nobody else can walk on land'); else this.game.ui.hint('land', true); return; } } if (L.length < 2) return void (this.game.pair && (this.game.sound.play('no'), this.game.ui.toast('Nobody else is free yet'))); this.swap(L[(Math.max(0, L.indexOf(this.id)) + d + L.length) % L.length]); this.game.sound.play('swap'); T.copy(this.pos).y += .8; this.game.gfx.parts.burst(T, 16, { speed: 5, size: .3, color: this.hero.color, life: .5 }); this.game.gfx.parts.burst(T, 10, { speed: 3, size: .22, kind: 1, life: .8 }); if (this === this.game.heroes[0]) this.game.save.s.hero = this.id; this.pick = this.id; this.game.ui.hero(); }
 
   /** Once per frame: turn buttons into intentions the fixed step can use whenever it's ready. */
   input(inp, camYaw, dt) {
@@ -38,11 +42,11 @@ export class Player {
     this.jumpHeld = inp.held('jump'); if (this.ride) return; const sp = inp.held('special'); if (!sp) this.lockSp = false; this.special(sp && !this.lockSp, inp.hit('special') && !this.lockSp, dt);
   }
   special(held, hit, dt) {
-    const g = this.game, H = this.hero, no = () => { if (hit) { g.sound.play('no'); g.ui.noTide(); } };
+    const g = this.game, H = this.hero, no = () => { if (hit) { g.sound.play('no'); g.ui.noTide(this); } };
     if (this.id === 'crab') { if (hit && !this.slam) { if (this.tide < H.cost) return no(); this.tide -= H.cost; this.slam = this.grounded ? .2 : .001; if (this.grounded) { this.vel.y = 9.5; this.grounded = false; this.on = null; } else this.vel.y = 3; this.vel.x *= .3; this.vel.z *= .3; } }
     else if (this.id === 'cuttle') { if (hit) { if (this.tide < H.cost) return no(); this.tide -= H.cost; this.ink(); } }
     else if (this.id === 'mantis') {
-      if (held && (this.charge > 0 || hit)) { if (this.tide < H.cost) return no(); if (!this.charge) g.sound.play('charge'); const was = this.charge; this.charge = Math.min(1, this.charge + dt / (this.sk('coil') ? .5 : .85)); if (was < 1 && this.charge >= 1) { g.sound.play('ui'); g.input.rumble(.2, .6, 90); } T.copy(this.pos).addScaledVector(F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), .7).y += .7; if (Math.random() < this.charge) g.gfx.parts.burst(T, 1, { speed: -2.5, spread: 1.6, size: .16, color: 0xff8a5a, life: .25 }); }
+      if (held && (this.charge > 0 || hit)) { if (this.tide < H.cost) return no(); if (!this.charge) g.sound.play('charge'); const was = this.charge; this.charge = Math.min(1, this.charge + dt / (this.sk('coil') ? .5 : .85)); if (was < 1 && this.charge >= 1) { g.sound.play('ui'); this.pad.rumble(.2, .6, 90); } T.copy(this.pos).addScaledVector(F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), .7).y += .7; if (Math.random() < this.charge) g.gfx.parts.burst(T, 1, { speed: -2.5, spread: 1.6, size: .16, color: 0xff8a5a, life: .25 }); }
       else if (this.charge > 0) { const c = this.charge; this.charge = 0; if (c < .22) return; this.tide -= H.cost; this.cavitate(c); }
     } else if (this.id === 'puffer') {
       if (held && (this.puff || hit) && this.tide > 0 && (this.puff || this.tide > 12)) { if (!this.puff) { this.puff = true; this.puffY = this.pos.y; g.sound.play('puff'); if (this.grounded) { this.vel.y = 4; this.grounded = false; this.on = null; } } this.tide -= dt * (this.sk('breath') ? 17 : 28); }
@@ -55,7 +59,7 @@ export class Player {
   }
   cavitate(c) {
     const g = this.game, full = c >= 1; this.aim(6); this.punch = .2; F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); this.vel.x = F.x * 17; this.vel.z = F.z * 17; if (!this.grounded) this.vel.y = Math.max(this.vel.y, 2); this.inv = Math.max(this.inv, .25); T.copy(this.pos).addScaledVector(F, 2.1).y += .8;
-    g.gfx.parts.burst(T, 26, { speed: 9, size: .28, kind: 1, life: .7 }); g.gfx.parts.burst(T, 18, { speed: 7, size: .5, color: 0xffc08a, life: .3 }); g.gfx.rings.spawn(T, .3, full ? 4.2 : 2.5, .32, 0xffe0b0, { y: 0, tilt: Math.PI / 2, yaw: this.yaw }); const n = g.strike(T, full ? 2.7 : 2.1, 2 + c * 5, { heavy: true, smash: full, from: this.pos }); if (full) { g.sound.play('heavy'); g.gfx.shake = .5; g.gfx.impactFrame(T, n ? .07 : .045); g.input.rumble(1, .7, 180); } else g.sound.play('hit');
+    g.gfx.parts.burst(T, 26, { speed: 9, size: .28, kind: 1, life: .7 }); g.gfx.parts.burst(T, 18, { speed: 7, size: .5, color: 0xffc08a, life: .3 }); g.gfx.rings.spawn(T, .3, full ? 4.2 : 2.5, .32, 0xffe0b0, { y: 0, tilt: Math.PI / 2, yaw: this.yaw }); const n = g.strike(T, full ? 2.7 : 2.1, 2 + c * 5, { heavy: true, smash: full, from: this.pos }); if (full) { g.sound.play('heavy'); g.gfx.shake = .5; g.gfx.impactFrame(T, n ? .07 : .045); this.pad.rumble(1, .7, 180); } else g.sound.play('hit');
     if (full && this.sk('sono')) g.shoot({ pos: T, vel: F.clone().multiplyScalar(24), r: 1.2, dmg: 3, mine: true, life: .9, color: 0xffe2b0, pierce: true, size: 2.2 });
   }
   unpuff() {
@@ -75,7 +79,7 @@ export class Player {
     for (const j of W.jets) if (j.on && this.dash <= 0) { const x = this.pos.x - j.x, z = this.pos.z - j.z, f = x * j.dx + z * j.dz, q = Math.abs(-x * j.dz + z * j.dx); if (f > 0 && f < j.len && q < 1.15 && Math.abs(this.pos.y + .6 - j.y) < 1.5) { const k = 1 - f / j.len * .5; this.vel.x = damp(this.vel.x, j.dx * 19 * k, 22, dt); this.vel.z = damp(this.vel.z, j.dz * 19 * k, 22, dt); this.charge = 0; } }
     const rush = this.power.rush ? 1.35 : 1, sp = this.hero.speed * rush * (this.puff ? .8 : 1) * (this.charge ? .4 : 1) * (this.atk >= 0 && this.grounded ? .55 : 1);
     if (this.dbuf > 0 && this.dcd <= 0 && !this.slam && (this.grounded || this.adash > 0 || this.power.rush)) {
-      const jet = this.id === 'cuttle' && this.sk('jet'); this.dbuf = 0; this.dash = jet ? .27 : .19; this.dcd = this.power.rush ? .22 : [.75, .52, .32][this.sk('current')] * (g.gift('trawler') ? .65 : 1); if (!this.grounded) this.adash--; if (this.want.lengthSq() > .04) this.yaw = Math.atan2(this.want.x, this.want.z); this.vel.set(Math.sin(this.yaw) * 21, 0, Math.cos(this.yaw) * 21); this.inv = Math.max(this.inv, g.gift('lake') ? this.dash * 2 + .1 : this.dash + .06); this.zap = 0; this.atk = -1; if (this.puff) this.unpuff(); g.sound.play('dash'); T.copy(this.pos).y += .7; g.gfx.parts.burst(T, 12, { speed: 3, size: .22, kind: 1, life: .7 }); g.input.rumble(.1, .4, 70); g.stats.dash = true;
+      const jet = this.id === 'cuttle' && this.sk('jet'); this.dbuf = 0; this.dash = jet ? .27 : .19; this.dcd = this.power.rush ? .22 : [.75, .52, .32][this.sk('current')] * (g.gift('trawler') ? .65 : 1); if (!this.grounded) this.adash--; if (this.want.lengthSq() > .04) this.yaw = Math.atan2(this.want.x, this.want.z); this.vel.set(Math.sin(this.yaw) * 21, 0, Math.cos(this.yaw) * 21); this.inv = Math.max(this.inv, g.gift('lake') ? this.dash * 2 + .1 : this.dash + .06); this.zap = 0; this.atk = -1; if (this.puff) this.unpuff(); g.sound.play('dash'); T.copy(this.pos).y += .7; g.gfx.parts.burst(T, 12, { speed: 3, size: .22, kind: 1, life: .7 }); this.pad.rumble(.1, .4, 70); g.stats.dash = true;
     }
     if (this.dash > 0 && g.gift('river') && (this.zap -= dt) <= 0) { this.zap = .09; T.copy(this.pos).y += .8; if (g.strike(T, 1.3, .8, { from: this.pos })) { g.sound.play('zap'); g.gfx.parts.burst(T, 10, { speed: 7, size: .3, color: 0x8af4ff, life: .3 }); } }
     if (this.dash > 0) { this.dash -= dt; this.vel.y = 0; if (this.dash <= 0) { this.vel.x *= .5; this.vel.z *= .5; } T.copy(this.pos).y += .5 + Math.random() * .5; if (Math.random() < .5) g.gfx.parts.emit(T.x, T.y, T.z, 0, 0, 0, .32, this.hero.color, .28); }
@@ -112,7 +116,7 @@ export class Player {
   }
   jumped(s) { this.buf = 0; this.coyote = 0; this.grounded = false; this.on = null; this.cut = true; this.air = 0; this.game.sound.play(s); }
   land(vy) {
-    const g = this.game; this.landed = vy < -3; if (this.slam) { this.slam = 0; const R = this.sk('wake') ? 6.6 : 4.4; T.copy(this.pos).y += .4; const n = g.strike(T, R, 4 * this.hero.dmg, { heavy: true, smash: true, from: this.pos, freeze: this.sk('frost') ? 3 : 0 }); g.sound.play('heavy'); g.gfx.shake = .55; g.gfx.impactFrame(T, n ? .07 : .04); g.input.rumble(1, .6, 200); g.gfx.rings.spawn(this.pos, .5, R, .45, this.sk('frost') ? 0x9fe8ff : 0xffc9a0); g.gfx.rings.spawn(this.pos, .3, R * .7, .55, 0xffffff); g.gfx.parts.burst(T, 26, { speed: 8, size: .8, color: g.world.def.pal.sandB, life: .8, kind: 2, up: 2, grow: 1 }); if (this.sk('frost')) g.gfx.parts.burst(T, 24, { speed: 8, size: .22, color: 0xbff0ff, life: .9 }); this.inv = Math.max(this.inv, .2); }
+    const g = this.game; this.landed = vy < -3; if (this.slam) { this.slam = 0; const R = this.sk('wake') ? 6.6 : 4.4; T.copy(this.pos).y += .4; const n = g.strike(T, R, 4 * this.hero.dmg, { heavy: true, smash: true, from: this.pos, freeze: this.sk('frost') ? 3 : 0 }); g.sound.play('heavy'); g.gfx.shake = .55; g.gfx.impactFrame(T, n ? .07 : .04); this.pad.rumble(1, .6, 200); g.gfx.rings.spawn(this.pos, .5, R, .45, this.sk('frost') ? 0x9fe8ff : 0xffc9a0); g.gfx.rings.spawn(this.pos, .3, R * .7, .55, 0xffffff); g.gfx.parts.burst(T, 26, { speed: 8, size: .8, color: g.world.def.pal.sandB, life: .8, kind: 2, up: 2, grow: 1 }); if (this.sk('frost')) g.gfx.parts.burst(T, 24, { speed: 8, size: .22, color: 0xbff0ff, life: .9 }); this.inv = Math.max(this.inv, .2); }
     else if (vy < -7) { g.sound.play('land', clamp(-vy / 14, .4, 1.2)); g.gfx.parts.burst(this.pos, 8, { speed: 3, size: .55, color: g.world.def.pal.sandA, life: .6, kind: 2, grow: 1 }); }
   }
   attack(dt) {
@@ -129,7 +133,7 @@ export class Player {
     const g = this.game, W = g.world, n = W.path.nearest(this.pos.x, this.pos.z); this.s = n.s; this.u = n.u; const w = W.path.width(n.s) + W.path.edge;
     if (Math.abs(n.u) > w) { const c = W.path.at(n.s), k = w / Math.abs(n.u); this.pos.x = c.x + (this.pos.x - c.x) * k; this.pos.z = c.z + (this.pos.z - c.z) * k; const q = Math.sign(n.u), nx = Math.cos(c.a) * q, nz = Math.sin(c.a) * q, out = this.vel.x * nx + this.vel.z * nz; if (out > 0) { this.vel.x -= nx * out; this.vel.z -= nz * out; if (!this.grounded && out > 2 && Math.random() < .5) g.gfx.parts.emit(this.pos.x + nx * .8, this.pos.y + Math.random() * 1.4, this.pos.z + nz * .8, -nx * 3, .6, -nz * 3, .16, 0xffffff, .6, 1); } }
     this.safeT -= dt; if (this.grounded && this.safeT <= 0 && (!this.on || this.on.still)) { this.safeT = .15; const s0 = W.path.gapMask(n.s - .8) + W.path.gapMask(n.s + .8); if (this.on?.seg) this.safe.copy(this.pos).y += .1; else if (this.on) this.safe.set(this.on.x, this.on.y1 + .1, this.on.z); else if (!s0 && Math.abs(n.u) < W.path.width(n.s)) this.safe.copy(this.pos).y += .1; }
-    if ((W.path.gap(n.s) && this.pos.y < W.brineY(n.s) + .2) || this.pos.y < W.path.low(n.s) - 14) g.fell();
+    if ((W.path.gap(n.s) && this.pos.y < W.brineY(n.s) + .2) || this.pos.y < W.path.low(n.s) - 14) g.fell(this);
   }
   /** Sepia only. The pearl still counts towards skills, so eating never costs you anything. */
   eat(n) { this.gulp = 1; this.tide = Math.min(100, this.tide + EAT.tide * n); if (this.hp > 0 && this.hp < this.maxHp) { this.hp = Math.min(this.maxHp, this.hp + EAT.hp * n); this.game.ui.hearts(); } this.game.sound.play('eat'); this.game.ui.hint('eat'); }
@@ -137,7 +141,7 @@ export class Player {
     const g = this.game; if (this.inv > 0 || this.dash > 0 || (this.slam > .42) || g.state !== 'play' || g.cut > 0) return false; T.copy(this.pos).y += .8;
     if (this.power.shield && !o.sure) { delete this.power.shield; this.inv = 1.1; g.sound.play('bounce'); g.gfx.parts.burst(T, 30, { speed: 7, size: .3, kind: 1, life: .9 }); g.hitstop(.06); return false; }
     if (this.puff && !o.sure) { this.inv = .3; g.sound.play('clink'); return false; }
-    if (g.rough) d *= 1.5; g.stats.hits++; this.hp -= d * (1 - (this.hero.armor || 0)); if (this.hp <= .001 && this.sk('wind') && !this.winded) { this.winded = true; this.hp = .5; g.sound.play('power'); g.ui.toast('Second wind'); g.gfx.rings.spawn(T, .4, 4, .6, 0x9ff0ff); } this.inv = this.hp === .5 && this.winded ? 2 : 1.25; this.charge = 0; this.cloak = 0; g.gfx.hurt = 1; g.gfx.shake = .4; g.hitstop(.09); g.sound.play('hurt'); g.input.rumble(.8, .8, 220); g.gfx.parts.burst(T, 16, { speed: 6, size: .35, color: 0xff5a6a, life: .5 }); if (from && !o.sure) { F.subVectors(this.pos, from).setY(0).normalize(); this.vel.set(F.x * 9, 6, F.z * 9); this.grounded = false; this.on = null; } this.models[this.id].flash.value.set(1, .3, .3, .8); g.ui.hearts(); if (this.hp <= .001) g.die(); return true;
+    if (g.rough) d *= 1.5; g.stats.hits++; this.hp -= d * (1 - (this.hero.armor || 0)); if (this.hp <= .001 && this.sk('wind') && !this.winded) { this.winded = true; this.hp = .5; g.sound.play('power'); g.ui.toast('Second wind'); g.gfx.rings.spawn(T, .4, 4, .6, 0x9ff0ff); } this.inv = this.hp === .5 && this.winded ? 2 : 1.25; this.charge = 0; this.cloak = 0; g.gfx.hurt = 1; g.gfx.shake = .4; g.hitstop(.09); g.sound.play('hurt'); this.pad.rumble(.8, .8, 220); g.gfx.parts.burst(T, 16, { speed: 6, size: .35, color: 0xff5a6a, life: .5 }); if (from && !o.sure) { F.subVectors(this.pos, from).setY(0).normalize(); this.vel.set(F.x * 9, 6, F.z * 9); this.grounded = false; this.on = null; } this.models[this.id].flash.value.set(1, .3, .3, .8); g.ui.hearts(); if (this.hp <= .001) g.die(this); return true;
   }
   draw(dt, alpha) {
     this.at.lerpVectors(this.prev, this.pos, alpha); this.vyaw += wrapAngle(this.yaw - this.vyaw) * (1 - Math.exp(-22 * dt)); const m = this.models[this.id], W = this.game.world; this.kickT = Math.max(0, (this.kickT || 0) - dt);

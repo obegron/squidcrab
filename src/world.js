@@ -254,14 +254,14 @@ export class World {
 
   // ---- per frame ----------------------------------------------------------
   step(dt) { this.t += dt; for (const m of this.movers) { const c = m.c; c.px = c.x; c.py = c.y1; c.pz = c.z; m.step(m, dt); c.dx = c.x - c.px; c.dy = c.y1 - c.py; c.dz = c.z - c.pz; c.vy = c.dy / dt; } }
-  update(dt, hero, magnet) {
+  update(dt, hero, magnet, up) {
     if (this.tick++ % 10 === 0) { const far = this.shore ? 170 : Math.min(2.2 / this.def.pal.fog, 150); for (const c of this.chunks) { const b = c.boundingSphere; c.visible = Math.hypot(b.center.x - hero.x, b.center.z - hero.z) < far + b.radius; } }
     for (const e of this.shells) { const v = !(this.heroS > e.s0 && this.heroS < e.s1); for (const m of e.parts) m.visible = v; }
     for (const a of this.anim) a(dt); const parts = this.gfx.parts, t = this.t;
     let i = 0; for (const p of this.pearls) {
       if (!p.on) { this.pearlMesh.setMatrixAt(i++, mat4(0, -99, 0, 0, 0, 0, 0)); continue; }
       if (p.loose) { p.wait -= dt; if (!p.rest) this.settle(p, dt); }
-      const dx = hero.x - p.x, dy = hero.y + .6 - p.y, dz = hero.z - p.z, d = Math.hypot(dx, dy, dz); if (d < magnet && !(p.wait > 0)) { p.pull = Math.min(22, (p.pull || 4) + 40 * dt); const k = Math.min(1, p.pull * dt / d); p.x += dx * k; p.y += dy * k; p.z += dz * k; p.rest = false; } else if (p.pull) { /* got away: back to where it belongs */ if (p.loose) { p.pull = 0; p.vx = p.vy = p.vz = 0; } else { const k = Math.min(1, 4 * dt); p.x += (p.x0 - p.x) * k; p.y += (p.y0 - p.y) * k; p.z += (p.z0 - p.z) * k; if (Math.hypot(p.x0 - p.x, p.y0 - p.y, p.z0 - p.z) < .03) { p.x = p.x0; p.y = p.y0; p.z = p.z0; p.pull = 0; } } } p.d = d; this.pearlMesh.setMatrixAt(i++, mat4(p.x, p.y + (p.loose ? 0 : Math.sin(t * 2 + p.x + p.z) * .08), p.z, 0, t, 0, 1));
+      let who = hero, mag = magnet, dx = hero.x - p.x, dy = hero.y + .6 - p.y, dz = hero.z - p.z, d = Math.hypot(dx, dy, dz); if (up) { p.by = up[0]; if (up.length > 1) { d = 1e9; for (const h of up) { const e = Math.hypot(h.pos.x - p.x, h.pos.y + .6 - p.y, h.pos.z - p.z); if (e < d) { d = e; p.by = h; } } who = p.by.pos; mag = p.by.mag; dx = who.x - p.x; dy = who.y + .6 - p.y; dz = who.z - p.z; } else if (up.length) { mag = up[0].mag; } } if (d < mag && !(p.wait > 0)) { p.pull = Math.min(22, (p.pull || 4) + 40 * dt); const k = Math.min(1, p.pull * dt / d); p.x += dx * k; p.y += dy * k; p.z += dz * k; p.rest = false; } else if (p.pull) { /* got away: back to where it belongs */ if (p.loose) { p.pull = 0; p.vx = p.vy = p.vz = 0; } else { const k = Math.min(1, 4 * dt); p.x += (p.x0 - p.x) * k; p.y += (p.y0 - p.y) * k; p.z += (p.z0 - p.z) * k; if (Math.hypot(p.x0 - p.x, p.y0 - p.y, p.z0 - p.z) < .03) { p.x = p.x0; p.y = p.y0; p.z = p.z0; p.pull = 0; } } } p.d = d; this.pearlMesh.setMatrixAt(i++, mat4(p.x, p.y + (p.loose ? 0 : Math.sin(t * 2 + p.x + p.z) * .08), p.z, 0, t, 0, 1));
     }
     this.pearlMesh.count = i; this.pearlMesh.instanceMatrix.needsUpdate = true;
     for (const p of this.powers) { if (!p.on && p.back > 0) { p.back -= dt; if (p.back <= 0) p.on = true; } p.g.visible = p.on; p.g.position.y = p.y + Math.sin(t * 1.6 + p.y) * .14; p.a.rotation.y = t * 1.6; } for (const m of this.moons) { m.me.visible = m.on; m.me.rotation.y = t * 1.2; m.me.position.y = m.y + Math.sin(t * 1.4) * .12; }

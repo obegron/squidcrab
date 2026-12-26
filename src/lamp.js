@@ -18,11 +18,11 @@ export class Search {
   /** In the light, with nothing in between? */
   sees(p) { if (p.cloak > 0) return false; T.copy(p.pos).y += .8; A.subVectors(this.at, T); const d = A.length(); A.divideScalar(d); const b = this.beam || V(); if (-A.dot(b) < Math.cos(HALF * .92)) return false; return this.W.sight(T, A, d - 2) >= d - 2.01; }
   step(g, dt) {
-    const p = g.player, on = p.s > this.s0 - 14 && p.s < this.s1 + 3 && g.state === 'play', near = Math.abs(p.s - this.s1) < 90; this.k = damp(this.k, on ? this.mode === 'blink' ? .12 : 1 : 0, 5, dt); this.bulb.visible = near; this.cone.visible = this.k > .01; const l = this.light; if (!near) { l.intensity = 0; return; }
+    const p = this.mode !== 'sweep' && g.up.includes(this.prey) ? this.prey : g.player, on = p.s > this.s0 - 14 && p.s < this.s1 + 3 && g.state === 'play', near = Math.abs(p.s - this.s1) < 90; this.k = damp(this.k, on ? this.mode === 'blink' ? .12 : 1 : 0, 5, dt); this.bulb.visible = near; this.cone.visible = this.k > .01; const l = this.light; if (!near) { l.intensity = 0; return; }
     this.t += dt; const t = this.t, W = this.W; this.at.copy(this.home); this.at.y += Math.sin(t * .8) * .5; this.at.x += Math.sin(t * .5) * .8;
     // Where it looks: up and down the lane around you, and from side to side. Once it has you it stays on you.
     if (this.mode === 'lock') { T.copy(p.pos).y += .6; this.aim.lerp(T, 1 - Math.exp(-7 * dt)); } else { const s = clamp(p.s + 2 + 3.6 * Math.sin(t * 1.1), this.s0 - 5, this.s1), q = W.path.P(s, p.u * .7 + 4.6 * Math.sin(t * 1.37 + .8)); T.set(q.x, W.path.floor(s) + .5, q.z); this.aim.lerp(T, 1 - Math.exp(-7 * dt)); }
-    this.beam = (this.beam || V()).subVectors(this.aim, this.at).normalize(); if (on && this.tick++ % 3 === 0) { this.seen = this.sees(p); l.shadow.needsUpdate = true; }
+    this.beam = (this.beam || V()).subVectors(this.aim, this.at).normalize(); if (on && this.tick++ % 3 === 0) { if (this.mode === 'sweep') { const q = g.up.find(q => this.sees(q)); this.seen = !!q; this.prey = q || g.player; } else this.seen = this.sees(p); l.shadow.needsUpdate = true; }
     if (on) {
       if (p.s > this.s0 - 6) g.ui.hint('search');
       if (this.mode === 'sweep') { this.e = clamp(this.e + (this.seen ? dt / .28 : -dt * 1.1), 0, 1); if (this.e >= 1) { this.mode = 'lock'; this.left = .45; g.sound.play('warn', 1, p.pos); g.ui.toast('It sees you'); } }

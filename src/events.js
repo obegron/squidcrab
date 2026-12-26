@@ -33,7 +33,7 @@ export class Lava {
     this.stones.forEach((q, i) => {
       const k = clamp((t - 1.3 - i * .45) / .9, 0, 1), heat = 1 - smooth(.4, 3, t - 2.2 - i * .45); q.G.visible = k > 0; q.G.position.y = q.y - (1 - (1 - (1 - k) ** 3)) * q.deep; q.u.uH.value = heat; if (k >= 1 && q.col.off) { q.col.off = false; if (g) { g.sound.play('heavy', .6, q.G.position); T.set(q.col.x, q.y + .2, q.col.z); g.gfx.parts.burst(T, 22, { speed: 5, size: .4, kind: 1, life: 1.6, up: 4 }); g.gfx.parts.burst(T, 14, { speed: 6, size: .22, color: 0xff8a30, life: .8, up: 3 }); g.sound.play('hiss', .4, q.G.position); } }
       if (g && k > 0 && heat > .05 && Math.random() < dt * 26 * heat) { const a = Math.random() * 6.3; g.gfx.parts.emit(q.col.x + Math.cos(a) * q.col.r * .8, q.G.position.y + .2, q.col.z + Math.sin(a) * q.col.r * .8, 0, 2.5, 0, .3 + Math.random() * .4, 0xffffff, 1.4, 1); }
-      if (g && heat > .4 && !q.col.off && g.player.on === q.col && g.player.hurt(1, null)) g.player.vel.y = 8;
+      if (g && heat > .4 && !q.col.off) g.each(p => { if (p.on === q.col && p.hurt(1, null)) p.vel.y = 8; });
     }); if (t > 6 + N * .45) this.all = true; if (g) this.simmer(g, dt);
   }
   simmer(g, dt) { if (g.player.s < this.a - 30 || g.player.s > this.b + 30 || Math.random() > dt * 9) return; const s = lerp(this.a, this.b, Math.random()), q = this.W.path.P(s, (Math.random() * 2 - 1) * 8); g.gfx.parts.emit(q.x, this.y + .3, q.z, 0, 3 + Math.random() * 3, 0, .18 + Math.random() * .3, 0xff7a28, 1.8, 0); }
@@ -80,7 +80,7 @@ export class Rolls {
     for (const b of this.balls) if (b.live) {
       if (!b.air) { b.v = Math.min(9.5, b.v + dt * 7); b.s -= b.v * dt; } const q = W.path.P(b.s, b.u), y = W.ground(q.x, q.z) + BALL * .92; b.vy -= 30 * dt; b.pos.x = q.x; b.pos.z = q.z; b.pos.y += b.vy * dt; if (b.pos.y <= y) { if (b.air) { b.air = false; g.sound.play('heavy', .9, b.pos); g.gfx.shake = Math.max(g.gfx.shake, .3); g.gfx.parts.burst(T.copy(b.pos).addScaledVector(DOWN, 1), 16, { speed: 6, size: .8, color: W.def.pal.sandA, life: .8, kind: 2, up: 2, grow: 1 }); } b.pos.y = y; b.vy = Math.max(b.vy, -2); }
       b.a += b.v / BALL * dt; b.me.rotation.set(b.a, -q.a, 0); if (Math.random() < dt * 24) g.gfx.parts.emit(b.pos.x + (Math.random() - .5) * 2, y - 1, b.pos.z + (Math.random() - .5) * 2, 0, 1, 0, .7, W.def.pal.sandA, .9, 2, { grow: 1.3 });
-      const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, dy = p.pos.y - b.pos.y; if (Math.hypot(dx, dz) < BALL + .35 && dy < BALL * .75 && dy > -BALL - 1.4 && p.hurt(1, b.pos)) { this.burst(b); continue; }
+      if (g.up.some(p => { const dx = p.pos.x - b.pos.x, dz = p.pos.z - b.pos.z, dy = p.pos.y - b.pos.y; return Math.hypot(dx, dz) < BALL + .35 && dy < BALL * .75 && dy > -BALL - 1.4 && p.hurt(1, b.pos); })) { this.burst(b); continue; }
       for (const e of g.enemies) if (e.alive && e.g.visible && e.pos.distanceTo(b.pos) < BALL + .8) e.hit(5, b.pos, { heavy: true }); if (b.s < this.s0) this.burst(b);
     }
   }

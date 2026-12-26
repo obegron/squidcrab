@@ -57,8 +57,9 @@ function lanterns(W, geo) {
 export function spike(W, geo, s, u) {
   const q = W.path.P(s, u), gy = W.ground(q.x, q.z), top = roofY(W.path, q.x, q.z, { s, u }), y = Math.min(top, gy + 11), me = W.mesh(geo('dripstone', 3), vc({ roughness: .5, emissive: 0xff5a20, emissiveIntensity: .16 }, { bump: 1.1, rim: .4 }), q.x, y + .3, q.z, 0, 1.05); me.rotation.x = Math.PI; W.spikes.push({ x: q.x, z: q.z, y: y + .3, gy, me, st: 'hang', t: 0, v: 0, py: y + .3 });
 }
-export function spikes(W, dt, p, g) {
+export function spikes(W, dt, lead, g) {
   for (const k of W.spikes) {
+    const p = g.near(k);
     const d = Math.hypot(k.x - p.pos.x, k.z - p.pos.z); if (d > 60) continue; k.t -= dt; const m = k.me, e = m.material;
     if (k.st === 'hang') { if (d < 2.9 && g.state === 'play' && p.pos.y < k.y - 4) { k.st = 'shake'; k.t = .75; g.sound.play('warn', 1, k); } }
     else if (k.st === 'shake') { m.position.x = k.x + (Math.random() - .5) * .14; e.emissiveIntensity = .9; if (Math.random() < dt * 40) { const a = Math.random() * 6.28; g.gfx.parts.emit(k.x + Math.cos(a) * 1.3, k.gy + .15, k.z + Math.sin(a) * 1.3, 0, .6, 0, .3, 0xff8a40, .4); g.gfx.parts.emit(k.x, k.y - 1, k.z, (Math.random() - .5) * 2, -2, (Math.random() - .5) * 2, .5, W.def.pal.sandA, .8, 2, { grow: 1, g: -5 }); } if (k.t <= 0) { k.st = 'fall'; k.v = 3; k.py = k.y; } }
@@ -80,7 +81,7 @@ export function caveins(W, dt, p, g) {
     if (c.st === 'wait') { if (p.s > c.s0 && p.s < c.s1 - 10 && g.state === 'play') { c.st = 'run'; c.at = c.s0 - 9; c.t = 1; c.due = c.n = 0; g.sound.play('roar'); g.gfx.shake = .6; g.ui.toast('The roof is coming down. Swim'); g.input.rumble(.8, .6, 500); } else continue; }
     if (c.st === 'run') {
       c.t -= dt; if (c.t <= 0) { c.at += dt * (p.s - c.at > 12 ? 10 : 6.6); c.due += dt * 26; } else c.due += dt * 9;
-      if (g.state === 'play') { if (c.at > p.s - .4) { if (p.hurt(1, pw.P(c.at - 2, p.u || 0))) c.at -= 5; c.at = Math.min(c.at, p.s - .4); } g.gfx.shake = Math.max(g.gfx.shake, .1 + .16 * clamp(1 - (p.s - c.at) / 12, 0, 1)); }
+      if (g.state === 'play') { for (const q of g.up) if (c.at > q.s - .4) { const hit = q.hurt(1, pw.P(c.at - 2, q.u || 0)); if (q !== p) { g.scoop(q); continue; } if (hit) c.at -= 5; c.at = Math.min(c.at, p.s - .4); } g.gfx.shake = Math.max(g.gfx.shake, .1 + .16 * clamp(1 - (p.s - c.at) / 12, 0, 1)); }
       if (c.at >= c.s1 || p.s > c.s1 + 3) { c.st = 'done'; g.sound.play('heavy'); g.ui.toast('That way is shut'); }
       for (; c.due > 1; c.due--) { const s = Math.min(c.at - Math.random() * 3.5, c.s1 - 1), w = pw.width(s), u = (Math.random() * 2 - 1) * (w + 1), q = pw.P(s, u), gy = W.ground(q.x, q.z), k = .5 + Math.random() * .95; c.rocks[c.n++ % HEAP] = { x: q.x, z: q.z, y: Math.min(roofY(pw, q.x, q.z, { s, u }), gy + 14), gy: gy + k * .3, k, v: 2, a: Math.random() * 6, w: (Math.random() - .5) * 8 }; if (c.n % 6 === 0) g.sound.play('heavy', .4, q); parts.emit(q.x, gy + 1 + Math.random() * 3, q.z, 0, .6, 0, .9 + Math.random() * .7, 0x4a3a26, 1.3, 2, { grow: 1.2 }); }
     }

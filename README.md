@@ -22,6 +22,12 @@ Needs Node 18+ to serve the files and a browser with WebGL 2.
 
 The controls follow whatever you last used. It runs best on recent high-end phones and tablets, because the levels draw millions of triangles a frame. A mid-range Galaxy A52 runs it with Graphics set to Low in Settings. On a phone, hold it sideways for the widest view. Where the browser allows it, the game goes full screen and turns by itself. You can switch that off in Settings.
 
+## Two players
+
+Press Start on a controller nobody is using, and player two drops in. Or choose Two players in the menu and pick who holds what: two gamepads, or one gamepad and the keyboard. Play alone, in the same menu, goes back to one.
+
+You share the screen, the pearls and the skills, and never the same hero. On land that leaves the crab and the mantis shrimp. The camera pulls back to fit you both, and whoever falls too far behind floats to the other in a bubble. Run out of hearts and you are in a bubble too, until the other one pops it. The dive only goes back to the clam when both of you are out. Bosses have half as much health again and go after you in turn. Best times are only kept for playing alone.
+
 ## The dives
 
 | | Level | Boss | Opens after |
@@ -73,6 +79,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/player.js`, `src/enemies.js`, `src/bosses.js`, `src/bosses2.js`, `src/bosses3.js`, `src/bosses4.js`, `src/bosses5.js`: behaviour. `src/locals.js` has the creatures of Lantern Reef and Deepwater Nine. Boss attacks are generators that read top to bottom.
 - `src/heroes.js`, `src/flora.js`, `src/wilds.js`: models.
 - `src/places.js`, `src/sea.js`, `src/rig.js`: the river and shore scenery, the waves, and the oil rig with its chambers and jets.
+- `src/coop.js`: two players. The bubble, and the point between the two that the camera follows. `game.heroes` is everybody, `game.up` everybody not in a bubble, and `game.player` whoever the code running right now is about.
 - `src/input.js`, `src/touch.js`: every device folded into one set of actions, and the on-screen stick and buttons.
 - `src/drift.js`: currents (`stream` along the path, `drift` across it), the lift jelly (`float`) and the razor clam.
 - `src/floors.js`: what lies on the bottom of each dive. `src/audio.js`: all sound (`play(name, loudness, position)` is heard from that position), with the background of each place in `AMB`.

@@ -13,7 +13,8 @@
 <canvas id="view" aria-label="Game view"></canvas>
 
 <div id="hud" hidden>
-  <div id="who"><img id="face" alt=""><div><div id="hearts" role="img" aria-label="Hearts"></div><div id="tide"><i></i></div><div id="powers"></div></div></div>
+  <div class="who" id="who"><img class="face" id="face" alt=""><div><div class="hearts" id="hearts" role="img" aria-label="Hearts"></div><div class="tide" id="tide"><i></i></div><div class="powers" id="powers"></div></div></div>
+  <div class="who" id="who2" hidden><img class="face" id="face2" alt=""><div><div class="hearts" id="hearts2" role="img" aria-label="Hearts"></div><div class="tide" id="tide2"><i></i></div><div class="powers" id="powers2"></div></div></div>
   <div id="purse"><span class="pearl"></span><b id="pearls">0</b></div>
   <div id="quest" hidden></div>
   <div id="bossbar" hidden><span></span><div><i></i><i></i></div></div>
@@ -42,6 +43,7 @@
 <section id="skills" class="screen panel wide" hidden><header><h2>Skills</h2><div class="purse"><span class="pearl"></span><b id="skillpearls">0</b></div></header><div id="skillgrid"></div><nav><button data-act="back">Back</button></nav></section>
 <section id="settings" class="screen panel" hidden><h2>Settings</h2><div id="setlist"></div><nav><button data-act="back">Back</button></nav></section>
 <section id="controls" class="screen panel wide" hidden><h2>Controls</h2><div class="scroll"><table id="keys"></table></div><p id="keynote"></p><nav><button id="resetkeys" data-act="resetkeys" hidden>Reset all keys</button><button data-act="back">Back</button></nav></section>
+<section id="coop" class="screen panel" hidden><h2>Two players</h2><ol id="seats"></ol><p>You share the screen, the pearls and the skills, and never the same hero. Fall behind and a bubble carries you to the other. Run out of hearts and the other one can pop your bubble. During a dive, player two can also just press Start on a second controller.</p><nav><button data-act="back">Back</button></nav></section>
 <section id="win" class="screen panel" hidden><h2 id="wintitle"></h2><div id="winbody"></div><nav id="winnav"></nav></section>
 <section id="log" class="screen panel wide" hidden><h2>Logbook</h2><p id="logtop"></p><ul id="loglist"></ul><nav id="lognav"></nav></section>
 <section id="clams" class="screen panel wide" hidden><h2>Go back to a clam</h2><div id="clamlist"></div><nav><button data-act="back">Back</button></nav></section>

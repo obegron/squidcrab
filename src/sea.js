@@ -81,7 +81,7 @@ export class Sea {
       for (const b of e.base) { const uu = u + Math.sin(b.s * .35 + e.s0) * .55, hh = e.h * (.88 + .16 * Math.sin(b.s * .8 + t)) * b.end; const gy = Math.max(S - .1, this.W.ground(b.x + b.nx * uu, b.z + b.nz * uu)); for (const [pu, py] of e.PR) { const q = uu + pu * (.55 + .45 * b.end); let y = gy; if (pu < -1 || pu > .9) y = Math.max(S - .1, this.W.ground(b.x + b.nx * q, b.z + b.nz * q)); P[c++] = b.x + b.nx * q; P[c++] = y + .04 + py * hh; P[c++] = b.z + b.nz * q; } }
       e.me.geometry.attributes.position.needsUpdate = true; e.me.geometry.computeVertexNormals(); if (!e.told && hero.s > e.s0 - 12 && hero.s < e.s1 + 12) { e.told = true; sound.play('surf'); }
       for (let i = 0; i < 3; i++) if (Math.random() < dt * 40 * e.h) { const b = e.base[Math.floor(Math.random() * e.base.length)], q = u + .8; this.gfx.parts.emit(b.x + b.nx * q, S + 1.4 + e.h, b.z + b.nz * q, b.nx * 4, 2 + Math.random() * 2, b.nz * 4, .16 + Math.random() * .2, 0xffffff, .7, 1); }
-      if (hero.s > e.s0 + 1 && hero.s < e.s1 - 1 && e.h > .45 && Math.abs(hero.u - u - .4) < .75) { const g = Math.max(S, this.W.ground(hero.pos.x, hero.pos.z)); if (hero.pos.y < g + e.h * .8 && !hero.on) { const a = this.W.path.at(hero.s).a; hero.washed(Math.cos(a), Math.sin(a)); } }
+      for (const h of hero.game.up) if (h.s > e.s0 + 1 && h.s < e.s1 - 1 && e.h > .45 && Math.abs(h.u - u - .4) < .75) { const g = Math.max(S, this.W.ground(h.pos.x, h.pos.z)); if (h.pos.y < g + e.h * .8 && !h.on) { const a = this.W.path.at(h.s).a; h.washed(Math.cos(a), Math.sin(a)); } }
     }
   }
   dispose() { this.tex.dispose(); }
