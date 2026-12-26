@@ -5,7 +5,7 @@ import { MODELS } from './heroes.js';
 import { damp, clamp, wrapAngle, lerp } from './path.js';
 import { V } from './flora.js';
 
-const T = V(), F = V();
+const T = V(), F = V(), FULL = .8; // seconds until Fugu's spines are at their best
 export class Player {
   constructor(game) {
     this.game = game; this.models = {}; for (const id of HERO_IDS) { const m = this.models[id] = new MODELS[id](); m.g.visible = false; game.gfx.scene.add(m.g); }
@@ -49,8 +49,10 @@ export class Player {
       if (held && (this.charge > 0 || hit)) { if (this.tide < H.cost) return no(); if (!this.charge) g.sound.play('charge'); const was = this.charge; this.charge = Math.min(1, this.charge + dt / (this.sk('coil') ? .5 : .85)); if (was < 1 && this.charge >= 1) { g.sound.play('ui'); this.pad.rumble(.2, .6, 90); } T.copy(this.pos).addScaledVector(F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)), .7).y += .7; if (Math.random() < this.charge) g.gfx.parts.burst(T, 1, { speed: -2.5, spread: 1.6, size: .16, color: 0xff8a5a, life: .25 }); }
       else if (this.charge > 0) { const c = this.charge; this.charge = 0; if (c < .22) return; this.tide -= H.cost; this.cavitate(c); }
     } else if (this.id === 'puffer') {
-      if (held && (this.puff || hit) && this.tide > 0 && (this.puff || this.tide > 12)) { if (!this.puff) { this.puff = true; this.puffY = this.pos.y; g.sound.play('puff'); if (this.grounded) { this.vel.y = 4; this.grounded = false; this.on = null; } } this.tide -= dt * (this.sk('breath') ? 17 : 28); }
-      else if (this.puff) this.unpuff(); else if (hit) no();
+      this.puffCd = Math.max(0, (this.puffCd || 0) - dt); if (hit) this.puffAsk = true; if (!held) this.puffAsk = false; // pressed a moment too early: it starts as soon as he has his breath back
+      if (held && (this.puff || (this.puffAsk && !this.puffCd)) && this.tide > 0 && (this.puff || this.tide > 12)) { const was = this.puffT; this.puffT = this.puff ? was + dt : 0; if (was < FULL && this.puffT >= FULL) { g.sound.play('ui'); this.pad.rumble(.2, .6, 90); g.gfx.rings.spawn(T.copy(this.pos).setY(this.pos.y + .9), .8, 2.1, .3, 0xfff2c0); }
+        if (!this.puff) { this.puffAsk = false; this.puff = true; this.puffY = this.pos.y; g.sound.play('puff'); if (this.grounded) { this.vel.y = 4; this.grounded = false; this.on = null; } } this.tide -= dt * (this.sk('breath') ? 17 : 28); }
+      else if (this.puff) this.unpuff(); else if (hit && this.tide <= 12) no();
     }
   }
   ink() {
@@ -62,8 +64,10 @@ export class Player {
     g.gfx.parts.burst(T, 26, { speed: 9, size: .28, kind: 1, life: .7 }); g.gfx.parts.burst(T, 18, { speed: 7, size: .5, color: 0xffc08a, life: .3 }); g.gfx.rings.spawn(T, .3, full ? 4.2 : 2.5, .32, 0xffe0b0, { y: 0, tilt: Math.PI / 2, yaw: this.yaw }); const n = g.strike(T, full ? 2.7 : 2.1, 2 + c * 5, { heavy: true, smash: full, from: this.pos }); if (full) { g.sound.play('heavy'); g.gfx.shake = .5; g.gfx.impactFrame(T, n ? .07 : .045); this.pad.rumble(1, .7, 180); } else g.sound.play('hit');
     if (full && this.sk('sono')) g.shoot({ pos: T, vel: F.clone().multiplyScalar(24), r: 1.2, dmg: 3, mine: true, life: .9, color: 0xffe2b0, pierce: true, size: 2.2 });
   }
+  /** The spines are only as good as the breath behind them: none for a quick tap, all of them after FULL seconds. They cost tide too, so floating stays cheaper than shooting. */
   unpuff() {
-    this.puff = false; const g = this.game, n = this.sk('quills') ? 24 : 12; g.sound.play('spines'); g.gfx.shake = Math.max(g.gfx.shake, .15); T.copy(this.pos).y += .9; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + this.yaw, up = (i % 3) * .1 - .06; g.shoot({ pos: T, vel: V(Math.sin(a), up, Math.cos(a)).multiplyScalar(17), r: .4, dmg: 1.4, mine: true, life: .75, color: 0xfff2c0, spine: true, toxin: this.sk('toxin') }); } g.gfx.parts.burst(T, 14, { speed: 5, size: .25, kind: 1, life: .7 }); this.inv = Math.max(this.inv, .2);
+    this.puff = false; this.puffCd = .3; const g = this.game, c = clamp((this.puffT - .25) / (FULL - .25), 0, 1); if (c <= 0) { g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + .9), 6, { speed: 3, size: .2, kind: 1, life: .5 }); return; }
+    const n = Math.round((this.sk('quills') ? 24 : 12) * (.34 + .66 * c)); this.tide = Math.max(0, this.tide - 15 * c); g.sound.play('spines'); g.gfx.shake = Math.max(g.gfx.shake, .15); T.copy(this.pos).y += .9; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + this.yaw, up = (i % 3) * .1 - .06; g.shoot({ pos: T, vel: V(Math.sin(a), up, Math.cos(a)).multiplyScalar(17), r: .4, dmg: .6 + .8 * c, mine: true, life: .75, color: 0xfff2c0, spine: true, toxin: this.sk('toxin') }); } g.gfx.parts.burst(T, 14, { speed: 5, size: .25, kind: 1, life: .7 }); this.inv = Math.max(this.inv, .2);
   }
   /** Turn towards whatever the player was probably aiming at. */
   aim(range) { let best = range, a = null; for (const t of this.game.targets()) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = Math.hypot(dx, dz) - t.r, y = Math.atan2(dx, dz), w = this.want.lengthSq() > .1 ? Math.atan2(this.want.x, this.want.z) : this.yaw; if (d < best && Math.abs(wrapAngle(y - w)) < 1.5 && Math.abs(t.pos.y - this.pos.y) < 4) { best = d; a = y; } } if (a !== null) this.yaw = a; else if (this.want.lengthSq() > .1) this.yaw = Math.atan2(this.want.x, this.want.z); }
