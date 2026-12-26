@@ -75,6 +75,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/fjord.js`: Storfossen. The river has a sloping surface of its own (`River`), a current with things in it (`rapids`) and the waterfall (`Fall`).
 - `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
 - `src/ruins.js`: the temple in the Mekong Caves. Galleries are `ruin` in the level data, towers are the `towers` list, and gateways and railings are listed in the file.
+- `src/reef.js`: who lives on Lantern Reef. Every fish there is an outline and a colour rule in `MODEL`. `sc.world.whale()` calls the whale shark.
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.

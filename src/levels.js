@@ -122,11 +122,11 @@ const reef = new Dive()
   .walk(22, 0, [...foes('cuda', [12, -3], [15, 3]), trail(4, 19, 5), ['power', 18, 0, 1.2, 'shield']]).check()
   .gap(38, -5, [['move', 5, -4, .4, 2.2, 0, 8, 0, 6], ['hint', -4, 'lane'], ['coral', 11, 0, .6, 2.1], ['stream', 9.5, 30, 5], ['coral', 30, 0, -2.4, 2.6], ['coral', 30, -6.2, .2, 1.5], ['moon', 30, -6.2, 1.4], air(11, 0, 1.6, 30, 0, -1.8, 11)])
   .walk(26, 0, [...foes('scuttler', [9, -4], [11, 4], [14, 0]), ['spitter', 20, 0], ...late(['jelly', 15, 4], ['jelly', 15, -4], ['cuda', 21, 3], ['spitter', 21, -4], ['cleaner', 17, 0]), trail(4, 22, 6)], 10).gate(20).down(8).check()
-  .walk(28, 1, [['urchin', 12, -3], ['urchin', 15, 3], ['jelly', 21, 0], trail(5, 25, 6)])
+  .walk(28, 1, [['urchin', 12, -3], ['urchin', 15, 3], ['jelly', 21, 0], ['moray', 18, -7.6], trail(5, 25, 6)])
   .gap(30, 2, [['float', 5.4, 0, .4, 2.3, 4], ['coral', 13, -2, 4.6, 2], ['coral', 18.4, 2, 2.6, 2.1], ['coral', 24.2, -.5, 3.4, 2], ['coral', 27.6, 0, 2.6, 1.4], air(5.4, 0, .4, 24.2, -.5, 3.4, 9)]).check()
   .walk(20, 0, [...foes('cuda', [12, 0]), trail(4, 14, 4)])
   .up(8, [['bounce', -3, 0, 19], ['pearls', -3, 0, -3, 0, 5, 3, 10]])
-  .walk(20, 0, [['cuda', 11, 0], ['spitter', 15, 4], trail(3, 18, 5)])
+  .walk(20, 0, [['cuda', 11, 0], ['spitter', 15, 4], ['moray', 9, 7.6], trail(3, 18, 5)])
   .end({ id: 'reef', name: 'Lantern Reef', blurb: 'Every colour there is, and one of them is venomous.', boss: 'lionfish', bossName: 'Queen Volitans', after: 'mangrove', litter: { bag: 1, can: 1 }, pal: PAL.reef, surface: 46, open: true, pitch: .24, hills: 1.35, seed: 37, arena: 22, unlock: null,
     turns: [[50, 10], [70, 55], [80, -80], [80, 70], [80, -65], [80, 70], [80, -70], [80, 65], [80, -60], [80, 40], [60, 0]] });
 
