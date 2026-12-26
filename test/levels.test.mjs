@@ -7,7 +7,7 @@ import { solve, platforms, reach } from './solve.mjs';
 import { Shaft, LIP, BREATH, wide, rate, spot, ledge } from '../src/shaft.js';
 import { FRIENDS, SCENES } from '../src/story.js';
 
-let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel', 'tin'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
 /** A dive that goes straight down: a way through every crust that you have time to reach, and nothing you want inside the stone. */
 function pit(def) {
   const I = def.items, of = k => I.filter(i => i[0] === k), path = new Shaft(def), L = [...of('ledge'), ...of('check').map(i => [...i.slice(0, 3), i[3]])].map(([, d, a, r]) => ({ d, deg: a, ...ledge(d, a, r) })), P = [...of('plate'), ...of('deck')].map(([, d, x, z, r]) => ({ d, x, z, r })).sort((a, b) => a.d - b.d), on = (d, a) => L.find(l => l.d === d && l.deg === a);

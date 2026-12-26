@@ -5,6 +5,7 @@ import { Whirl } from './whirl.js';
 import { reef, SCHOOLS } from './reef.js';
 import { DEEP } from './deep.js';
 import { tarn, LAKE } from './tarn.js';
+import './tin.js';
 import { delta, BREAM, Runner, Herd, Trunk, Sip, burrow } from './delta.js';
 import { Fruits } from './fruit.js';
 import { arctic, POLAR, iceM } from './arctic.js';
