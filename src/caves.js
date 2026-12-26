@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { std, U } from './gfx.js';
 import { rng, noise3, lerp, clamp, smooth, roofY } from './path.js';
 import { make, merge, paint, tube, warp, V } from './flora.js';
+import { iceM } from './arctic.js';
 
 const vc = (o = {}, a = {}) => std(0xffffff, { vertexColors: true, ...o }, a), C = c => new THREE.Color(c), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = V(), S = V(), T = V();
 /** Dripstone: a tapering, ribbed cone. Points up from 0; hang it by turning it over. */
@@ -26,36 +27,36 @@ const BEAM = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: fal
   fragmentShader: 'uniform sampler2D uNoise; uniform float uTime; uniform vec3 tint; varying vec3 n, v; varying vec2 q; void main(){ float l = max(length(n) * length(v), 1e-5), e = clamp(abs(dot(n, v)) / l, 0., 1.); float a = pow(e, 2.2) * smoothstep(0., .3, q.y) * smoothstep(1.5, 9., length(v)) * (.45 + texture2D(uNoise, vec2(q.x * 1.5 + uTime * .012, .3)).r) * .22; gl_FragColor = vec4(tint * a, 1.); }' });
 
 export function caves(W, geo) {
-  const p = W.path, D = W.def, list = D.items.filter(i => i[0] === 'cave'); if (!list.length || W.ship) return; W.lamps ||= []; const r = rng(D.seed + 41);
-  const mat = std(0xffffff, { roughness: .95, side: 2 }, { ground: { uSandA: D.pal.rock, uSandB: D.pal.rock, uRock: D.pal.rock, uMoss: D.pal.moss } }), stone = vc({ roughness: .55 }, { bump: 1.1, rim: .15, clear: 1 }), low = W.scatter.bind(W);
+  const p = W.path, D = W.def, cold = D.id === 'arctic', list = D.items.filter(i => i[0] === 'cave'); if (!list.length || W.ship) return; W.lamps ||= []; const r = rng(D.seed + 41);
+  const mat = cold ? std(0x8fcbe8, { roughness: .2, side: 2, emissive: 0x2a86c0, emissiveIntensity: .3 }, { bump: 1.1, rim: .4, clear: 1 }) : std(0xffffff, { roughness: .95, side: 2 }, { ground: { uSandA: D.pal.rock, uSandB: D.pal.rock, uRock: D.pal.rock, uMoss: D.pal.moss } }), stone = cold ? iceM() : vc({ roughness: .55 }, { bump: 1.1, rim: .15, clear: 1 }), low = W.scatter.bind(W);
   for (const [, s0, s1] of list) {
     const nu = 34, a = s0 - 2.2, L = s1 - s0 + 4.4, ns = Math.ceil(L / 1.1); // in pieces, so the ones behind you aren't drawn
     for (let b = 0; b < ns; b += 36) { const m = Math.min(36, ns - b), pos = [], ix = []; for (let i = 0; i <= m; i++) { const s = a + (b + i) / ns * L, w = p.width(s) + 17; for (let j = 0; j <= nu; j++) { const u = lerp(-w, w, j / nu), q = p.P(s, u); pos.push(q.x, roofY(p, q.x, q.z, { s, u }), q.z); if (i < m && j < nu) { const o = i * (nu + 1) + j, k = o + nu + 1; ix.push(o, o + 1, k, k, o + 1, k + 1); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); W.mesh(g, mat, 0, 0, 0); }
     for (let s = s0 + 1; s < s1; s += 40) { // dripstone overhead and along the walls, 40 m at a time
       const e = Math.min(s + 40, s1 - 1), up = [], dn = []; for (let i = 0; i < (e - s) * 2.6; i++) { const t = lerp(s, e, r()), u = (r() * 2 - 1) * (p.width(t) + 5), q = p.P(t, u), y = roofY(p, q.x, q.z, { s: t, u }), gy = W.ground(q.x, q.z), k = .35 + r() * r() * 1.15; if (y - gy < 4) continue; dn.push([q.x, y + .35, q.z, Math.min(k, (y - gy) * (Math.abs(u) < p.width(t) ? .09 : .16))]); if (Math.abs(u) > p.width(t) - .3 && r() < .75) up.push([q.x, gy - .15, q.z, .4 + r() * .9]); }
-      for (const [L2, flip] of [[dn, Math.PI], [up, 0]]) for (const v of [0, 1]) { const A = L2.filter((_, i) => i % 2 === v); if (!A.length) continue; const im = new THREE.InstancedMesh(geo('dripstone', v + 1), stone, A.length); A.forEach(([x, y, z, k], i) => im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(flip + (r() - .5) * .1, r() * 6.28, 0)), S.set(k, k * (.8 + r() * .7), k)))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); W.chunks.push(im); W.g.add(im); }
+      for (const [L2, flip] of [[dn, Math.PI], [up, 0]]) for (const v of [0, 1]) { const A = L2.filter((_, i) => i % 2 === v); if (!A.length) continue; const im = new THREE.InstancedMesh(geo(cold ? 'icicle' : 'dripstone', v + 1), stone, A.length); A.forEach(([x, y, z, k], i) => im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(flip + (r() - .5) * .1, r() * 6.28, 0)), S.set(k, k * (.8 + r() * .7), k)))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); W.chunks.push(im); W.g.add(im); }
     }
-    for (const [k, c] of [[1, 0xffb040], [3, 0x5affc8]]) { low(geo('glow', k), vc({ emissive: c, emissiveIntensity: 1 }, { sway: 'soft', glowN: 1 }), 75 * L / p.len, { s: [s0 + 4, s1 - 4], u: [-2, 5], size: [.5, 1.5], steep: .2, shadow: false }); low(geo('glow', k), vc({ emissive: c, emissiveIntensity: .9 }, { sway: 'soft', glowN: 1 }), 32 * L / p.len, { s: [s0 + 4, s1 - 4], in: true, min: 3.6, size: [.3, .6], shadow: false }); }
+    if (!cold) for (const [k, c] of [[1, 0xffb040], [3, 0x5affc8]]) { low(geo('glow', k), vc({ emissive: c, emissiveIntensity: 1 }, { sway: 'soft', glowN: 1 }), 75 * L / p.len, { s: [s0 + 4, s1 - 4], u: [-2, 5], size: [.5, 1.5], steep: .2, shadow: false }); low(geo('glow', k), vc({ emissive: c, emissiveIntensity: .9 }, { sway: 'soft', glowN: 1 }), 32 * L / p.len, { s: [s0 + 4, s1 - 4], in: true, min: 3.6, size: [.3, .6], shadow: false }); }
     for (let s = s0 + 9; s < s1 - 6; s += 15) { const q = p.P(s, (p.width(s) - .5) * (Math.round(s) % 2 ? 1 : -1)), y = p.floor(s); W.lamps.push(V(q.x, y + 3.2, q.z)); }
   }
-  lanterns(W, geo);
+  lanterns(W, geo, cold);
   // Daylight falling in between one cave and the next, and at each mouth.
   const beam = BEAM(), at = []; list.sort((a, b) => a[1] - b[1]); for (let i = 1; i < list.length; i++) at.push([(list[i - 1][2] + list[i][1]) / 2, list[i][1] - list[i - 1][2]]);
   W.lightwells = at.map(q => q[0]); const sun = V(...D.pal.sunDir).normalize(), up = V(0, 1, 0); for (const [s, w] of at) for (let i = 0; i < 6; i++) { const q = p.P(s + (r() - .5) * w * .7, (r() - .5) * 11), h = 34, R = .7 + r() * 1.7, me = W.mesh(new THREE.CylinderGeometry(R, R * 1.5, h, 22, 1, true), beam, q.x, p.floor(s) + h / 2 - 3, q.z); me.quaternion.setFromUnitVectors(up, T.copy(sun).lerp(up, .45).normalize()); me.castShadow = me.receiveShadow = false; me.renderOrder = 5; }
 }
 
 /** Something to see where the lamplight comes from: glowing fruit on a root that has come through the roof, with a soft halo. */
-function lanterns(W, geo) {
-  const L = W.lamps, up = V(0, 1, 0), fruit = new THREE.InstancedMesh(geo('lantern'), vc({ emissive: 0xffa030, emissiveIntensity: 1.5, roughness: .4 }, { glowN: .25 }), L.length), root = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .06, 1, 6).translate(0, .5, 0), std(0x4a3420, { roughness: .9 }), L.length), at = [];
+function lanterns(W, geo, cold) {
+  const L = W.lamps, up = V(0, 1, 0), fruit = new THREE.InstancedMesh(geo(cold ? 'crystal' : 'lantern'), vc({ emissive: cold ? 0x3ab0ff : 0xffa030, emissiveIntensity: cold ? .9 : 1.5, roughness: .4 }, { glowN: .25 }), L.length), root = new THREE.InstancedMesh(new THREE.CylinderGeometry(.035, .06, 1, 6).translate(0, .5, 0), std(cold ? 0xc8ecfc : 0x4a3420, { roughness: cold ? .2 : .9 }), L.length), at = [];
   L.forEach((l, i) => { const n = W.path.nearest(l.x, l.z), top = roofY(W.path, l.x, l.z, n); fruit.setMatrixAt(i, M.compose(l, Q.setFromAxisAngle(up, i * 2.4), S.setScalar(1))); root.setMatrixAt(i, M.compose(P.copy(l).setY(l.y + .25), Q.identity(), S.set(1, Math.max(.5, top - l.y + .6), 1))); at.push(l.x, l.y - .1, l.z); });
   for (const m of [fruit, root]) { m.frustumCulled = false; W.g.add(m); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); const halo = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: 'uniform float uTime, uFogD; varying float a; void main(){ vec4 p = viewMatrix * vec4(position, 1.); float d = length(p.xyz); a = exp(-pow(d * uFogD, 1.35)) * (.9 + sin(uTime * 1.7 + position.x) * .1); p.xyz *= 1. - .8 / d; gl_Position = projectionMatrix * p; gl_PointSize = min(2400. / d, 500.); }', fragmentShader: 'varying float a; void main(){ float r = max(1. - length(gl_PointCoord - .5) * 2., 0.); gl_FragColor = vec4(vec3(1., .55, .16) * (r * r * .16 + pow(r, 7.) * .3) * a, 1.); }' }));
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); const halo = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: 'uniform float uTime, uFogD; varying float a; void main(){ vec4 p = viewMatrix * vec4(position, 1.); float d = length(p.xyz); a = exp(-pow(d * uFogD, 1.35)) * (.9 + sin(uTime * 1.7 + position.x) * .1); p.xyz *= 1. - .8 / d; gl_Position = projectionMatrix * p; gl_PointSize = min(2400. / d, 500.); }', fragmentShader: 'varying float a; void main(){ float r = max(1. - length(gl_PointCoord - .5) * 2., 0.); gl_FragColor = vec4(' + (cold ? 'vec3(.2, .62, 1.)' : 'vec3(1., .55, .16)') + ' * (r * r * .16 + pow(r, 7.) * .3) * a, 1.); }' }));
   halo.frustumCulled = false; halo.renderOrder = 5; W.g.add(halo);
 }
 
 /** A stalactite over the path that has been waiting for somebody to walk under it. */
 export function spike(W, geo, s, u) {
-  const q = W.path.P(s, u), gy = W.ground(q.x, q.z), top = roofY(W.path, q.x, q.z, { s, u }), y = Math.min(top, gy + 11), me = W.mesh(geo('dripstone', 3), vc({ roughness: .5, emissive: 0xff5a20, emissiveIntensity: .16 }, { bump: 1.1, rim: .4 }), q.x, y + .3, q.z, 0, 1.05); me.rotation.x = Math.PI; W.spikes.push({ x: q.x, z: q.z, y: y + .3, gy, me, st: 'hang', t: 0, v: 0, py: y + .3 });
+  const cold = W.def.id === 'arctic', q = W.path.P(s, u), gy = W.ground(q.x, q.z), top = roofY(W.path, q.x, q.z, { s, u }), y = Math.min(top, gy + 11), me = W.mesh(geo(cold ? 'icicle' : 'dripstone', 3), vc({ roughness: .5, emissive: 0xff5a20, emissiveIntensity: .16 }, { bump: 1.1, rim: .4 }), q.x, y + .3, q.z, 0, 1.05); me.rotation.x = Math.PI; W.spikes.push({ x: q.x, z: q.z, y: y + .3, gy, me, st: 'hang', t: 0, v: 0, py: y + .3 });
 }
 export function spikes(W, dt, lead, g) {
   for (const k of W.spikes) {

@@ -11,6 +11,8 @@ import { MORE } from './bosses2.js';
 import { COLD } from './bosses4.js';
 import { IRON } from './bosses5.js';
 import { DEEP } from './bosses3.js';
+import { FRESH } from './tarn.js';
+import { ICY } from './arctic.js';
 import { jets } from './rig.js';
 import { spikes, caveins, resetFalls } from './caves.js';
 import { crossed } from './lake.js';
@@ -101,7 +103,7 @@ class Game {
   clam(i) { return this.save.s.clams[LEVELS[i].id]?.check ?? -1; }
   gain(n) { this.pending += n; this.stats.pearls += n; }
   clear() { this.shots.length = 0; this.timers.length = 0; this.slow = 0; this.stop = 0; this.cut = 0; this.darkTo = 0; for (const w of this.waves) { w.on = false; w.m.visible = false; } for (const m of this.marks) { m.t = 0; m.m.visible = false; } this.bossLight.intensity = 0; }
-  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new (BOSSES[this.world.def.boss] || MORE[this.world.def.boss] || DEEP[this.world.def.boss] || COLD[this.world.def.boss] || IRON[this.world.def.boss])(this); if (this.rough) this.boss.max = this.boss.hp *= 1.35; if (this.pair) this.boss.max = this.boss.hp *= 1.5; this.quarry = this.heroes[0]; this.boss.update(.016); }
+  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new ({ ...FRESH, ...ICY }[this.world.def.boss] || BOSSES[this.world.def.boss] || MORE[this.world.def.boss] || DEEP[this.world.def.boss] || COLD[this.world.def.boss] || IRON[this.world.def.boss])(this); if (this.rough) this.boss.max = this.boss.hp *= 1.35; if (this.pair) this.boss.max = this.boss.hp *= 1.5; this.quarry = this.heroes[0]; this.boss.update(.016); }
   respawn(first) {
     const w = this.world, p = this.player, c = this.check >= 0 ? w.checks[this.check] : null, s = c ? c.s : 2, q = w.path.P(s), y = w.ground(q.x, q.z); this.showcase(false); p.reset(V(q.x, y + (first ? .2 : 1), q.z), Math.PI - q.a); const L = this.save.s.heroes; for (const k in p.models) p.models[k].g.visible = false; p.swap(L.includes(this.save.s.hero) ? this.save.s.hero : 'crab'); if (p.dry()) p.ashore(true); p.lockSp = false; p.hp = p.maxHp; p.power = this.gift('shore') ? { shield: 1e9 } : {}; p.winded = false; p.s = s; p.u = 0; const b = this.mate(p); if (b) { const at = w.path.P(s, 1.7), L = b.free; b.reset(V(at.x, w.ground(at.x, at.z) + (first ? .2 : 1), at.z), Math.PI - at.a); for (const k in b.models) b.models[k].g.visible = false; b.swap(L.includes(b.pick) ? b.pick : L[0]); if (b.dry()) b.ashore(true); b.lockSp = false; b.hp = b.maxHp; b.power = { ...p.power }; b.winded = false; b.s = s; b.u = 1.7; b.at.copy(b.pos); } p.at.copy(p.pos); this.cam.yaw = p.yaw; this.cam.pitch = w.def.pitch ?? .3; resetFalls(w); for (const e of w.events) e.reset?.(); if (!first) { this.clear(); if (!this.bossDone && (this.boss.on || this.boss.waiting || this.boss.hp < this.boss.max)) this.makeBoss(); w.bossGate.set(false); this.sound.song(w.def.id); this.ui.boss(null); this.camSnap(); }
     this.ui.hearts(); this.ui.hero(); this.ui.boss(null);
@@ -146,7 +148,7 @@ class Game {
   }
   shoot(o) { if (this.shots.length > 200) this.shots.shift(); this.shots.push({ by: this.player, life: 2, size: 1, r: .4, ...o, pos: o.pos.clone(), vel: o.vel.clone(), t: 0, hits: new Set() }); }
   wave(x, y, z, max, v) { const w = this.waves.find(w => !w.on); if (w) { Object.assign(w, { x, y, z, r: 1, max: max + 6, v, on: true }); w.m.visible = true; } }
-  mark(o) { const e = this.marks.reduce((a, b) => a.t < b.t ? a : b), y = this.world.path.floor(this.world.path.len) + .28; e.t = e.max = o.t; const u = e.m.material.uniforms; u.line.value = o.line || 0; u.asp.value = o.len || 1; if (o.line) { e.m.position.set(o.x + Math.sin(o.yaw) * o.len / 2, y, o.z + Math.cos(o.yaw) * o.len / 2); e.m.rotation.y = o.yaw; e.m.scale.set(o.w, 1, o.len); } else { e.m.position.set(o.x, y, o.z); e.m.scale.set(o.r * 2, 1, o.r * 2); } e.m.visible = true; }
+  mark(o) { const e = this.marks.reduce((a, b) => a.t < b.t ? a : b), y = (o.y ?? this.world.path.floor(this.world.path.len)) + .28; e.t = e.max = o.t; const u = e.m.material.uniforms; u.line.value = o.line || 0; u.asp.value = o.len || 1; if (o.line) { e.m.position.set(o.x + Math.sin(o.yaw) * o.len / 2, y, o.z + Math.cos(o.yaw) * o.len / 2); e.m.rotation.y = o.yaw; e.m.scale.set(o.w, 1, o.len); } else { e.m.position.set(o.x, y, o.z); e.m.scale.set(o.r * 2, 1, o.r * 2); } e.m.visible = true; }
   power(k) { const p = this.player; this.sound.play('power'); T.copy(p.pos).y += .8; this.gfx.parts.burst(T, 30, { speed: 6, size: .4, color: POWERS[k].color, life: .7 }); this.gfx.rings.spawn(p.pos, .4, 3.4, .5, POWERS[k].color); if (k === 'heart') { p.hp = Math.min(p.maxHp, p.hp + 1); this.ui.hearts(); } else p.power[k] = POWERS[k].time || 1e9; this.ui.toast(POWERS[k].name + '. ' + POWERS[k].text); }
   hazards(dt) {
     const W = this.world, up = this.up; let no = 0, ns = 0;
@@ -165,7 +167,7 @@ class Game {
   pull(p) { const W = this.world; return p.power.magnet ? 13 : p.ride ? 1.3 : W.river && !p.grounded && p.s > W.river.end && p.s < W.river.end + 24 ? 9 /* nobody can steer in a waterfall */ : (p.sk('sense') ? 4.6 : 2.1) + (p.id === 'cuttle' ? EAT.reach : 0); }
   triggers(dt) {
     const p = this.player, W = this.world, up = this.up; for (const q of up) q.mag = this.pull(q); W.update(dt, p.pos, p.mag, up); W.heroS = p.s; W.sea?.update(W.t, dt, p, this.sound); for (const c of W.chambers) c.step(dt, this); for (const n of W.nooks) n.step(this, dt); this.sights?.step(dt); for (const e of W.events) e.step(this, dt); if (W.slides.length) for (const h of up) if (!up.some(k => k.ride)) this.as(h, () => { for (const q of W.slides) q.step(this); }); if (W.jets.length) jets(W, dt, p, this); if (W.spikes.length) spikes(W, dt, p, this); if (W.falls.length) caveins(W, dt, p, this); if (W.def.salt !== undefined) for (const h of up) crossed(this, h); W.pearlMesh.visible = true;
-    for (const q of W.pearls) if (q.on && q.d < 1.15 && !(q.wait > 0)) { q.on = false; const p = q.by, n = (p.power.magnet ? 2 : 1) * (this.gift('trench') ? 2 : 1) * (this.rough ? 2 : 1); this.gain(n); this.sound.play('pearl'); if (p.id === 'cuttle') p.eat(n); T.set(q.x, q.y, q.z); this.gfx.parts.burst(T, 5, { speed: 3, size: .24, color: 0xffe8d8, life: .35 }); }
+    for (const q of W.pearls) if (q.on && q.d < 1.15 && !(q.wait > 0)) { q.on = false; const p = q.by, n = (p.power.magnet ? 2 : 1) * (this.gift('trench') ? 2 : 1) * (this.rough ? 2 : 1); this.gain(n); this.sound.play('pearl'); if (this.gift('tarn') && (this.snack = (this.snack || 0) + 1) >= 30) { this.snack = 0; if (p.hp < p.maxHp) { p.hp = Math.min(p.maxHp, p.hp + .5); this.ui.hearts(); } } if (p.id === 'cuttle') p.eat(n); T.set(q.x, q.y, q.z); this.gfx.parts.burst(T, 5, { speed: 3, size: .24, color: 0xffe8d8, life: .35 }); }
     for (const h of up) this.as(h, () => this.reach(h));
     if (!this.friends.met && p.s > 3) this.ui.hint('friend'); if (this.friends.wants.some(o => o.on && o.home.distanceTo(this.near(o.home).pos) < 16)) this.ui.hint('want');
     if (!p.ride) for (const h of W.hints) if (p.s >= h.s && p.s < h.s + 12 && !(h.key === 'sea' && p.dry())) this.ui.hint(h.key);
@@ -190,7 +192,7 @@ class Game {
   /** Real light at the nearest lamps in a cave. Each light fades out before it moves to another lamp, so none slides along the wall. */
   lamplight(dt) {
     const h = U.uHero.value, on = this.lamps.filter(l => l.visible), near = this.world.lamps.filter(q => q.distanceTo(h) < 34).sort((a, b) => a.distanceToSquared(h) - b.distanceToSquared(h)).slice(0, on.length);
-    for (const l of on) { const stay = near.includes(l.at); l.intensity = damp(l.intensity, stay ? this.world.ship ? 70 : 95 : 0, stay ? 4 : 9, dt); if (!stay && l.intensity < 3) { l.color.set(this.world.ship ? 0xd8f0ff : 0xffa040); l.at = near.find(q => !on.some(o => o.at === q)) || null; if (l.at) { l.intensity = 0; l.position.copy(l.at); } } }
+    for (const l of on) { const stay = near.includes(l.at); l.intensity = damp(l.intensity, stay ? this.world.ship ? 70 : 95 : 0, stay ? 4 : 9, dt); if (!stay && l.intensity < 3) { l.color.set(this.world.ship ? 0xd8f0ff : this.world.def.id === 'arctic' ? 0x6ac8ff : 0xffa040); l.at = near.find(q => !on.some(o => o.at === q)) || null; if (l.at) { l.intensity = 0; l.position.copy(l.at); } } }
   }
   camSnap() { if (this.pair) { for (const p of this.heroes) p.at.copy(p.pos); this.pair.update(0, true); } this.cam.look.copy(this.pair ? this.pair.at : this.player.pos).y += 1.4; this.cam.snap = true; }
   camera(dt) {

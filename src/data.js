@@ -44,6 +44,8 @@ export const GIFTS = {
   rig: { name: 'Brass helmet', text: 'One more heart.' },
   fjord: { name: 'Wolffish tooth', text: 'The third hit of any combo cracks boulders and bites through armour.' },
   trawler: { name: 'Winch spring', text: 'Your dash is ready again much sooner.' },
+  tarn: { name: 'Pike’s scale', text: 'Every thirty pearls you pick up heal half a heart.' },
+  arctic: { name: 'Cold shoulder', text: 'The third hit of a combo freezes small enemies for a moment.' },
   trench: { name: 'The lantern', text: 'Every pearl is worth two.' },
 };
 /** Colours for the heroes, earned with full sets of moon shells. */
@@ -75,6 +77,13 @@ export const HINTS = {
   glass: 'Something you can see through lives here. Watch for bubbles and a shadow on the sand',
   cleaner: 'The little blue fish heals the others. Catch it first', gulper: 'A gulper eel. Get out of the way when the mouth opens, then hit it while it is full',
   goblin: 'A goblin shark. The jaws reach further than you think. Step aside, then hit it while they hang out',
+  crayfish: 'Crayfish block from the front and shoot off backwards. Get behind them, drop on them, or wait until they have pinched',
+  perch: 'Perch hunt in packs, but only one of them attacks at a time',
+  pike: 'Pike wait among the reeds. When one turns to face you, get out of its line',
+  narwhal: 'A narwhal’s tusk stops a blow from the front. Step aside when it charges, then hit it while the tusk is stuck',
+  walrus: 'When a walrus rears up, get ready to jump',
+  floe: 'The floes sink slowly when you stand on them. The white whales don’t',
+  tunnel: 'The seals dug this. It goes all the way down. Walk in if you’d rather slide than jump',
   moray: 'Morays live in these holes. Wait for one to strike, then hit it while it is out',
   mine: 'An old mine. Knock it away from you, and at somebody else', rov: 'A watchman. Stay out of its light, or come at it from behind',
   friend: 'Somebody friendly. Go up to them and press {attack}', want: 'Something is glowing off to the side. It may be what your friend is looking for',

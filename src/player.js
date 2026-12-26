@@ -129,7 +129,7 @@ export class Player {
     const reach = this.id === 'cuttle' ? 2.3 : 1.45, hits = this.id === 'mantis' && this.sk('tap') ? 2 : 1;
     while (this.done < hits && this.atk > .22 + this.done * .3) {
       F.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); T.copy(this.pos).addScaledVector(F, reach).y += .75; let d = this.hero.dmg * (last ? 1.7 : 1); if (last && this.id === 'crab' && this.sk('pincer')) d *= 2; if (this.mirror && this.cloak > 0) d *= 3;
-      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && (this.id !== 'mantis' || g.gift('fjord')), smash: last && g.gift('fjord'), toxin: last && g.gift('reef') }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
+      if (!this.done) g.gfx.rings.spawn(this.pos, .7, last ? 2.9 : 2.2, .2, this.hero.color, { arc: true, y: .75, yaw: this.yaw, roll: last ? 0 : this.combo ? .5 : -.5 }); if (g.strike(T, last ? 2.1 : 1.65, d, { from: this.pos, heavy: last && (this.id !== 'mantis' || g.gift('fjord')), smash: last && g.gift('fjord'), toxin: last && g.gift('reef'), freeze: last && g.gift('arctic') ? 1.4 : 0 }) && this.cloak > 0) { this.cloak = 0; this.mirror = false; } this.done++;
     }
     if (this.atk >= 1) { this.atk = -1; this.combo = (this.combo + 1) % 3; this.comboT = .4; if (last) this.comboT = 0; }
   }

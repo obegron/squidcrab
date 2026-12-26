@@ -87,6 +87,7 @@ const SWAY = {
   palm: `float ph = org.x * .3 + org.z * .2; float hh = max(position.y, 0.); transformed.x += (sin(uTime * .8 + ph) * .6 + .5) * hh * hh * .004; transformed.y += sin(uTime * 2.1 + position.x * 1.4 + position.z * 1.1 + ph) * .07 * smoothstep(7., 10., hh);`,
   bag: `transformed += normal * sin(uTime * 1.3 + position.y * 3. + org.x) * .06; transformed.x += sin(uTime * .9 + position.y * 2.2) * .1;`,
   fish: `float ph = org.x * 1.7 + org.z; transformed.x += sin(uTime * 9. + position.z * 5. + ph) * .16 * smoothstep(.35, -.8, position.z);`,
+  bigfish: `transformed.x += sin(uTime * 3. + position.z * 5.) * .11 * smoothstep(.3, -.8, position.z);`,
   ribbon: `transformed.x += sin(uTime * 2.2 + position.z * .8) * (.1 + smoothstep(4.5, -4., position.z) * .55);`,
   jelly: `float jp = uTime * 2.2 + org.x + org.z; float low = smoothstep(.15, -2.5, position.y); transformed.xz *= 1. + sin(jp - position.y * .8) * .1; transformed.x += sin(jp * .6 + position.y * 2.) * .28 * low; transformed.z += cos(jp * .5 + position.y * 1.7) * .28 * low;`,
   fin: `transformed.y += sin(position.z * 7. - uTime * 9.) * .11 * uv.y; `,

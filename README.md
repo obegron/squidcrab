@@ -39,16 +39,18 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 | 5 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
 | 6 | Storfossen | Old Steinbit | The Drowned Forest |
 | 7 | The Trawler | Gudrun | Storfossen |
-| 8 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 9 | Mirror Lake | Old Silver | Lantern Reef |
-| 10 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 11 | The Cold Trench | Anglermaw | All the others |
+| 8 | Näckrossjön | Gammelgäddan | Storfossen |
+| 9 | Under the Ice | Leonora | Näckrossjön |
+| 10 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 11 | Mirror Lake | Old Silver | Lantern Reef |
+| 12 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 13 | The Cold Trench | Anglermaw | All the others |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
 Anglermaw swallowed the lamp that lit the trench, and splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
 
-Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
+Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs, and Under the Ice has a tunnel that the seals dug. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
 
 There is more than one way along. Where a cliff drops away you can often stay up on a road of leaves instead. Cracked boulders open to Skadi's slam or a full punch from Pavo, and some ledges are so high that only Fugu can float up to them. None of it is needed to finish a dive, but moon shells hide there.
 
@@ -60,13 +62,15 @@ Beating a boss doesn't end the dive. You can stay, go back to any clam from the 
 
 Some gates have a second wave in hiding. Every boss after Mudjaw leaves a prize that always works from then on, and full sets of moon shells unlock colours for the heroes. The Cold Trench opens when all the other bosses are beaten, and the story ends when Anglermaw is too. After that there are best times to beat, and Rough water: tougher dives where clams don't heal and pearls count double.
 
+Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
+
 Some creatures live in one place only: the snail crab of the Mekong hides behind its shell, Mirror Lake has a fish you can see through, and not every clam in the Cold Trench is a clam. Lantern Reef has morays and a fish that heals the others, and on Deepwater Nine there are old mines to knock about and a robot that keeps watch. Part of the Mekong cave falls in behind you.
 
 Every dive keeps its own checkpoint, so you can leave one half done and come back. The camera turns a little by itself. You can change that, or switch it off, in Settings, where there is also field of view and camera shake. Keys can be changed under Controls.
 
 ## Where things are
 
-- `src/levels.js`: the eleven levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the thirteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
@@ -76,6 +80,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/ship.js`: the Trawler. The ship itself, the net (`Haul`), the blades and presses (`Chop`), the belts (`Belt`), the fenced production lines (`line`) and the jump over the bow (`Overboard`).
 - `src/ruins.js`: the temple in the Mekong Caves. Galleries are `ruin` in the level data, towers are the `towers` list, and gateways and railings are listed in the file.
 - `src/reef.js`: who lives on Lantern Reef. Every fish there is an outline and a colour rule in `MODEL`. `sc.world.whale()` calls the whale shark.
+- `src/deep.js`, `src/tarn.js`, `src/arctic.js`: the creatures of the Cold Trench, and everything in the Swedish lake and under the ice, bosses included.
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).
 - `src/sights.js`: the lure and the diving bird. Try `sc.sights.go('bird')`.

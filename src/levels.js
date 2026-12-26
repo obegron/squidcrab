@@ -13,6 +13,8 @@ const PAL = {
   reef: { ink: .34, deep: 0x05397c, mid: 0x1390bd, glow: 0xbdf0fb, sun: 0xfff2d2, sunI: 2.7, amb: .85, fog: .0112, sandA: 0xdcbf8c, sandB: 0xb08f62, rock: 0x86646c, moss: 0xa85a74, sunDir: [.35, 1, -.2], caustic: 1.15, web: [1.15, .45], far: 1 },
   fjord: { ink: .24, deep: 0x04242e, mid: 0x1d6f74, glow: 0xc4ecdc, sun: 0xffe6bc, sunI: 2.9, amb: .85, fog: .0125, sandA: 0x9a9a8c, sandB: 0x5e6460, rock: 0x6c727a, moss: 0x4f6a32, sunDir: [-.5, .72, -.5], sunSeen: [-.5, .36, -.8], rays: .8, caustic: .8, web: [.9, .5], skyA: 0x2f74bc, skyB: 0xd2e4ec },
   trawler: { ink: .2, deep: 0x052a36, mid: 0x1f6a74, glow: 0xb4dcd8, sun: 0xffd9a8, sunI: 2.8, amb: .9, fog: .0135, sandA: 0xa8a490, sandB: 0x6c6c60, rock: 0x6a7076, moss: 0x5a6a48, sunDir: [-.55, .7, -.35], sunSeen: [-.55, .24, -.8], rays: .7, caustic: .8, web: [.9, .5], skyA: 0x2c6ca8, skyB: 0xd8e2e6 },
+  tarn: { ink: .18, deep: 0x1a0f06, mid: 0x8a5a1e, glow: 0xf4d490, sun: 0xffe6b4, sunI: 3, amb: 1, fog: .0135, sandA: 0x9a7a4c, sandB: 0x4e3a22, rock: 0x7c7872, moss: 0x5e6a2a, sunDir: [.42, 1, -.4], sunSeen: [.4, .4, -1], rays: 1, caustic: 1.1, web: [.85, .55] },
+  arctic: { ink: .22, deep: 0x04263e, mid: 0x2f8ab4, glow: 0xbfe8f8, sun: 0xffeedd, sunI: 2.1, amb: .85, fog: .012, sandA: 0x8298a4, sandB: 0x465c6a, rock: 0xa4c8dc, moss: 0xe8f6fc, sunDir: [-.4, 1, -.45], sunSeen: [-.42, .34, -1], rays: 1, caustic: .8, web: [.7, .5] },
   trench: { ink: .07, deep: 0x02040f, mid: 0x0b1a3e, glow: 0x264f9c, sun: 0x86a8ff, sunI: .6, amb: .4, fog: .0175, sandA: 0x5b6480, sandB: 0x2c3350, rock: 0x272c42, moss: 0x1e5a70, sunDir: [.15, 1, -.3], rays: 0, caustic: 0 },
 };
 
@@ -331,6 +333,47 @@ const trawler = new Dive()
   .end({ id: 'trawler', name: 'The Trawler', blurb: 'She has a net, a fish factory and no crew. Get caught, then get out.', boss: 'winch', bossName: 'Gudrun', after: 'fjord', shore: true, open: true, litter: null, pal: PAL.trawler, surface: 26, hills: .4, pitch: .27, seed: 419, arena: 20, unlock: null,
     turns: [[24, 0], [50, 24]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, reef, lake, rig, trench];
+// A brown lake in a Swedish forest. The path runs along the bottom, up among the stems and once right under the lily pads.
+const tarn = new Dive()
+  .walk(46, 2, [trail(6, 20, 6), ['eka', 24, 7.2, .7], ['hint', 21, 'crayfish'], ['crayfish', 30, 1], ['want', 38, -6.6], trail(26, 42, 6)], 9.5)
+  .gap(28, 3, [['leaf', 5, 0, .4, 2.2], ['leaf', 11, 2.4, 1.2, 2.1], ['leaf', 17, -.8, 2, 2.1], ['leaf', 23, 1, 2.6, 2.1], air(5, 0, .4, 11, 2.4, 1.2, 3), air(11, 2.4, 1.2, 17, -.8, 2, 3), air(17, -.8, 2, 23, 1, 2.6, 3)]).check()
+  .walk(34, -1, [['perch', 14, -3], ['perch', 16, 3], ['perch', 19, 0], trail(5, 28, 7), ['power', 28, 4, 1.2, 'shield']], 9.5).gate(26)
+  .down(8)
+  .walk(48, -2, [['pike', 15, -7.4], ['pike', 27, 7.4], ['crayfish', 36, -2], ...crack(39, 5.6), trail(5, 44, 12)], 9.5).check()
+  .gap(42, 6, [['rock', 5, 0, .4, 2.2], ['move', 11.4, 0, .8, 2.3, 7, 0, 2, 6.5], ['leaf', 25, 1.4, 3.8, 2.1], ['rock', 25, 7, 5.8, 1.6], ['moon', 25, 7, 7], ['leaf', 31, -1.4, 4.8, 2.1], ['rock', 37, 0, 5.6, 2], air(12, 0, 1.2, 18, 0, 3, 4), air(25, 1.4, 3.8, 31, -1.4, 4.8, 3), air(31, -1.4, 4.8, 37, 0, 5.6, 3)]).check()
+  .walk(30, 0, [['crayfish', 12, -3], ['crayfish', 15, 3], ['urchin', 20, 0], ['want', 24, 6.4], trail(4, 26, 7)])
+  .up(10, [['rock', -9.5, -3, 1.7, 2.1], ['rock', -5.8, 2, 3.5, 2], ['leaf', -3.2, -2.2, 5.4, 2], ['leaf', -6.4, -1, 7.6, 2], air(-9.5, -3, 1.7, -5.8, 2, 3.5, 3), air(-5.8, 2, 3.5, -3.2, -2.2, 5.4, 3)])
+  .walk(20, 0, [['perch', 12, 2], ['perch', 14, -2], trail(3, 17, 5), ['power', 16, 5, 1.2, 'rush']]).check()
+  .gap(56, 1, [['leaf', 5, 0, .4, 2.1], ['leaf', 11, -2.6, 1.4, 2], ['leaf', 16.6, .4, 2.4, 2], ['leaf', 22.4, 3, 3, 2], ['leaf', 28.4, .2, 3.4, 2.4], ['leaf', 34.4, -2.8, 3, 2], ['leaf', 40.2, 0, 2.4, 2], ['leaf', 46, 2.4, 1.8, 2], ['rock', 51.4, 0, 1.4, 2], air(5, 0, .4, 11, -2.6, 1.4, 3), air(11, -2.6, 1.4, 16.6, .4, 2.4, 3), air(16.6, .4, 2.4, 22.4, 3, 3, 3), air(22.4, 3, 3, 28.4, .2, 3.4, 3), air(28.4, .2, 3.4, 34.4, -2.8, 3, 3), air(34.4, -2.8, 3, 40.2, 0, 2.4, 3), air(40.2, 0, 2.4, 46, 2.4, 1.8, 3)]).check()
+  .walk(34, 0, [['pike', 18, 7], ['crayfish', 13, -3], ...late(['perch', 20, -3], ['perch', 22, 3], ['pike', 25, -7]), trail(5, 30, 8), ...ledge(26, 6.4, 6.6)], 10).gate(26)
+  .down(14)
+  .walk(46, 7, [['roll', 8, 42, [0, 4, -4, 2, -2]], trail(6, 18, 4, 4), trail(22, 32, 4, -4), trail(35, 44, 4, 1)], 9.5).check()
+  .gap(34, -3, [['rock', 5, -1, .2, 2.1], ['log', 11.6, 1, -.4, 5.6, 2.3, -14], ['move', 18.4, -2, -.8, 2.3, 0, 5, 0, 6], ['leaf', 24.6, 0, -1.4, 2.1], ['rock', 30, 0, -2.2, 2], air(5, -1, .2, 11.6, 1, -.4, 3), air(24.6, 0, -1.4, 30, 0, -2.2, 3)])
+  .walk(38, -1, [['crayfish', 12, 0], ['perch', 20, -3], ['perch', 22, 3], ['perch', 24, 0], ['eka', 30, -7, -.5], ['want', 31, 6.6], trail(5, 34, 9), ['power', 27, 0, 1.2, 'magnet']], 10)
+  .end({ id: 'tarn', name: 'Näckrossjön', blurb: 'A Swedish forest lake: brown water, white lilies, and something old among the reeds.', boss: 'pike', bossName: 'Gammelgäddan', after: 'fjord', litter: { bottle: 1, can: 1 }, pal: PAL.tarn, surface: 33, hills: .5, pitch: .22, seed: 419, arena: 23, unlock: null,
+    turns: [[60, 0], [70, 45], [80, -65], [80, 60], [80, -65], [80, 65], [80, -60], [80, 60], [80, -40]] });
+
+// Under the pack ice. Slippery where it shines, dark blue where the seals have dug, and open water between the floes.
+const arctic = new Dive()
+  .walk(48, -2, [trail(6, 20, 6), ['hint', 20, 'ice'], ['ice', 24, 46], ['scuttler', 32, -2], ['scuttler', 36, 3], trail(24, 44, 6, -3, 3)], 9.5)
+  .gap(28, 3, [['hint', -3, 'floe'], ['leaf', 5, 0, .4, 2.3], ['leaf', 11, -2.4, 1.2, 2.1], ['leaf', 17, .6, 2, 2.2], ['leaf', 23, -1, 2.6, 2.1], air(5, 0, .4, 11, -2.4, 1.2, 3), air(11, -2.4, 1.2, 17, .6, 2, 3), air(17, .6, 2, 23, -1, 2.6, 3)]).check()
+  .walk(34, 0, [['narwhal', 17, 0], ...crack(24, -5.8), trail(5, 30, 8), ['power', 28, 4, 1.2, 'shield']], 9.5)
+  .walk(26, 0, [['hint', 8, 'tunnel'], ['slide', 20.4, 62, -5.4, 5.6, 'ice'], ['jelly', 13, 3], trail(4, 18, 5)]).check().down(9)
+  .walk(18, 0, [['scuttler', 9, 0], trail(4, 14, 4)]).down(9)
+  .walk(48, -2, [['walrus', 24, 0], ['ice', 28, 46], ['scuttler', 34, -4], ['scuttler', 36, 4], trail(16, 44, 9), ['power', 40, 0, 1.2, 'magnet']], 10).gate(34).check()
+  .gap(46, 5, [['rock', 5, 0, .4, 2.2], ['move', 11.6, 0, .8, 2.3, 8, 0, 1.6, 7], ['rock', 26.4, 1, 3, 2.1], ['rock', 26, 6.8, 5.4, 1.6], ['moon', 26, 6.8, 6.6], ['leaf', 32.4, -1.4, 3.8, 2.1], ['rock', 38.4, 0, 4.4, 2.1], air(12, 0, 1.2, 19, 0, 2.8, 4), air(26.4, 1, 3, 32.4, -1.4, 3.8, 3), air(32.4, -1.4, 3.8, 38.4, 0, 4.4, 3)])
+  .walk(18, 0, [trail(4, 14, 4)]).check().roof(16)
+  .walk(56, -2, [['ice', 14, 50], ['spike', 14, 0], ['spike', 20, 3.4], ['spike', 26, -3], ['jelly', 31, 2], ['spike', 38, 0], ['spike', 43, -3.6], trail(8, 24, 5, 0, 3), trail(28, 50, 7, -3, 1)])
+  .gap(26, 2, [['rock', 6, 0, .4, 2.1], ['rock', 13, -2, 1.4, 2], ['rock', 20, 0, 1.8, 2.1], air(6, 0, .4, 20, 0, 1.8, 6)]).check()
+  .walk(36, 0, [['narwhal', 15, 2], ['want', 25, -6.6], trail(5, 32, 8), ['spike', 28, 1]], 9.5).sky()
+  .walk(14, 0, [trail(3, 11, 3)])
+  .up(13, [['rock', -10, 0, 2.2, 2.2], ['rock', -5.4, 3.4, 4.6, 2.1], ['leaf', -3.6, -1.4, 7, 2.1], ['leaf', -7.6, -3.2, 9.2, 2], ['rock', -3, 2.6, 11, 1.9], air(-10, 0, 2.2, -5.4, 3.4, 4.6, 3), air(-5.4, 3.4, 4.6, -3.6, -1.4, 7, 3), air(-3.6, -1.4, 7, -7.6, -3.2, 9.2, 3)])
+  .walk(38, 0, [['walrus', 14, -3], ['jelly', 18, 5], ...late(['narwhal', 24, 4], ['narwhal', 24, -4]), trail(5, 32, 8), ...ledge(30, -6.6, 6.6)], 10).gate(28).check()
+  .gap(48, -2, [['leaf', 5, 0, .4, 2.2], ['move', 11.4, 2, .4, 2.3, 7, -4, .6, 6.5], ['leaf', 25, -1, 1, 2.3], ['float', 31.6, 1, .2, 2.3, 4.4], ['rock', 41.6, 0, 2.4, 2.2], air(12, 2, 1, 18, -2, 1.4, 4), air(25, -1, 1, 31.6, 1, 1, 3)]).check()
+  .walk(40, 0, [['ice', 8, 34], ['walrus', 20, 0], ['scuttler', 14, -4], ['scuttler', 14, 4], ['narwhal', 28, 0], trail(5, 36, 10), ['power', 35, 0, 1.2, 'rush']], 10).gate(34)
+  .end({ id: 'arctic', name: 'Under the Ice', blurb: 'Pack ice, playful seals, and penguins who really shouldn’t be here.', boss: 'leopard', bossName: 'Leonora', after: 'tarn', litter: { bag: 1 }, pal: PAL.arctic, surface: 36, hills: .7, pitch: .2, seed: 523, arena: 23, unlock: null,
+    turns: [[60, 0], [70, -45], [80, 65], [80, -60], [80, 65], [80, -65], [80, 60], [80, -60], [80, 60], [80, -40]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, fjord, trawler, tarn, arctic, reef, lake, rig, trench];
 /** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

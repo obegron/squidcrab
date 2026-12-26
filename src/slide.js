@@ -20,6 +20,11 @@ export const RIDES = {
     bends: [[16, 0, .22], [34, -200, .26], [16, 60, .14], [44, 300, .24], [24, -110, .2], [18, 0, .1]],
     set: [['p', 12, 0, 22, .2, 4], ['s', 28, 1.5, 0], ['p', 31, .3, 40, .9, 5], ['u', 43, .5], ['u', 44, 1.5], ['p', 42, 1, 48, 1, 3], ['s', 54, -1.7, 1], ['b', 60, .2], ['p', 62, 0, 70, -.4, 5], ['r', 74, -.5, .9], ['p', 72, -.5, 77, -.5, 3, 1.5], ['s', 84, 1.9, 2], ['p', 87, -.8, 95, -1.2, 5], ['u', 98, -.3], ['u', 99, -1.8], ['p', 96, -1, 102, -1, 3], ['s', 109, -2, .5], ['b', 115, .2], ['r', 123, .4, .9], ['p', 121, .4, 126, .4, 3, 1.5], ['s', 134, 2.2, 0], ['p', 137, 0, 146, 0, 5]],
   },
+  ice: {
+    ice: true, wall: [0xd8f2ff, 0x7ac4ea, 0x3a86c0], glow: 0xbfeaff, foe: 0x2a4a86, shell: [0xf4fbff, 0x9ad4f0, 0x3a86b8],
+    bends: [[14, 0, .14], [40, 190, .26], [20, -60, .12], [44, -260, .24], [20, 70, .32], [36, 200, .2], [16, -40, .06]],
+    set: [['p', 12, 0, 20, 0, 4], ['b', 23, .3], ['p', 26, -.4, 38, -1.1, 6], ['r', 43, -1, .8], ['p', 41, -1, 46, -1, 3, 1.5], ['u', 54, -.4], ['p', 58, .3, 66, 0, 4], ['b', 70, .2], ['u', 78, .6], ['u', 79, 1.7], ['p', 76, 1.1, 82, 1.1, 4], ['r', 92, 1.3, .9], ['p', 90, 1.3, 95, 1.3, 3, 1.5], ['p', 98, 1.6, 108, .9, 5], ['b', 116, 0], ['u', 124, 0], ['p', 122, .8, 130, .3, 4], ['b', 134, -.4], ['r', 142, -.7, 1], ['p', 140, -.7, 145, -.7, 3, 1.5], ['u', 154, -1.2], ['u', 155, -.1], ['p', 152, -.6, 158, -.6, 4], ['b', 164, -.4], ['p', 168, 0, 178, 0, 5]],
+  },
   snail: {
     wall: [0x8a7454, 0x4c3a2a, 0x2c4a3c], glow: 0x9affc8, foe: 0xd8c8a0, shell: [0xb89a6c, 0x6a4a30, 0x3a4a34],
     bends: [[14, 0, .16], [30, -120, .3], [14, 60, .12], [52, 270, .2], [16, -100, .3], [16, 100, .12], [16, -40, .06]],
@@ -37,6 +42,11 @@ function shell(cols) {
   for (let i = 0; i < N; i++) for (let j = 0; j < K; j++) { const p = i * (K + 1) + j; ix.push(p, p + K + 1, p + 1, p + 1, p + K + 1, p + K + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
 }
+/** A hole in a hill of ice, instead of a shell: the mouth at the origin and facing +z, like the others. */
+function den(cols) {
+  const [c0, c1, c2] = cols.map(C), L = [], hill = ball(1, 46, 30); hill.scale(3.1, 3.3, 3.1); const p = hill.attributes.position; for (let i = 0; i < p.count; i++) { T.fromBufferAttribute(p, i); const k = 1 + noise3(T.x * .6, T.y * .6, T.z * .6) * .35 + Math.abs(noise3(T.x * 1.7, T.y * 1.7, T.z * 1.7)) * .14; T.multiplyScalar(k); T.z -= 3.3; T.y += .5; if (T.z > -.85) T.z = -.85 + (T.z + .85) * .12; p.setXYZ(i, T.x, T.y, T.z); } hill.computeVertexNormals(); const tint = (x, y, z) => c2.clone().lerp(c1, smooth(-.5, 1.8, y + noise3(x, y, z))).lerp(c0, smooth(1.6, 3.4, y + noise3(x * 2, y, z * 2) * .8)); L.push(paint(hill, tint));
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283, g = new THREE.CylinderGeometry(.3, .5, 1.5 + (i % 3) * .3, 6, 1); g.rotateX(Math.PI / 2 - .25); g.rotateZ(i); g.translate(0, 2.02, -.45); g.rotateZ(a); g.translate(0, 1.55, 0); L.push(paint(g, tint)); } return merge(L);
+}
 /** The hatch the fish go through: a flanged ring in the wall, at the origin and facing +z. */
 function hatch(r = 1.9) {
   const L = [paint(new THREE.TorusGeometry(r, .2, 12, 40), 0xf0b820), paint(new THREE.CylinderGeometry(r, r, 1.2, 36, 1, true).rotateX(Math.PI / 2).translate(0, 0, -.5), 0x7c8a90)]; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; L.push(paint(new THREE.CylinderGeometry(.08, .08, .14, 6).rotateX(Math.PI / 2).translate(Math.cos(a) * (r + .02), Math.sin(a) * (r + .02), .2), 0x23282c)); } return merge(L);
@@ -44,7 +54,7 @@ function hatch(r = 1.9) {
 export class Slide {
   constructor(W, [, s0, s1, u0, u1, kind, must], n) {
     const P = W.path, K = this.def = RIDES[kind]; Object.assign(this, { W, s0, s1, kind }); this.g = new THREE.Group(); W.g.add(this.g);
-    const end = (s, u, back) => { const q = P.P(s, u), y = W.ground(q.x, q.z), to = Math.PI - q.a + (back ? Math.PI : 0) + Math.sign(u) * (back ? -.55 : .55), /* turned a little towards the path */ m = new THREE.Mesh(this.geo ||= shell(K.shell), this.mat ||= aqua(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: 2, emissive: K.shell[1], emissiveIntensity: .1 }), { rim: .1 })), e = new THREE.Mesh(new THREE.CircleGeometry(1.8, 30), swirl(K.glow));
+    const end = (s, u, back) => { const q = P.P(s, u), y = W.ground(q.x, q.z), to = Math.PI - q.a + (back ? Math.PI : 0) + Math.sign(u) * (back ? -.55 : .55), /* turned a little towards the path */ m = new THREE.Mesh(this.geo ||= K.ice ? den(K.shell) : shell(K.shell), this.mat ||= aqua(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62, side: 2, emissive: K.shell[1], emissiveIntensity: .1 }), { rim: .1 })), e = new THREE.Mesh(new THREE.CircleGeometry(1.8, 30), swirl(K.glow));
       m.castShadow = m.receiveShadow = true; m.position.set(q.x, y - .12, q.z); m.rotation.y = to; m.scale.x = Math.sign(u) * (back ? 1 : -1); /* the spire points away from the path */ e.position.set(0, 1.55, -.75); m.add(e); this.g.add(m); const dir = V(Math.sin(to), 0, Math.cos(to)); for (const [k, o] of [[2.2, 0], [3.4, 1.4], [2.4, 3]]) W.solid.push({ x: q.x - dir.x * k + dir.z * o * m.scale.x, z: q.z - dir.z * k - dir.x * o * m.scale.x, r: 1.75, y0: y - 2, y1: y + 6 }); return { x: q.x, y, z: q.z, yaw: to, dir, m }; };
     this.must = must; if (K.steel) this.pipes(must); else { this.from = end(s0, u0, true); this.to = end(s1, u1, false); } this.lay(n); this.dress(K);
   }
