@@ -159,12 +159,13 @@ class Tiger extends Local {
 /** Only the whiskers show. Then there is a good deal more. */
 class Barbel extends Local {
   build() { this.sc = 3; this.st = 'hid'; this.low = 1; this.lift = 0; }
-  hit(d, from, o = {}) { if (this.st === 'hid' && !o.heavy) return false; if (this.st === 'hid') this.wake(); return super.hit(d, from, o); }
-  wake() { this.st = 'aim'; this.cd = .6; this.game.sound.play('warn', 1, this.pos); this.game.ui.hint('barbel'); }
+  hit(d, from, o = {}) { if (this.st === 'hid' && !o.heavy) return false; if (this.st === 'hid') this.rise(); return super.hit(d, from, o); }
+  /** Out of the mud. Not to be called wake(): that is what brings in the second wave at a gate. */
+  rise() { this.st = 'aim'; this.cd = .6; this.game.sound.play('warn', 1, this.pos); this.game.ui.hint('barbel'); }
   update(dt) {
     if (!this.begin(dt)) return; const g = this.game, pal = g.world.def.pal; let mx = 0, mz = 0, ty = this.yaw, low = 0, up = 0; if (!this.calm) this.cd -= dt; const near = this.sees && Math.abs(this.dy) < 4, puff = (n, s) => { if (Math.random() < dt * n) g.gfx.parts.emit(this.pos.x + (Math.random() - .5) * 2.4, this.fy + .2, this.pos.z + (Math.random() - .5) * 2.4, 0, 1.4, 0, s, pal.sandB, .9, 2, { grow: 1 }); };
     if (this.calm) { if (this.st !== 'hid') this.st = 'walk'; else low = 1; }
-    else if (this.st === 'hid') { low = 1; puff(1.2, .4); if (near && this.d < 5.6) this.wake(); }
+    else if (this.st === 'hid') { low = 1; puff(1.2, .4); if (near && this.d < 5.6) this.rise(); }
     else if (this.st === 'aim') { low = .75; ty = Math.atan2(this.dx, this.dz); puff(50, 1); this.pos.x += (Math.random() - .5) * .05; if (this.cd <= 0) { this.st = 'go'; this.cd = .55; this.dir = V(this.dx / this.d, 0, this.dz / this.d); this.yaw = Math.atan2(this.dx, this.dz); g.sound.play('gulper', 1, this.pos); g.sound.play('dash', 1, this.pos); g.gfx.parts.burst(this.pos, 20, { speed: 6, size: 1, color: pal.sandB, life: .8, kind: 2, grow: 1 }); } }
     else if (this.st === 'go') { mx = this.dir.x * 14; mz = this.dir.z * 14; up = Math.sin(clamp(1 - this.cd / .55, 0, 1) * Math.PI) * 1.5; if (this.cd <= 0) { this.st = 'walk'; this.cd = 4.5; g.sound.play('land', 1, this.pos); } }
     else { const x = this.home.x - this.pos.x, z = this.home.z - this.pos.z, d = Math.hypot(x, z); if (this.cd < 2.4 && near && this.d < 8) { ty = Math.atan2(this.dx, this.dz); mx = Math.sin(this.yaw) * 2.6; mz = Math.cos(this.yaw) * 2.6; if (this.cd <= 0) { this.st = 'aim'; this.cd = .6; g.sound.play('warn', 1, this.pos); } } else if (this.cd <= 0) { if (d < 1.2) { this.st = 'hid'; puff(900, 1); } else { mx = x / d * 3; mz = z / d * 3; ty = Math.atan2(x, z); } } }

@@ -4,7 +4,7 @@ export const JUMP = { gravity: 24, first: 10.6, second: 9.4, speed: 8.4, coyote:
 export const BUOY = .68;
 
 export const HEROES = {
-  crab: { name: 'Skadi', kind: 'Snow crab', land: true, color: '#ff8a5c', speed: 8.4, dmg: 1.25, armor: .2, special: 'Anchor Slam', cost: 30, text: 'Tough and heavy. Three-hit pincer combo, then drops like an anchor.' },
+  crab: { name: 'Skadi', kind: 'Snow crab', land: true, color: '#ff8a5c', speed: 8.4, dmg: 1.25, armor: .2, special: 'Anchor Slam', cost: 30, text: 'Tough and heavy. Three-hit pincer combo, then drops like an anchor. It hits hardest right where she lands.' },
   cuttle: { name: 'Sepia', kind: 'Cuttlefish', color: '#c9a2ff', speed: 9, dmg: 1, special: 'Ink Cloak', cost: 35, text: 'Hold jump to hover. Her ink stuns, and nothing can see her inside it. She eats pearls for tide and a little health.' },
   mantis: { name: 'Pavo', kind: 'Mantis shrimp', land: true, color: '#4be3a4', speed: 9.4, dmg: .9, special: 'Cavitation Punch', cost: 35, text: 'Hold special to wind up. The punch boils the water in front of him.' },
   puffer: { name: 'Fugu', kind: 'Pufferfish', color: '#ffd34d', speed: 7.9, dmg: 1, special: 'Puff Up', cost: 40, text: 'Hold special to inflate and float. Hold until he is full, then let go to fire every spine at once.' },
