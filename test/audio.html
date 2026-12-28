@@ -1,0 +1,67 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Squidcrab audio checks</title>
+<pre id="result">Rendering audio…</pre>
+<script type="module">
+import { Sound } from '../src/audio.js';
+import { songs } from '../src/music.js';
+
+const result = document.querySelector('#result');
+function check(ok, message) { if (!ok) throw Error(message); }
+
+// Open /test/audio.html on the game server. Render the real audio graph without speakers.
+async function render(id, effect, boss = false) {
+  const sound = new Sound();
+  sound.song(id, boss);
+  sound.vol.sfx = effect ? .8 : 0;
+  sound.start();
+  sound.listen({ x: 0, z: 0 }, [1, 0, 0]);
+  if (effect) {
+    sound.bed.g.gain.value = 0;
+    effect(sound);
+  } else {
+    sound.music.play(id, boss);
+    sound.music.update(2);
+  }
+  const buffer = await sound.c.startRendering();
+  return [0, 1].map(i => {
+    const samples = buffer.getChannelData(i);
+    return Math.sqrt(samples.reduce((sum, v) => sum + v * v, 0) / samples.length);
+  });
+}
+
+const original = window.AudioContext;
+try {
+  window.AudioContext = class extends OfflineAudioContext {
+    constructor() { super(2, 44100, 22050); }
+  };
+  for (const x of [-6, 0, 6]) {
+    const [left, right] = await render('kelp', s => s.play('warn', 1, { x, z: 0 }));
+    check(x < 0 ? left > right * 4 : x > 0 ? right > left * 4 : left > 0 && Math.abs(left - right) < .001, 'Pan at ' + x);
+  }
+  const turned = await render('kelp', s => {
+    s.play('charge', 1, { x: 6, z: 0 });
+    s.listen({ x: 0, z: 0 }, [-1, 0, 0]);
+  });
+  check(turned[0] > turned[1] * 2, 'Camera rotation during charge');
+  const muted = await render('kelp', s => {
+    s.vol.sfx = 0;
+    s.volume();
+    s.play('moon', 1, { x: 5, z: 0 });
+  });
+  check(muted.every(v => v === 0), 'Muted effect leaked through reverb');
+  for (const [id, song] of Object.entries(songs)) {
+    check(song.tune.every(m => m.reduce((n, note) => n + note.len, 0) === 16), id + ' phrase length');
+    for (const boss of [false, true]) {
+      const levels = await render(id, null, boss);
+      check(levels.every(v => v > .001 && v < .2), id + ' opening levels ' + levels);
+    }
+  }
+  result.textContent = 'Passed stereo, camera rotation, mute and all music openings.';
+} catch (error) {
+  result.textContent = String(error);
+  throw error;
+} finally {
+  window.AudioContext = original;
+}
+</script>

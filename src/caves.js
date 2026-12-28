@@ -32,6 +32,7 @@ export function caves(W, geo) {
   for (const [, s0, s1] of list) {
     const nu = 34, a = s0 - 2.2, L = s1 - s0 + 4.4, ns = Math.ceil(L / 1.1); // in pieces, so the ones behind you aren't drawn
     for (let b = 0; b < ns; b += 36) { const m = Math.min(36, ns - b), pos = [], ix = []; for (let i = 0; i <= m; i++) { const s = a + (b + i) / ns * L, w = p.width(s) + 17; for (let j = 0; j <= nu; j++) { const u = lerp(-w, w, j / nu), q = p.P(s, u); pos.push(q.x, roofY(p, q.x, q.z, { s, u }), q.z); if (i < m && j < nu) { const o = i * (nu + 1) + j, k = o + nu + 1; ix.push(o, o + 1, k, k, o + 1, k + 1); } } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); W.mesh(g, mat, 0, 0, 0); }
+    if (D.id === 'geode') continue; // Only the rock vault, no dripstone or lanterns.
     for (let s = s0 + 1; s < s1; s += 40) { // dripstone overhead and along the walls, 40 m at a time
       const e = Math.min(s + 40, s1 - 1), up = [], dn = []; for (let i = 0; i < (e - s) * 2.6; i++) { const t = lerp(s, e, r()), u = (r() * 2 - 1) * (p.width(t) + 5), q = p.P(t, u), y = roofY(p, q.x, q.z, { s: t, u }), gy = W.ground(q.x, q.z), k = .35 + r() * r() * 1.15; if (y - gy < 4) continue; dn.push([q.x, y + .35, q.z, Math.min(k, (y - gy) * (Math.abs(u) < p.width(t) ? .09 : .16))]); if (Math.abs(u) > p.width(t) - .3 && r() < .75) up.push([q.x, gy - .15, q.z, .4 + r() * .9]); }
       for (const [L2, flip] of [[dn, Math.PI], [up, 0]]) for (const v of [0, 1]) { const A = L2.filter((_, i) => i % 2 === v); if (!A.length) continue; const im = new THREE.InstancedMesh(geo(cold ? 'icicle' : 'dripstone', v + 1), stone, A.length); A.forEach(([x, y, z, k], i) => im.setMatrixAt(i, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(flip + (r() - .5) * .1, r() * 6.28, 0)), S.set(k, k * (.8 + r() * .7), k)))); im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); W.chunks.push(im); W.g.add(im); }
@@ -39,7 +40,7 @@ export function caves(W, geo) {
     if (!cold) for (const [k, c] of [[1, 0xffb040], [3, 0x5affc8]]) { low(geo('glow', k), vc({ emissive: c, emissiveIntensity: 1 }, { sway: 'soft', glowN: 1 }), 75 * L / p.len, { s: [s0 + 4, s1 - 4], u: [-2, 5], size: [.5, 1.5], steep: .2, shadow: false }); low(geo('glow', k), vc({ emissive: c, emissiveIntensity: .9 }, { sway: 'soft', glowN: 1 }), 32 * L / p.len, { s: [s0 + 4, s1 - 4], in: true, min: 3.6, size: [.3, .6], shadow: false }); }
     for (let s = s0 + 9; s < s1 - 6; s += 15) { const q = p.P(s, (p.width(s) - .5) * (Math.round(s) % 2 ? 1 : -1)), y = p.floor(s); W.lamps.push(V(q.x, y + 3.2, q.z)); }
   }
-  lanterns(W, geo, cold);
+  if (D.id !== 'geode') lanterns(W, geo, cold);
   // Daylight falling in between one cave and the next, and at each mouth.
   const beam = BEAM(), at = []; list.sort((a, b) => a[1] - b[1]); for (let i = 1; i < list.length; i++) at.push([(list[i - 1][2] + list[i][1]) / 2, list[i][1] - list[i - 1][2]]);
   W.lightwells = at.map(q => q[0]); const sun = V(...D.pal.sunDir).normalize(), up = V(0, 1, 0); for (const [s, w] of at) for (let i = 0; i < 6; i++) { const q = p.P(s + (r() - .5) * w * .7, (r() - .5) * 11), h = 34, R = .7 + r() * 1.7, me = W.mesh(new THREE.CylinderGeometry(R, R * 1.5, h, 22, 1, true), beam, q.x, p.floor(s) + h / 2 - 3, q.z); me.quaternion.setFromUnitVectors(up, T.copy(sun).lerp(up, .45).normalize()); me.castShadow = me.receiveShadow = false; me.renderOrder = 5; }
@@ -79,11 +80,11 @@ export function cavein(W, geo, s0, s1) {
 export function resetFalls(W) { for (const c of W.falls) { c.st = 'wait'; c.rocks.length = 0; c.me.visible = false; } }
 export function caveins(W, dt, p, g) {
   const parts = g.gfx.parts, pw = W.path; for (const c of W.falls) {
-    if (c.st === 'wait') { if (p.s > c.s0 && p.s < c.s1 - 10 && g.state === 'play') { c.st = 'run'; c.at = c.s0 - 9; c.t = 1; c.due = c.n = 0; g.sound.play('roar'); g.gfx.shake = .6; g.ui.toast('The roof is coming down. Swim'); g.input.rumble(.8, .6, 500); } else continue; }
+    if (c.st === 'wait') { if (p.s > c.s0 && p.s < c.s1 - 10 && g.state === 'play') { c.st = 'run'; c.at = c.s0 - 9; c.t = 1; c.due = c.n = 0; g.sound.play('roar', 1, pw.P(c.at)); g.gfx.shake = .6; g.ui.toast('The roof is coming down. Swim'); g.input.rumble(.8, .6, 500); } else continue; }
     if (c.st === 'run') {
       c.t -= dt; if (c.t <= 0) { c.at += dt * (p.s - c.at > 12 ? 10 : 6.6); c.due += dt * 26; } else c.due += dt * 9;
       if (g.state === 'play') { for (const q of g.up) if (c.at > q.s - .4) { const hit = q.hurt(1, pw.P(c.at - 2, q.u || 0)); if (q !== p) { g.scoop(q); continue; } if (hit) c.at -= 5; c.at = Math.min(c.at, p.s - .4); } g.gfx.shake = Math.max(g.gfx.shake, .1 + .16 * clamp(1 - (p.s - c.at) / 12, 0, 1)); }
-      if (c.at >= c.s1 || p.s > c.s1 + 3) { c.st = 'done'; g.sound.play('heavy'); g.ui.toast('That way is shut'); }
+      if (c.at >= c.s1 || p.s > c.s1 + 3) { c.st = 'done'; g.sound.play('heavy', 1, pw.P(c.at)); g.ui.toast('That way is shut'); }
       for (; c.due > 1; c.due--) { const s = Math.min(c.at - Math.random() * 3.5, c.s1 - 1), w = pw.width(s), u = (Math.random() * 2 - 1) * (w + 1), q = pw.P(s, u), gy = W.ground(q.x, q.z), k = .5 + Math.random() * .95; c.rocks[c.n++ % HEAP] = { x: q.x, z: q.z, y: Math.min(roofY(pw, q.x, q.z, { s, u }), gy + 14), gy: gy + k * .3, k, v: 2, a: Math.random() * 6, w: (Math.random() - .5) * 8 }; if (c.n % 6 === 0) g.sound.play('heavy', .4, q); parts.emit(q.x, gy + 1 + Math.random() * 3, q.z, 0, .6, 0, .9 + Math.random() * .7, 0x4a3a26, 1.3, 2, { grow: 1.2 }); }
     }
     c.me.visible = c.rocks.length > 0; c.me.count = c.rocks.length; if (c.st === 'done' && !c.rocks.some(r => r.y > r.gy)) continue;

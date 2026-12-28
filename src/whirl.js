@@ -30,13 +30,13 @@ export class Whirl {
   step(g, dt) {
     if (!g.bossDone || g.state !== 'play') return; const up = g.up, parts = g.gfx.parts;
     if (!this.on) { // nobody gets dropped into it: whoever stands there is washed aside first
-      const near = up.filter(p => !p.ride && this.far(p) < R + 1.5); this.wait += dt; for (const p of near) { const d = this.far(p) || 1, v = 3.4 * smooth(.5, 2, this.wait) * dt; p.pos.x += (p.pos.x - this.x + .01) / d * v; p.pos.z += (p.pos.z - this.z) / d * v; } if (near.length || this.wait < 1.2) return; this.on = true; this.me.visible = true; g.sound.play('surf'); g.sound.play('roar'); g.gfx.shake = .5; g.input.rumble(.5, .5, 700); g.ui.hint('whirl', true); return;
+      const near = up.filter(p => !p.ride && this.far(p) < R + 1.5); this.wait += dt; for (const p of near) { const d = this.far(p) || 1, v = 3.4 * smooth(.5, 2, this.wait) * dt; p.pos.x += (p.pos.x - this.x + .01) / d * v; p.pos.z += (p.pos.z - this.z) / d * v; } if (near.length || this.wait < 1.2) return; this.on = true; this.me.visible = true; g.sound.play('surf', 1, this); g.sound.play('roar', 1, this); g.gfx.shake = .5; g.input.rumble(.5, .5, 700); g.ui.hint('whirl', true); return;
     }
     if (this.k < 1) { this.k = Math.min(1, this.k + dt / 3.2); this.sink(this.k * this.k * (3 - 2 * this.k)); g.gfx.shake = Math.max(g.gfx.shake, .12); } this.m.uniforms.k.value = this.k * this.k * (3 - 2 * this.k);
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 60) { const a = Math.random() * 6.28, r = 1.5 + Math.random() * R, v = 5 + 9 / (r + 1); parts.emit(this.x + Math.cos(a) * r, this.y - pit(r) * this.k + .6 + Math.random() * 2.4, this.z + Math.sin(a) * r, -Math.sin(a) * v - Math.cos(a) * 1.6, -.4, Math.cos(a) * v - Math.sin(a) * 1.6, .14 + Math.random() * .3, 0xffffff, .9, 1); }
     for (const p of up) { if (p.ride) continue; const d = this.far(p); if (d < R * .55 && this.k > .5) { g.as(p, () => this.enter(g)); return; } if (d < R + .5) { const x = (p.pos.x - this.x) / d, z = (p.pos.z - this.z) / d, v = (1 - d / (R + .5)) * 9 * this.k * dt; p.pos.x += (-x - z) * v; p.pos.z += (-z + x) * v; } }
   }
-  enter(g) { const p = g.player; p.ride = this; Object.assign(this, { t: 0, r0: this.far(p), th: Math.atan2(p.pos.z - this.z, p.pos.x - this.x), h0: p.pos.y - (this.y - pit(this.far(p))) }); p.inv = 99; p.on = null; p.slam = p.dash = p.charge = 0; p.puff = p.hover = false; p.atk = -1; p.vel.set(0, 0, 0); g.sound.play('surf'); g.sound.play('splash'); g.ui.quiet(); g.input.rumble(.3, .6, 1500); }
+  enter(g) { const p = g.player; p.ride = this; Object.assign(this, { t: 0, r0: this.far(p), th: Math.atan2(p.pos.z - this.z, p.pos.x - this.x), h0: p.pos.y - (this.y - pit(this.far(p))) }); p.inv = 99; p.on = null; p.slam = p.dash = p.charge = 0; p.puff = p.hover = false; p.atk = -1; p.vel.set(0, 0, 0); g.sound.play('surf', 1, this); g.sound.play('splash'); g.ui.quiet(); g.input.rumble(.3, .6, 1500); }
   slide(p, dt) {
     const g = p.game; this.t += dt; p.prev.copy(p.pos); const t = this.t, r = this.r0 * (1 - smooth(0, 3.4, t)) + .25, w = 2.2 + 10 / (r + 1.1); this.th += w * dt; const y = this.y - pit(r) + lerp(this.h0, .5, smooth(0, .8, t)) - smooth(3, 4.6, t) * 6; p.pos.set(this.x + Math.cos(this.th) * r, y, this.z + Math.sin(this.th) * r); p.grounded = false; this.vd = 8; g.gfx.shake = Math.max(g.gfx.shake, .1);
     for (let i = 0; i < 2; i++) if (Math.random() < dt * 50) g.gfx.parts.emit(p.pos.x + Math.random() - .5, p.pos.y + Math.random(), p.pos.z + Math.random() - .5, -Math.sin(this.th) * 3, 1, Math.cos(this.th) * 3, .25, 0xffffff, .8, 1); if (t > 3.2 && !this.gone) { this.gone = true; g.gfx.fadeTo = 1; g.sound.play('dash'); }
@@ -51,7 +51,7 @@ export class Whirl {
 
 /** Washed in from above, round and round, and set down where the dive begins. */
 export class Arrive {
-  constructor(g, end) { const p = g.player; Object.assign(this, { end, t: 0, vd: 0, x: p.pos.x, y: p.pos.y, z: p.pos.z, yaw: p.yaw, th: 0, cut: true }); p.ride = this; p.inv = 9; this.put(p); p.prev.copy(p.pos); g.sound.play('surf'); }
+  constructor(g, end) { const p = g.player; Object.assign(this, { end, t: 0, vd: 0, x: p.pos.x, y: p.pos.y, z: p.pos.z, yaw: p.yaw, th: 0, cut: true }); p.ride = this; p.inv = 9; this.put(p); p.prev.copy(p.pos); g.sound.play('surf', 1, this); }
   put(p) { const k = clamp(this.t / 3.4, 0, 1), r = 3.4 * (1 - k) ** .7; p.pos.set(this.x + Math.cos(this.th) * r, this.y + 17 * (1 - k) ** 1.4, this.z + Math.sin(this.th) * r); }
   slide(p, dt) {
     const g = p.game; this.t += dt; p.prev.copy(p.pos); this.th += (7.5 - this.t * 1.7) * dt; this.put(p); p.grounded = false; for (let i = 0; i < 3; i++) if (Math.random() < dt * 60) { const a = Math.random() * 6.28, h = Math.random() * 14, r = .8 + h * .22; g.gfx.parts.emit(this.x + Math.cos(a) * r, this.y + h, this.z + Math.sin(a) * r, -Math.sin(a) * 6, -2, Math.cos(a) * 6, .16 + Math.random() * .3, 0xffffff, .8, 1); }

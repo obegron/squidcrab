@@ -17,6 +17,12 @@ export const TALES = {
 
 /** Per dive: `intro` on the way in, `taunt` under the boss's name, `outro` once it is beaten, `lore` for the logbook. */
 export const SCENES = {
+  geode: {
+    intro: [[null, 'A mile under the ice, the mountain is hollow. Listen.', 'fly'], ['crab', 'One, two… Shouldn’t there be a third note?'], ['cuttle', 'I think somebody just swallowed it.']],
+    taunt: 'Keep time or get swept away!', small: 'Carillon',
+    outro: [['boss', 'I can hear the little bells again.', 'light'], ['crab', 'You were playing so loud you drowned them out.'], ['boss', 'Could you stay and count me in?']],
+    lore: 'Every winter the ice shifts and the crystals change pitch. Carillon spends the long night tuning the mountain.',
+  },
   kelp: {
     intro: [[null, 'The Kelp Forest. It used to be so thick that you could not see the sun from down here.', 'fly'], [null, 'Then a splinter came down, right beside the gardener.', 'baron'], ['cuttle', 'Something shiny came down in there. I notice shiny things. It’s a gift.'], ['crab', 'That’s a splinter of the lamp. Somebody has found it, and by the look of this forest, they’re hungry.']],
     taunt: 'My garden. My forest. Mine!', small: 'The Baron',
@@ -112,6 +118,9 @@ export const SCENES = {
 /** One friend in every dive. They meet you near the start and wait for you at the last clam.
  *  find: pick up three things. free: break three cages. lead: find a little one, who then follows you. */
 export const FRIENDS = {
+  geode: { id: 'lyra', name: 'Lyra', kind: 'A sea slug with perfect pitch', type: 'find', thing: 'Chimes', one: 'Chime',
+    hi: [['friend', 'The last tremor knocked three chimes off my back.'], ['friend', 'Will you bring them to the far end of the cave? I’m due on stage in ten minutes.']],
+    wait: 'Three golden chimes. I can hear them ringing in the side aisles.', done: [['friend', 'There! I can play the high part again.'], ['crab', 'How do you play them?'], ['friend', 'I sneeze.']], after: 'Could you tickle my nose?' },
   kelp: { id: 'tove', name: 'Tove', kind: 'Old sea turtle', type: 'find', thing: 'Kelp seeds', one: 'Kelp seed',
     hi: [['friend', 'Slow down, small one. I’m three hundred years old, and I’ve never been late.'], ['friend', 'You’re after the splinter. Good. But when the Baron is gone, this forest will still be bare.'], ['friend', 'Three kelp seeds were hidden from him, off to the sides of the path. Bring them to me at the last clam, and I’ll plant them.']],
     wait: 'The seeds glow a little. Look to the sides, where nobody walks.', done: [['friend', 'All three! In a year this will be a thicket. In ten, a forest.'], ['crab', 'And in three hundred?'], ['friend', 'Then I’ll finally have some shade.']], after: 'Grow slowly. It’s the only way to do it well.' },

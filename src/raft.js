@@ -30,7 +30,7 @@ export class Raft {
   finish() {}
   step(g, dt) {
     const p = g.player, W = this.W, c = this.c, a0 = this.a, on = g.up.some(p => p.on === c), mine = p => Math.hypot(p.pos.x - c.x, p.pos.z - c.z) < this.R + 2.5 && p.pos.y > c.y1 - 1; this.place(); const near = p.s > this.s0 - 45 && p.s < this.s0 + this.len + 45; this.leaves.visible = near; if (!near) return;
-    if (on && g.state === 'play') { this.away = 0; if (!this.dir && !this.arrived) { this.dir = this.d < this.len / 2 ? 1 : -1; this.v = .4; g.sound.play('surf', .7); g.ui.hint('raft'); } } else { this.away += dt; if (p.grounded && !p.on) this.arrived = false; } // it only turns back for somebody who has been ashore
+    if (on && g.state === 'play') { this.away = 0; if (!this.dir && !this.arrived) { this.dir = this.d < this.len / 2 ? 1 : -1; this.v = .4; g.sound.play('surf', .7, this.g.position); g.ui.hint('raft'); } } else { this.away += dt; if (p.grounded && !p.on) this.arrived = false; } // it only turns back for somebody who has been ashore
     // In the air above it the water carries you along just the same, and the view turns with the river.
     if (this.dir && g.up.some(mine)) { for (const p of g.up) if (mine(p) && !p.grounded) { p.pos.x += c.dx; p.pos.z += c.dz; p.prev.x += c.dx; p.prev.z += c.dz; } g.cam.yaw -= Math.atan2(Math.sin(this.a - a0), Math.cos(this.a - a0)); }
     // Nobody aboard: it waits at whichever bank you are on.

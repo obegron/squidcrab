@@ -1,5 +1,6 @@
 // The map: a small sea bed with a miniature of every dive on it, and you walk from one to the next.
 import * as THREE from 'three';
+import { cluster } from './geode.js';
 import { World } from './world.js';
 import { std, U } from './gfx.js';
 import { make, merge, paint, tube, rock, V } from './flora.js';
@@ -23,6 +24,13 @@ const fit = (g, h, sink = 0) => { g = g.clone(); g.computeBoundingBox(); const b
 
 /** The landmarks. Each gets `put(geometry, material, x, z, turn, size, y)`, with z pointing away from the road, and `solid(x, z, r, h)`. */
 const MARK = {
+  geode(put, solid) {
+    const g = cluster();
+    for (const [x, z, k, c] of [[-4, 8, 1.1, 0xff66bc], [0, 11, 1.8, 0x8e51ff], [4, 7, .9, 0x43ffff]]) {
+      put(g, vc({ flatShading: true, emissive: c, emissiveIntensity: .48 }), x, z, x, k);
+      solid(x, z, k, 4 * k);
+    }
+  },
   kelp(put, solid) { const m = vc({ roughness: .5 }, { sway: 'kelp', leaf: 1, clear: 1 }); [[-5, 5, 1], [-2, 8, 2], [2.4, 6, 3], [5.6, 8.6, 1], [-7, 10, 3], [1, 11.5, 2]].forEach(([x, z, k], i) => put(fit(make.giant(k), 25 - i * 1.4), m, x, z, i)); put(rock(1.6, 5, .35, .7), vc({}, { bump: 1 }), -6.4, 2.4, 0, 1, 0, 0x7d8580); },
   shore(put, solid) { // a bucket, a parasol and somebody's sandcastle
     const L = [], sand = 0xf0cf8c, dark = 0xb08a4c; L.push(paint(at(new THREE.BoxGeometry(6, 2.2, 6, 1, 1, 1), 0, .9, 0), dark, sand)); for (const [x, z, h] of [[-3, -3, 3.6], [3, -3, 3.6], [-3, 3, 4.2], [3, 3, 4.2], [0, .6, 5.6]]) { L.push(paint(at(cyl(1, 1.15, h), x, h / 2, z), dark, sand), paint(at(cyl(1.25, 1.1, .5), x, h + .2, z), sand)); for (let i = 0; i < 6; i++) { const a = i * 1.047; L.push(paint(at(new THREE.BoxGeometry(.42, .5, .42), x + Math.cos(a) * 1.02, h + .65, z + Math.sin(a) * 1.02), sand)); } }

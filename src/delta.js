@@ -70,11 +70,11 @@ export class Runner {
   /** Across (x, z) along `yaw`, over ground at y. */
   go(g, x, z, yaw, y, n = 3) { if (this.runs.reduce((a, r) => a + r.n, 0) + n > this.N) return; g.mark({ line: 1, x: x - Math.sin(yaw) * 12, z: z - Math.cos(yaw) * 12, y, yaw, w: 3.6, len: 24, t: 1.05 }); this.runs.push({ x, z, yaw, y, n, t: -.55, seed: Math.random() * 6 }); }
   step(g, dt) {
-    let b = 0, l = 0, near = 0; const top = this.W.def.surface;
+    let b = 0, l = 0, near = null, closest = 14; const top = this.W.def.surface;
     for (const r of this.runs) {
       r.t += dt; const sn = Math.sin(r.yaw), cs = Math.cos(r.yaw), w = SPEED * Math.PI / ((top - r.y) * 1.16);
       for (let i = 0; i < r.n; i++) {
-        const d = r.t * SPEED - FAR - i * GAP; if (d < -FAR || d > FAR) continue; const off = Math.sin(i * 2.4 + r.seed) * .3, ph = r.t * w + i * 1.9 + r.seed, x = r.x + sn * d + cs * off, z = r.z + cs * d - sn * off, gy = Math.abs(d) < 7 ? r.y : Math.min(top - 4, this.W.ground(x, z)), y = top - .75 + Math.sin(ph * 2) * .22, L = (y - gy) / 2; if (Math.abs(d) < 14) near = Math.max(near, 1);
+        const d = r.t * SPEED - FAR - i * GAP; if (d < -FAR || d > FAR) continue; const off = Math.sin(i * 2.4 + r.seed) * .3, ph = r.t * w + i * 1.9 + r.seed, x = r.x + sn * d + cs * off, z = r.z + cs * d - sn * off, gy = Math.abs(d) < 7 ? r.y : Math.min(top - 4, this.W.ground(x, z)), y = top - .75 + Math.sin(ph * 2) * .22, L = (y - gy) / 2; if (Math.abs(d) < closest) { closest = Math.abs(d); near = { x, y: gy, z }; }
         this.body.setMatrixAt(b++, M.compose(P.set(x, y, z), Q.setFromEuler(E.set(Math.sin(ph * 2 + 1) * .06, r.yaw, 0, 'YXZ')), S.setScalar(1)));
         for (let k = 0; k < 4; k++) {
           const f = k < 2 ? 1 : -1, q = k % 2 ? 1 : -1, p = ph + (f > 0 ? 0 : 2.2) + (q > 0 ? .55 : 0), a = -Math.sin(p) * .62, bend = Math.max(0, Math.cos(p)) * 1.15, hx = x + sn * f * 2.7 + cs * q * .72, hz = z + cs * f * 2.7 - sn * q * .72;
@@ -87,7 +87,7 @@ export class Runner {
       }
     }
     for (const [m, n] of [[this.body, b], [this.thigh, l], [this.shin, l]]) { m.count = n; m.visible = n > 0; if (n) m.instanceMatrix.needsUpdate = true; } this.runs = this.runs.filter(r => r.t * SPEED - FAR - (r.n - 1) * GAP < FAR);
-    if (near) { g.gfx.shake = Math.max(g.gfx.shake, .13); if ((this.beat = (this.beat || 0) - dt) < 0) { this.beat = .15 + Math.random() * .07; g.sound.play('land', 1.6); g.sound.play('heavy', .16); } }
+    if (near) { g.gfx.shake = Math.max(g.gfx.shake, .13); if ((this.beat = (this.beat || 0) - dt) < 0) { this.beat = .15 + Math.random() * .07; g.sound.play('land', 1.6, near); g.sound.play('heavy', .16, near); } }
   }
 }
 const LANE = 7.5, BEAT = 2.7;

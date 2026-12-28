@@ -3,6 +3,7 @@
 import { keyed } from './path.js';
 
 const PAL = {
+  geode: { deep: 0x110929, mid: 0x423574, glow: 0xffaddc, sun: 0xffdbef, sunI: 2.5, amb: .95, fog: .016, sandA: 0xb9a4cd, sandB: 0x675985, rock: 0x463559, moss: 0x6094aa, sunDir: [.45, 1, -.53], sunSeen: [.3, .46, -1], rays: .8, caustic: .65, web: [.65, .8] },
   mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1, web: [.85, .6] },
   lake: { ink: .3, deep: 0x04424e, mid: 0x1fa49a, glow: 0xd4fbe6, salt: 0x3f9a62, sun: 0xfff4d8, sunI: 2.8, amb: .95, fog: .0105, sandA: 0xb4ab8e, sandB: 0x7e7862, rock: 0x8d8c84, moss: 0x74836a, sunDir: [.34, 1, -.4], sunSeen: [.32, .44, -1], rays: 1, caustic: .95, web: [.7, .5], far: 1 },
   kelp: { deep: 0x032b3c, mid: 0x0b7488, glow: 0x9be8dc, sun: 0xffe6a6, sunI: 3.1, amb: .8, fog: .0135, sandA: 0xcdb587, sandB: 0x877652, rock: 0x74676c, moss: 0x7a4a5e, sunDir: [.3, 1, -.62], sunSeen: [.42, .36, -1], rays: 1, caustic: .95, web: [.75, .75] },
@@ -43,6 +44,10 @@ class Dive {
   roof(h) { this.lid = [this.s, h]; return this; }
   sky() { this.items.push(['cave', this.lid[0], this.s, this.lid[1]]); return this; }
   end(def) {
+    // Keep the entire wave lane level so the ring stays visible at ankle height.
+    for (const [kind, s, , active] of this.items) if (kind === 'chord' && active) {
+      for (let d = -12; d <= 12; d += 4) this.flat.push(s + d);
+    }
     this.items.unshift(['npc', 12, -4.8]); this.walk(20, 0, [['check', 5], ['home', 5, -4.6], ['power', 9, 3, 1.1, 'heart'], ['power', 9, -3, 1.1, 'heart'], ['power', 12, 0, 1.2, 'fury']], 6.5); const len = Math.ceil(this.s + def.arena), path = []; let left = len; for (const [l, t] of def.turns) { const q = Math.min(l, left); if (q > 0) path.push([q, t * q / l]); left -= q; } if (left > 0) path.push([left, 0]);
     this.floor.push([len, this.y]); return { ...def, ship: this.ship, path, floor: this.floor, width: this.width, gaps: this.gaps, items: this.items, flat: this.flat, climbs: this.climbs, downs: this.downs, tight: this.tight };
   }
@@ -435,6 +440,27 @@ const hole = { id: 'hole', pit: true, name: 'The Blue Hole', blurb: 'There is no
     ['hint', 548, 'fall'], ...plates([560, 4, 0, 4.4], [572, -1, 4, 4.2], [584, -4, -2, 4.2], [596, 2, -4, 4.4]), ['rocks', 554, 598], strand(544, -3, 0, 559, 4, 0, 6), ['moon', 578, 200, 10.5],
     ['check', 610, 90, 4.6], ['home', 610, 90], ['power', 610, 66, 1.2, 'heart'], ['power', 610, 116, 1.2, 'heart'], ['power', 620, 270, 3, 'fury'], ['helix', 616, 644, 16, 6, 270, 760]] };
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, trench];
-/** A dive is open once the boss it follows is beaten. The last one waits for all the others. */
-export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);
+// Crystal galleries separated by open skylights. Amber clusters send a shock wave on the third note.
+const geode = new Dive()
+  .walk(48, -5, [['chord', 16, 1], trail(5, 23), ['chimer', 27, -2], ['rock', 34, 4, 2, 2], ['moon', 34, 4, 3.2], ['skater', 40, 2]])
+  .roof(15).walk(35, -4, [['chord', 8, -1], ['want', 20, 6], ['chimer', 26, -3], trail(5, 31, 10, 3, -2)]).check()
+  .gap(30, 3, [['rock', 5, 0, .6, 2.3], ['rock', 10, -3, 1.8, 2], ['rock', 15, 0, 3, 2], ['rock', 20, 3, 4, 2], ['rock', 25, 0, 3.5, 2], air(5, 0, .6, 10, -3, 1.8, 4), air(15, 0, 3, 20, 3, 4, 4)])
+  .walk(40, 0, [['skater', 14, -3], ['skater', 18, 3], ['chimer', 27, 0], trail(5, 33, 8)], 10).gate(34).sky()
+  .walk(25, 2, [['power', 8, 1, 1, 'heart'], ...crack(14, -5), trail(5, 21)]).check()
+  .up(7, [['bounce', -3, 3, 19], ['pearls', -3, 3, -3, 3, 5, 2, 9]])
+  .walk(38, -4, [['skater', 12, 0], ['want', 20, -6], ['chimer', 29, 4], trail(9, 28, 8, -3, 3)])
+  .roof(16).gap(38, 4, [['rock', 5, 0, .6, 2.4], ['move', 11, 0, 1, 2.5, 10, 0, 2, 6], ['rock', 27, 2, 3.5, 2.2], ['rock', 33, -1, 4, 2.1], air(11, 0, 1, 21, 0, 3, 6)])
+  .walk(45, -5, [['chord', 8, 1], ['skater', 26, 2], ['chimer', 33, -4], trail(6, 37, 10)]).sky().check()
+  .walk(41, 0, [['chimer', 15, 4], ['chimer', 22, -4], ...late(['skater', 25, 1], ['skater', 28, -3]), trail(6, 34, 9)], 11).gate(35)
+  .walk(28, -2, [['want', 7, 6], ['power', 11, 0, 1, 'rush'], trail(12, 24)]).check()
+  .walk(68, 0, [['hint', 3, 'chord'], ['chord', 13, -1, true], ['chord', 34, 1, true], ['chord', 55, -1, true], trail(6, 24, 7, -2, 3), trail(25, 46, 8, 3, -3), trail(47, 63, 6, -3, 0)])
+  .walk(24, 1, [['power', 9, 0, 1, 'shield'], trail(10, 20, 5)]).check()
+  .gap(32, 4, [['rock', 5, 0, 1, 2.2], ['rock', 10, 3, 2, 2], ['rock', 16, 0, 3, 2.2], ['rock', 16, -5, 4, 1.8], ['moon', 16, -5, 5.2], ['rock', 22, -2, 4, 2.3], ['rock', 27, 1, 4, 2], air(5, 0, 1, 10, 3, 2, 4), air(16, 0, 3, 22, -2, 4, 4)])
+  .walk(36, 1, [['skater', 12, 2], ['chimer', 19, -4], ['skater', 25, 4], trail(5, 30, 9)], 10).gate(31)
+  .end({ id: 'geode', name: 'The Singing Geode', blurb: 'A choir of crystals has lost its highest notes.', after: 'arctic', optional: true,
+    boss: 'carillon', bossName: 'Carillon', pal: PAL.geode, surface: 44, open: true, pitch: .21, hills: 1.1, seed: 163, arena: 21,
+    turns: [[55, -22], [87, 67], [68, -57], [92, 63], [85, -73], [76, 48], [60, -26]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, geode, trench];
+/** A dive is open once the boss it follows is beaten. The finale requires all main dives. */
+export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || l.optional || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

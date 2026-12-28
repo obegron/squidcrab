@@ -9,7 +9,7 @@ export class Bubble {
   constructor(p, why) {
     this.why = why; this.bubble = true; this.vd = 0; this.t = 0; this.p = p; this.mate = p.game.mate(p); p.ride = this; p.slam = p.dash = p.charge = p.cloak = 0; p.puff = p.hover = false; p.on = null; p.atk = -1; p.vel.set(0, 0, 0);
     this.m = new THREE.Mesh(new THREE.SphereGeometry(1.15, 28, 20), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { t: { value: 0 }, r: { value: 0 }, c: { value: new THREE.Color(p.hero.color) } }, vertexShader: 'uniform float t; varying vec3 n, e; varying float y; void main(){ vec3 q = position * (1. + sin(position.y * 3. + t * 4.) * .03); vec4 v = modelViewMatrix * vec4(q, 1.); n = normalMatrix * normal; e = v.xyz; y = normal.y; gl_Position = projectionMatrix * v; }', fragmentShader: 'uniform vec3 c; uniform float r, t; varying vec3 n, e; varying float y; void main(){ float f = pow(1. - abs(dot(normalize(n), normalize(-e))), 2.2), g = smoothstep(.86, .93, dot(normalize(n), normalize(vec3(-.4, .7, .6)))); vec3 k = mix(vec3(.75, .95, 1.), c * 1.6, .45); gl_FragColor = vec4(k * (1. + r * (.5 + .5 * sin(t * 9.))) + g, clamp(f * .85 + .07 + g * .7, 0., 1.)); }' })); this.m.renderOrder = 6; p.game.gfx.scene.add(this.m);
-    this.hit = { pos: V(), r: 1.25, owner: { alive: true, hit: (d, from, o = {}) => { if (o.quiet) return false; this.free(2); return 'hit'; } } }; p.game.sound.play('ink', .5); T.copy(p.pos).y += .8; p.game.gfx.parts.burst(T, 24, { speed: 4, size: .3, kind: 1, life: 1 });
+    this.hit = { pos: V(), r: 1.25, owner: { alive: true, hit: (d, from, o = {}) => { if (o.quiet) return false; this.free(2); return 'hit'; } } }; p.game.sound.play('ink', .5, p.pos); T.copy(p.pos).y += .8; p.game.gfx.parts.burst(T, 24, { speed: 4, size: .3, kind: 1, life: 1 });
   }
   /** Down, and long enough for it to matter. */
   get ready() { return this.why === 'down' && this.t > DOWN; }
@@ -24,7 +24,7 @@ export class Bubble {
   /** Out again, next to the other one. `hp` is what a hero who was down gets back. */
   free(hp = 0) {
     const p = this.p, q = this.mate, g = p.game; if (p.ride !== this) return; if (this.hide) p.pos.copy(q.pos); this.off(p); if (p.hp <= .001) { p.hp = Math.min(p.maxHp, hp || 1); p.winded = false; } p.safe.copy(q.safe); if (!q.ride && Math.hypot(p.pos.x - q.pos.x, p.pos.z - q.pos.z) < 4) { const w = g.world, y = w.under(p.pos.x, p.pos.y + 1, p.pos.z); if (w.pit || w.path.gap(p.s) || Math.abs(y - q.pos.y) > 2) p.pos.copy(q.pos).y += 1.2; else p.pos.y = Math.max(p.pos.y, y + .3); } else p.pos.copy(q.safe); p.prev.copy(p.pos); p.vel.set(0, 5, 0); p.jumps = p.adash = 1; p.inv = 1.6; p.lockSp = true;
-    g.sound.play('kick'); T.copy(p.pos).y += .8; g.gfx.parts.burst(T, 34, { speed: 6, size: .3, kind: 1, life: .9 }); g.gfx.rings.spawn(T, .4, 2.6, .35, 0xdff8ff); g.ui.hearts();
+    g.sound.play('kick', 1, p.pos); T.copy(p.pos).y += .8; g.gfx.parts.burst(T, 34, { speed: 6, size: .3, kind: 1, life: .9 }); g.gfx.rings.spawn(T, .4, 2.6, .35, 0xdff8ff); g.ui.hearts();
   }
   off(p) { if (p.ride === this) p.ride = null; this.m.removeFromParent(); this.m.geometry.dispose(); this.m.material.dispose(); for (const k in p.models) p.models[k].g.rotation.set(0, p.yaw, 0); }
   pose(m) { const u = this.m.material.uniforms; this.m.visible = !this.hide; if (this.hide) m.g.visible = false; this.m.position.copy(this.p.at).y += .75; u.t.value = this.t; u.r.value = this.ready ? 1 : 0; m.g.rotation.z = Math.sin(this.t * 1.7) * .3; m.g.rotation.x = Math.sin(this.t * 1.3) * .22; }

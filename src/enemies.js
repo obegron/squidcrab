@@ -2,16 +2,18 @@
 import * as THREE from 'three';
 import { std, aqua, U } from './gfx.js';
 import './wilds.js';
+import { chimer, skater } from './geode.js';
 import { make, merge, paint, tube, warp, V } from './flora.js';
 import { damp, wrapAngle, noise3 } from './path.js';
 import { ball, cap } from './heroes.js';
 import { RAZOR, TALL, holesMesh } from './drift.js';
 
 /** How often each kind makes itself heard, in seconds. */
-const SPEAK = { moray: 2.6, mine: 1.5, rov: 1.7, glass: 1.4, hermit: 1.8, mimic: 2.8, cleaner: 1.9, scuttler: 1.6, gulper: 3.1, goblin: 2.4, crayfish: 1.7, narwhal: 2.6, walrus: 2.9 };
+const SPEAK = { chimer: 4.5, skater: 3.2, moray: 2.6, mine: 1.5, rov: 1.7, glass: 1.4, hermit: 1.8, mimic: 2.8, cleaner: 1.9, scuttler: 1.6, gulper: 3.1, goblin: 2.4, crayfish: 1.7, narwhal: 2.6, walrus: 2.9 };
 const cache = {}, T = V(), D = V();
 export function spikes(n, r, len, w, tip = 0xffffff, base = 0x222222, jit = .3) { const L = []; for (let i = 0; i < n; i++) { const y = 1 - (i + .5) / n * 2, q = Math.sqrt(1 - y * y), a = i * 2.39996, l = len * (1 - jit + Math.abs(noise3(i * 1.7, 2, 3)) * jit * 2), c = new THREE.ConeGeometry(w, l, 6); c.translate(0, l / 2, 0); paint(c, base, tip); c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), V(Math.cos(a) * q, y, Math.sin(a) * q))); c.translate(Math.cos(a) * q * r * .95, y * r * .95, Math.sin(a) * q * r * .95); L.push(c); } return merge(L); }
 export const GEO = {
+  chimer, skater,
   scuttler() { const L = []; for (let i = 0; i < 7; i++) { const w = .5 + Math.sin((i + 1) / 8 * Math.PI) * .28, s = ball(1, 20, 10); s.scale(w, .34, .2); s.translate(0, .36, .55 - i * .2); L.push(paint(s, (x, y, z) => new THREE.Color(0xf0d4c0).lerp(new THREE.Color(i % 2 ? 0xa04a78 : 0xc25a80), y > .28 ? 1 : .2))); for (const q of [-1, 1]) L.push(paint(tube([V(q * w * .8, .3, .55 - i * .2), V(q * (w + .22), .28, .55 - i * .2), V(q * (w + .3), 0, .5 - i * .22)], .05, .02, 5, 5), 0xf2b8a0)); } for (const q of [-1, 1]) { const e = ball(.12, 12, 8); e.translate(q * .24, .48, .7); L.push(paint(e, 0xfff27a)); const pu = ball(.06, 8, 6); pu.translate(q * .25, .5, .8); L.push(paint(pu, 0x140810)); L.push(paint(tube([V(q * .15, .42, .75), V(q * .4, .6, 1.05), V(q * .7, .55, 1.25)], .03, .01, 6, 4), 0xffc0a0)); } return merge(L); },
   urchin() { const g = merge([paint(ball(.6, 24, 16), 0x2a1038), spikes(110, .6, .75, .05, 0xd070ff, 0x3a1458)]); return g; },
   razor() { return RAZOR(); }, gull() { return make.gull(); }, piranha() { return make.piranha(); },
@@ -31,8 +33,8 @@ Object.assign(GEO, {
   /** The half with teeth in it. The other half is only a shell. */
   mimic() { const b = make.shell(); b.scale(1.3, -1.3, 1.3); const L = [paint(b, 0xe8b09a, 0xf6d4c0)]; for (let i = 0; i < 15; i++) { const a = (i / 14 - .5) * 3.5, c = new THREE.ConeGeometry(.09, .42 + (i % 2) * .16, 6); c.translate(Math.sin(a) * 1.08, .16, Math.cos(a) * 1.02); L.push(paint(c, 0xf2e2c0, 0xffffff)); } return merge(L); },
 });
-export const STAT = { hermit: { hp: 4.5, r: .95, y: .8, pearls: 5 }, glass: { hp: 2.4, r: .8, y: 1.25, pearls: 4 }, mimic: { hp: 5, r: 1.2, y: .7, pearls: 10 },  razor: { hp: 3, r: .75, y: 1.2, pearls: 3 }, scuttler: { hp: 2.4, r: .8, y: .4, pearls: 2 }, urchin: { hp: 4, r: 1, y: .95, pearls: 3 }, jelly: { hp: 2, r: .95, y: 1.9, pearls: 2 }, spitter: { hp: 2.6, r: .8, y: 1.7, pearls: 3 }, cuda: { hp: 3, r: .8, y: 1.15, pearls: 3 }, piranha: { hp: 1.8, r: .72, y: 1.2, pearls: 2 }, gull: { hp: 2.2, r: .85, y: 3.1, pearls: 3 } };
-export const FISH = ['spitter', 'cuda', 'piranha', 'glass'];
+export const STAT = { chimer: { hp: 3.6, r: .88, y: .68, pearls: 5 }, skater: { hp: 2.5, r: .8, y: 1.15, pearls: 4 }, hermit: { hp: 4.5, r: .95, y: .8, pearls: 5 }, glass: { hp: 2.4, r: .8, y: 1.25, pearls: 4 }, mimic: { hp: 5, r: 1.2, y: .7, pearls: 10 },  razor: { hp: 3, r: .75, y: 1.2, pearls: 3 }, scuttler: { hp: 2.4, r: .8, y: .4, pearls: 2 }, urchin: { hp: 4, r: 1, y: .95, pearls: 3 }, jelly: { hp: 2, r: .95, y: 1.9, pearls: 2 }, spitter: { hp: 2.6, r: .8, y: 1.7, pearls: 3 }, cuda: { hp: 3, r: .8, y: 1.15, pearls: 3 }, piranha: { hp: 1.8, r: .72, y: 1.2, pearls: 2 }, gull: { hp: 2.2, r: .85, y: 3.1, pearls: 3 } };
+export const FISH = ['skater', 'spitter', 'cuda', 'piranha', 'glass'];
 
 export class Enemy {
   constructor(game, o) {
@@ -84,6 +86,47 @@ export class Enemy {
     const calm = this.stun > 0 || this.frozen > 0, see = p.cloak <= 0 && g.state === 'play' && Math.abs(dy) < (this.kind === 'gull' ? 7 : 5) ? d : 99; let mx = 0, mz = 0, ty = this.yaw;
     const goHome = v => { const hx = this.home.x - this.pos.x, hz = this.home.z - this.pos.z, h = Math.hypot(hx, hz); if (h > .6) { mx = hx / h * v; mz = hz / h * v; } };
     if (!calm) switch (this.kind) {
+      case 'chimer': {
+        ty = Math.atan2(dx, dz);
+        this.cd -= dt;
+        if (this.st === 'aim') {
+          this.flash.value.set(1, .53, .14, .55 + Math.sin(this.t * 25) * .3);
+          if (this.cd <= 0) {
+            g.wave(this.pos.x, this.fy, this.pos.z, 7, 14);
+            g.sound.play('crystal', 1, this.pos);
+            this.st = 'idle'; this.cd = 3.6;
+          }
+        } else if (see < 10 && this.cd <= 0) {
+          this.st = 'aim'; this.cd = .9;
+          g.mark({ x: this.pos.x, y: this.fy, z: this.pos.z, r: 2, t: this.cd });
+          g.sound.play('warn', 1, this.pos);
+        } else goHome(1.6);
+        break;
+      }
+      case 'skater': {
+        // Circle across the player's line of sight, then fire along three fixed bearings.
+        this.cd -= dt;
+        ty = Math.atan2(dx, dz);
+        if (this.st === 'aim') {
+          ty = this.bearing;
+          this.flash.value.set(.3, 1, 1, .6);
+          if (this.cd <= 0) {
+            for (const a of [ty - .36, ty, ty + .36]) g.shoot({ pos: this.pos, vel: V(Math.sin(a) * 10, 0, Math.cos(a) * 10), r: .32, dmg: 1, life: 1.55, color: 0x61ffea, spine: true, size: 1.1 });
+            g.sound.play('skater', 1, this.pos);
+            this.st = 'idle'; this.cd = 2.7;
+          }
+        } else if (see < 14 && this.home.distanceTo(this.pos) < 8) {
+          const v = Math.sin(this.t * 2.2) * 5, forward = Math.max(-2, Math.min(3, d - 6));
+          mx = Math.cos(ty) * v + Math.sin(ty) * forward;
+          mz = -Math.sin(ty) * v + Math.cos(ty) * forward;
+          this.m.rotation.z = v * .065;
+          if (this.cd <= 0) {
+            this.bearing = ty; this.st = 'aim'; this.cd = .74;
+            g.sound.play('warn', 1, this.pos);
+          }
+        } else goHome(3);
+        break;
+      }
       case 'scuttler': if (see < 11) { mx = dx / d * 4.4; mz = dz / d * 4.4; } else { const a = this.t * .5; mx = Math.sin(a) * 1.4 + (this.home.x - this.pos.x) * .3; mz = Math.cos(a) * 1.4 + (this.home.z - this.pos.z) * .3; } break;
       case 'hermit': this.cd -= dt; ty = see < 13 ? Math.atan2(dx, dz) : this.yaw + dt * .4; if (this.st === 'idle') { if (see < 13) { mx = dx / d * 2.6; mz = dz / d * 2.6; if (d < 3.4 && this.cd <= 0) { this.st = 'aim'; this.cd = .5; g.sound.play('warn', 1, this.pos); } } else goHome(1.5); } else if (this.st === 'aim') { this.flash.value.set(1, .3, .2, .3 + Math.sin(this.t * 45) * .25); mx = -Math.sin(this.yaw); mz = -Math.cos(this.yaw); if (this.cd <= 0) { this.st = 'go'; this.cd = .4; g.sound.play('dash', 1, this.pos); } } else if (this.st === 'go') { ty = this.yaw; mx = Math.sin(ty) * 11; mz = Math.cos(ty) * 11; if (this.cd <= 0) { this.st = 'rest'; this.cd = 1.3; } } else { ty = this.yaw; if (this.cd <= 0) { this.st = 'idle'; this.cd = 1.2; } } break;
       case 'urchin': { const q = Math.sin(this.t * .75) * 5, tx = this.home.x + Math.cos(this.a) * q, tz = this.home.z + Math.sin(this.a) * q; mx = (tx - this.pos.x) * 2; mz = (tz - this.pos.z) * 2; break; }
@@ -96,6 +139,6 @@ export class Enemy {
     const hop = this.kind === 'jelly' ? Math.sin(this.t * 1.3) * .8 : this.kind === 'gull' ? (this.st === 'go' ? -2.25 : calm ? -2.3 : Math.sin(this.t * 2) * .25) : FISH.includes(this.kind) ? Math.sin(this.t * 2) * .15 : 0; this.pos.y = damp(this.pos.y, this.fy + this.yo + hop, 10, dt);
     if (this.kind === 'scuttler' && this.vel.lengthSq() > .3) ty = Math.atan2(this.vel.x, this.vel.z); if (this.kind === 'gull') { const f = this.st === 'go' ? .15 : Math.sin(this.t * 11) * .3; this.m.rotation.z = f * .4; this.m.position.y = f * .3; this.m.rotation.x = this.st === 'go' ? .25 : this.st === 'aim' ? -.35 : 0; } this.yaw += wrapAngle(ty - this.yaw) * Math.min(1, dt * (this.kind === 'hermit' ? 2.4 : 8)); const q = this.squash; this.g.position.copy(this.pos); this.g.rotation.y = this.kind === 'jelly' ? 0 : this.yaw; this.m.scale.set(this.sc * (1 + q * .35), this.sc * (1 - q * .4), this.sc * (1 + q * .35)); if (this.kind === 'urchin') { this.g.rotation.y = 0; this.m.rotation.z -= this.vel.x * dt; this.m.rotation.x += this.vel.z * dt; } if (this.kind === 'hermit') { this.m.position.y = -.8 + Math.abs(Math.sin(this.t * 9)) * .07 * Math.min(1, this.vel.length()); this.m.rotation.x = this.st === 'aim' ? -.2 : this.st === 'rest' ? .28 : calm ? -.5 : 0; } if (this.kind === 'scuttler') { this.m.position.y = -.4 + Math.abs(Math.sin(this.t * 14)) * .06 * Math.min(1, this.vel.length()); this.m.rotation.z = Math.sin(this.t * 14) * .05; } if (calm && this.stun > .4 && Math.random() < dt * 6) g.gfx.parts.emit(this.pos.x + Math.random() - .5, this.pos.y + .9, this.pos.z + Math.random() - .5, 0, .6, 0, .16, 0xffe97a, .5);
     // Touching the player: a stomp if they're above and falling, otherwise it hurts.
-    if (g.state !== 'play') return; if (d < this.r + p.r * .8 && Math.abs(dy) < this.r + .75) { const above = p.pos.y > this.pos.y + this.r * .15 && p.vel.y < -1; if (above && this.kind !== 'urchin' && !p.slam) { p.vel.y = this.kind === 'jelly' ? 14 : 10.5; p.jumps = 1; p.adash = 1; p.cut = false; g.hitstop(.05); g.sound.play(this.kind === 'jelly' ? 'bounce' : 'hit'); g.gfx.parts.burst(this.pos, 12, { speed: 5, size: .3, color: 0xffffff, life: .35 }); if (g.gift('mekong')) { p.tide = Math.min(100, p.tide + 15); this.hit(4, null); } else this.hit(2, null); } else if (!calm && p.cloak <= 0) p.hurt(1, this.pos); }
+    if (g.state !== 'play') return; if (d < this.r + p.r * .8 && Math.abs(dy) < this.r + .75) { const above = p.pos.y > this.pos.y + this.r * .15 && p.vel.y < -1; if (above && this.kind !== 'urchin' && !p.slam) { p.vel.y = this.kind === 'jelly' ? 14 : 10.5; p.jumps = 1; p.adash = 1; p.cut = false; g.hitstop(.05); g.sound.play(this.kind === 'jelly' ? 'bounce' : 'hit', 1, this.pos); g.gfx.parts.burst(this.pos, 12, { speed: 5, size: .3, color: 0xffffff, life: .35 }); if (g.gift('mekong')) { p.tide = Math.min(100, p.tide + 15); this.hit(4, null); } else this.hit(2, null); } else if (!calm && p.cloak <= 0) p.hurt(1, this.pos); }
   }
 }

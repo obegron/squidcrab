@@ -7,7 +7,7 @@ import { solve, platforms, reach } from './solve.mjs';
 import { Shaft, LIP, BREATH, wide, rate, spot, ledge } from '../src/shaft.js';
 import { FRIENDS, SCENES } from '../src/story.js';
 
-let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel', 'tin'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['skater', 'chimer', 'scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel', 'tin'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
 /** A dive that goes straight down: a way through every crust that you have time to reach, and nothing you want inside the stone. */
 function pit(def) {
   const I = def.items, of = k => I.filter(i => i[0] === k), path = new Shaft(def), L = [...of('ledge'), ...of('check').map(i => [...i.slice(0, 3), i[3]])].map(([, d, a, r]) => ({ d, deg: a, ...ledge(d, a, r) })), P = [...of('plate'), ...of('deck')].map(([, d, x, z, r]) => ({ d, x, z, r })).sort((a, b) => a.d - b.d), on = (d, a) => L.find(l => l.d === d && l.deg === a);
@@ -76,6 +76,19 @@ for (const def of LEVELS) {
     for (const it of def.items) if (['razor', 'mine', 'moray', 'mimic', 'rock', 'knot', 'coral', 'log', 'bounce', 'power', 'check'].includes(it[0]) && it[0] !== 'check' && Math.hypot(it[1] - s, it[2] - u) < 2.4 + (typeof it[4] === 'number' && !['mine', 'moray', 'razor'].includes(it[0]) ? it[4] - 1 : 0)) fail(`${k} at ${s} is on top of ${it[0]} at ${it[1]}`);
   }
   if (def.items.filter(i => i[0] === 'moon').length !== 3) fail(`expected 3 moon shells, found ${def.items.filter(i => i[0] === 'moon').length}`);
+}
+// The crystal route opens off the ice. It never locks the original route to the finale.
+{
+  const bonus = LEVELS.find(l => l.id === 'geode'), last = LEVELS.find(l => l.last);
+  const old = LEVELS.filter(l => !l.last && !l.optional).map(l => l.id);
+  if (!isOpen(last, { cleared: old })) fail('bonus dive blocks the Cold Trench');
+  if (isOpen(last, { cleared: [...old.slice(1), bonus.id] })) fail('bonus dive replaces a required boss');
+  if (isOpen(bonus, { cleared: [] }) || !isOpen(bonus, { cleared: ['arctic'] })) fail('wrong Geode unlock');
+  if (bonus.items.some(([k]) => ['spike', 'cavein'].includes(k))) fail('Mekong hazards in the Geode');
+  const banks = bonus.items.filter(([k]) => k === 'chord');
+  if (!banks.length || banks[0][3] || !banks.some(i => i[3])) fail('show a safe crystal sequence before the waves');
+  const p = new Path(bonus);
+  for (const [, s] of banks) for (const offset of [0, 3, 6]) if (p.gap(s + offset)) fail('crystal bank over a gap');
 }
 // The map: every dive has a place, nothing overlaps, and you can walk between all of them with any hero.
 {

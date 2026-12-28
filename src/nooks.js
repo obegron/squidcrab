@@ -23,7 +23,7 @@ export class Crack {
   get alive() { return this.on; }
   hit(d, from, o = {}) {
     if (!this.on || o.quiet) return false; const g = this.game; this.jolt = 1; if (!o.smash) { g?.ui.hint('crack', true); return 'clink'; }
-    this.open(); g.sound.play('heavy'); g.sound.play('gate'); g.gfx.shake = .5; T.copy(this.at).y += 1.4; g.gfx.parts.burst(T, 44, { speed: 9, size: .8, color: this.W.def.pal.rock, life: .9, kind: 2, up: 3, grow: 1 }); g.gfx.parts.burst(T, 24, { speed: 7, size: .3, color: 0xd8e4ff, life: .8 }); g.gfx.rings.spawn(T, .5, 5, .5, 0xd8e4ff); g.gain(this.W.dropPearls(T, 8)); g.ui.drop('crack'); return 'hit';
+    this.open(); g.sound.play('heavy', 1, this.at); g.sound.play('gate', 1, this.at); g.gfx.shake = .5; T.copy(this.at).y += 1.4; g.gfx.parts.burst(T, 44, { speed: 9, size: .8, color: this.W.def.pal.rock, life: .9, kind: 2, up: 3, grow: 1 }); g.gfx.parts.burst(T, 24, { speed: 7, size: .3, color: 0xd8e4ff, life: .8 }); g.gfx.rings.spawn(T, .5, 5, .5, 0xd8e4ff); g.gain(this.W.dropPearls(T, 8)); g.ui.drop('crack'); return 'hit';
   }
   open() { this.on = false; this.g.visible = false; this.col.off = true; if (this.moon) this.moon.shut = false; }
   step(g, dt) { this.game = g; if (!this.on) return; if (this.moon && !this.moon.on) return this.open(); this.jolt = Math.max(0, this.jolt - dt * 4); this.shell.rotation.z = Math.sin(this.jolt * 30) * this.jolt * .03; if (g.player.pos.distanceTo(this.at) < 9) g.ui.hint('crack'); }

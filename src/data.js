@@ -36,6 +36,7 @@ export const SKILLS = {
 
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
+  geode: { name: 'Tuning fork', text: 'Draw pearls from a metre farther away.' },
   shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
   river: { name: 'Live wire', text: 'Dash through enemies to shock them, once each.' },
   mekong: { name: 'Queen’s barb', text: 'Dropping on an enemy hurts twice as much and refills some tide.' },
@@ -67,6 +68,7 @@ export const POWERS = {
 /** So many friends helped earn one more heart. */
 export const KIND = 9;
 export const HINTS = {
+  chord: 'Watch the amber crystals. Jump over the wave after the third flash.',
   chart: 'Walk to a ring of light and press {attack} to dive. The tall light shows where to go next, and coloured bubbles mean a treasure for one of you',
   move: '{move} to move, {look} to look around', jump: '{jump} to jump, and again in the water for a second kick',
   attack: '{attack} to attack. Dropping on soft enemies works too', special: '{special} for your special. {swap} changes hero',

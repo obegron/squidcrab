@@ -23,6 +23,15 @@ const ray = (a, b) => { const g = new THREE.SphereGeometry(1, 48, 24); warp(g, v
 
 /** Models, each about the size of the hero and looking along +Z. */
 const BODY = {
+  lyra() {
+    const parts = [paint(ball(1).scale(.58, .48, 1).translate(0, .42, 0), 0xb155e3),
+      paint(ball(.64).translate(0, .76, .52), 0xf095cf), ...eyes(.25, .89, 1.08, .12, 0x5d2279, .8), smile(.16, .62, 1.14)];
+    for (const k of [-1, 1]) {
+      parts.push(paint(tube([V(k * .23, 1, .52), V(k * .33, 1.5, .5), V(k * .44, 1.72, .58)], .12, .06, 8, 8), 0xffdc64));
+      for (let i = 0; i < 4; i++) parts.push(paint(ball(.21).scale(1, 1.7, 1).translate(k * .4, .71, .1 - i * .26), i % 2 ? 0x52eadb : 0xffc674));
+    }
+    return merge(parts);
+  },
   tove() {
     const L = [blob(1, 1.02, .56, 1.24, 0, .62, -.25, (x, y, z) => C(0x2c5230).lerp(C(0xa6a04a), Math.abs(Math.sin(x * 4.4) * Math.sin(z * 3.6 + 1)) > .24 ? .75 : 0).lerp(C(0xf0deaa), smooth(-.02, -.18, y))), blob(1, 1.12, .12, 1.34, 0, .56, -.25, 0x6a5a2a)];
     L.push(paint(tube([V(0, .6, .75), V(0, .8, 1.2), V(0, 1, 1.42)], .26, .24, 8, 12), 0x8a9a58), blob(.4, .92, .9, 1.08, 0, 1.12, 1.6, 0x9aaa62, 0xb8c078), ...eyes(.25, 1.24, 1.8, .14, 0x4a5a20, .55), smile(.18, 1.0, 1.98)); for (const q of [-1, 1]) { const w = new THREE.CapsuleGeometry(.045, .2, 4, 8); w.rotateZ(Math.PI / 2 + q * .35); L.push(paint(at(w, q * .24, 1.44, 1.86), 0xf4f0e0)); } for (let i = 0; i < 7; i++) L.push(paint(tube([V((i - 3) * .07, .84, 1.86), V((i - 3) * .09, .66, 1.9), V((i - 3) * .1, .46 + Math.abs(i - 3) * .06, 1.84)], .035, .01, 5, 5), 0xeef0dc)); return merge(L);
@@ -67,6 +76,7 @@ const KID = {
   hugo() { return merge(horse(0xffc84a, 0xfff0b0)).translate(0, -1, 0).scale(.5, .5, .5); }, dipa() { return merge(ray(0x5a9a4a, 0xe0ff9a)).scale(.55, .55, .55); },
 };
 const THING = {
+  lyra() { return merge([paint(new THREE.CylinderGeometry(.13, .43, .6, 12), 0xffbc28), paint(ball(.13).translate(0, -.34, 0), 0xfff3a5), paint(new THREE.TorusGeometry(.13, .045, 6, 16).translate(0, .39, 0), 0xffd85a)]); },
   /** A tag off the divers' line. */
   nestor() { const s = new THREE.Shape(); s.moveTo(-.42, -.26); s.lineTo(.42, -.26); s.lineTo(.42, .26); s.lineTo(-.42, .26); s.closePath(); const h = new THREE.Path(); h.absarc(-.3, .14, .06, 0, 6.29, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelSize: .025, bevelThickness: .02, bevelSegments: 2 }), L = [paint(at(g, 0, 0, -.025), 0xffd23c)]; for (const z of [.06, -.06]) for (const x of [-.12, .06, .24]) L.push(paint(at(new THREE.TorusGeometry(.07, .022, 6, 16).scale(.8, 1.4, 1), x, -.04, z), 0x14202a)); L.push(paint(tube([V(-.3, .14, 0), V(-.36, .4, .04), V(-.2, .56, 0)], .02, .02, 8, 5), 0xf4f0e0)); return merge(L); },
   /** A silver brooch, the kind that hangs with little spoons and wears out a bunad. */
