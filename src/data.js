@@ -36,6 +36,7 @@ export const SKILLS = {
 
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
+  atlantis: { name: 'Orichalcum', text: 'Every half a minute, one blow bounces off you.' },
   geode: { name: 'Tuning fork', text: 'Draw pearls from a metre farther away.' },
   shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
   river: { name: 'Live wire', text: 'Dash through enemies to shock them, once each.' },
@@ -68,6 +69,10 @@ export const POWERS = {
 /** So many friends helped earn one more heart. */
 export const KIND = 9;
 export const HINTS = {
+  mirror: 'Hit a bronze mirror to turn it. Lead the sunlight from mirror to mirror, up to the eye above the door',
+  topple: 'This column is cracked at the foot. Hit it, and stand clear',
+  hoplite: 'Not all of these statues are only statues. Their shields stop you from the front. Step aside from the spear, then strike',
+  bull: 'A bronze bull can’t turn while it charges. Get out of the way and let it run into a wall',
   chord: 'Watch the amber crystals. Jump over the wave after the third flash.',
   chart: 'Walk to a ring of light and press {attack} to dive. The tall light shows where to go next, and coloured bubbles mean a treasure for one of you',
   move: '{move} to move, {look} to look around', jump: '{jump} to jump, and again in the water for a second kick',

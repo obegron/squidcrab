@@ -23,6 +23,12 @@ const ray = (a, b) => { const g = new THREE.SphereGeometry(1, 48, 24); warp(g, v
 
 /** Models, each about the size of the hero and looking along +Z. */
 const BODY = {
+  /** A seahorse with a guide's cap. */
+  kleito() {
+    const c = (x, y, z) => new THREE.Color(0xffa63a).lerp(new THREE.Color(0xe0563a), Math.sin(y * 17) * .5 + .5 > .72 ? .8 : 0).lerp(new THREE.Color(0xfff0c0), z > .22 && y < 1.5 ? .6 : 0), L = [tube([V(0, 1.72, -.02), V(0, 1.35, .02), V(0, .95, .1), V(0, .55, -.05), V(0, .22, -.02), V(0, .1, .22), V(0, .28, .36), V(0, .4, .24)], .2, .035, 34, 12)]; const belly = ball(.34).scale(.8, 1.25, 1).translate(0, 1.02, .1);
+    L.push(belly, ball(.27).scale(.85, .95, 1.1).translate(0, 1.84, .08), tube([V(0, 1.8, .28), V(0, 1.72, .5), V(0, 1.7, .68)], .1, .075, 8, 10)); for (let i = 0; i < 7; i++) L.push(new THREE.ConeGeometry(.05, .16, 5).rotateX(-1.3).translate(0, 1.62 - i * .16, -.2 - Math.sin(i * .5) * .02)); const parts = L.map(g => paint(g, c));
+    parts.push(paint(warp(new THREE.CircleGeometry(.3, 12, -.9, 1.8).rotateY(Math.PI / 2), v => { v.x += Math.sin(v.y * 22) * .02; }).rotateY(Math.PI).translate(0, 1.05, -.2), 0xffe08a), ...eyes(.17, 1.9, .24, .085, 0x2a6a7a), paint(new THREE.CylinderGeometry(.2, .22, .12, 20).translate(0, 2.12, .02), 0x1f4a8a), paint(new THREE.CylinderGeometry(.3, .3, .03, 20).translate(0, 2.07, .08), 0xffd25a)); return merge(parts);
+  },
   lyra() {
     const parts = [paint(ball(1).scale(.58, .48, 1).translate(0, .42, 0), 0xb155e3),
       paint(ball(.64).translate(0, .76, .52), 0xf095cf), ...eyes(.25, .89, 1.08, .12, 0x5d2279, .8), smile(.16, .62, 1.14)];
@@ -76,6 +82,7 @@ const KID = {
   hugo() { return merge(horse(0xffc84a, 0xfff0b0)).translate(0, -1, 0).scale(.5, .5, .5); }, dipa() { return merge(ray(0x5a9a4a, 0xe0ff9a)).scale(.55, .55, .55); },
 };
 const THING = {
+  kleito() { const p = (x, y, w, h, c) => paint(new THREE.BoxGeometry(w, h, .09).translate(x, y, 0), c); return merge([p(0, 0, .72, .72, 0xffc23a), p(-.16, .16, .26, .26, 0x2a7ac8).translate(0, 0, .02), p(.16, .16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(-.16, -.16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(.16, -.16, .26, .26, 0xd8482a).translate(0, 0, .02)]); },
   lyra() { return merge([paint(new THREE.CylinderGeometry(.13, .43, .6, 12), 0xffbc28), paint(ball(.13).translate(0, -.34, 0), 0xfff3a5), paint(new THREE.TorusGeometry(.13, .045, 6, 16).translate(0, .39, 0), 0xffd85a)]); },
   /** A tag off the divers' line. */
   nestor() { const s = new THREE.Shape(); s.moveTo(-.42, -.26); s.lineTo(.42, -.26); s.lineTo(.42, .26); s.lineTo(-.42, .26); s.closePath(); const h = new THREE.Path(); h.absarc(-.3, .14, .06, 0, 6.29, true); s.holes.push(h); const g = new THREE.ExtrudeGeometry(s, { depth: .05, bevelSize: .025, bevelThickness: .02, bevelSegments: 2 }), L = [paint(at(g, 0, 0, -.025), 0xffd23c)]; for (const z of [.06, -.06]) for (const x of [-.12, .06, .24]) L.push(paint(at(new THREE.TorusGeometry(.07, .022, 6, 16).scale(.8, 1.4, 1), x, -.04, z), 0x14202a)); L.push(paint(tube([V(-.3, .14, 0), V(-.36, .4, .04), V(-.2, .56, 0)], .02, .02, 8, 5), 0xf4f0e0)); return merge(L); },

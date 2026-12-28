@@ -3,6 +3,7 @@
 import { keyed } from './path.js';
 
 const PAL = {
+  atlantis: { deep: 0x07305a, mid: 0x2a93b8, glow: 0xdcfff0, sun: 0xffecc4, sunI: 2.5, amb: .85, fog: .0105, sandA: 0xc4b48e, sandB: 0x8a7a5a, rock: 0xb4aea0, moss: 0x6f9c80, sunDir: [.45, 1, -.4], sunSeen: [.35, .45, -1], rays: 1.2, caustic: 1.35, web: [1, .85] },
   geode: { deep: 0x110929, mid: 0x423574, glow: 0xffaddc, sun: 0xffdbef, sunI: 2.5, amb: .95, fog: .016, sandA: 0xb9a4cd, sandB: 0x675985, rock: 0x463559, moss: 0x6094aa, sunDir: [.45, 1, -.53], sunSeen: [.3, .46, -1], rays: .8, caustic: .65, web: [.65, .8] },
   mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1, web: [.85, .6] },
   lake: { ink: .3, deep: 0x04424e, mid: 0x1fa49a, glow: 0xd4fbe6, salt: 0x3f9a62, sun: 0xfff4d8, sunI: 2.8, amb: .95, fog: .0105, sandA: 0xb4ab8e, sandB: 0x7e7862, rock: 0x8d8c84, moss: 0x74836a, sunDir: [.34, 1, -.4], sunSeen: [.32, .44, -1], rays: 1, caustic: .95, web: [.7, .5], far: 1 },
@@ -22,7 +23,7 @@ const PAL = {
 };
 
 
-const Y = { rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
+const Y = { topple: [3], rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
 const SPAN = ['belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin', 'herd', 'fruit']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
@@ -461,6 +462,25 @@ const geode = new Dive()
     boss: 'carillon', bossName: 'Carillon', pal: PAL.geode, surface: 44, open: true, pitch: .21, hills: 1.1, seed: 163, arena: 21,
     turns: [[55, -22], [87, 67], [68, -57], [92, 63], [85, -73], [76, 48], [60, -26]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, geode, trench];
+// The sunken city. [sunbeam, s, u, more mirrors as [metres on, u], metres to the door]; [topple, s, u, y, radius, length].
+const atlantis = new Dive()
+  .walk(38, -2, [trail(6, 22, 6), ['jelly', 20, 3], ['hoplite', 29, -2], trail(26, 35, 4)], 9)
+  .walk(40, 0, [['sunbeam', 11, -5.4, [[11, 5]], 22.5], trail(6, 32, 7)], 9).check()
+  .gap(16, 0, [['topple', -1.5, 0, 0, 1.15, 19], air(2, 0, .9, 14, 0, .9, 6)])
+  .walk(42, -3, [['hoplite', 13, -3], ['hoplite', 16, 3], ['want', 20, 6.6], ['cuda', 27, 0], trail(5, 38, 9), ...crack(33, -6)], 10)
+  .up(8, [['rock', -10, 3, 1.6, 2.2], ['rock', -6.4, -1, 3.6, 2.1], ['rock', -3.4, 2.8, 5.8, 2], air(-10, 3, 1.6, -6.4, -1, 3.6, 3), air(-6.4, -1, 3.6, -3.4, 2.8, 5.8, 3)])
+  .walk(44, 0, [['bull', 21, 0], ...late(['bull', 26, -4], ['hoplite', 27, 4]), trail(5, 38, 9), ['power', 35, 5, 1.2, 'heart']], 10.5).gate(36).check()
+  .gap(42, 4, [['rock', 5, 0, .5, 2.2], ['move', 11, -1, 1, 2.4, 9, 2, 1.6, 7], ['rock', 26, 1, 2.6, 2.2], ['rock', 31.5, -2, 3.4, 2.1], ['rock', 37, 0, 3.8, 2.1], ['rock', 26, 7.4, 4.4, 1.6], ['moon', 26, 7.4, 5.6], air(5, 0, .5, 11, -1, 1, 3), air(20, 1, 2.6, 26, 1, 2.6, 3), air(26, 1, 2.6, 37, 0, 3.8, 6)])
+  .walk(60, 0, [['power', 7, -4, 1.2, 'shield'], ['sunbeam', 12, 6, [[11, -5.6], [23, 5.4]], 37], ['hoplite', 29, -2.5], ['hoplite', 40, 2.5], trail(5, 45, 10), ['want', 30, -7]], 10).check()
+  .down(11)
+  .walk(48, -2, [['bull', 18, 2], ['jelly', 27, -5], ['jelly', 30, 5], trail(5, 42, 10), ...ledge(38, 7, 6.6), ['power', 43, 0, 1.2, 'fury']], 10.5)
+  .gap(34, 3, [['topple', -1.5, 0, 0, 1.15, 19], ['rock', 19.4, -2.4, .5, 2.6], ['rock', 25, -.4, 1.6, 2.1], ['rock', 30, -1.4, 2.6, 2.1], air(2, -.2, .9, 16, -2, .9, 6), air(19.4, -2.4, .5, 30, -1.4, 2.6, 6)]).check()
+  .walk(46, 0, [['hoplite', 15, -5], ['hoplite', 18, 0], ['hoplite', 15, 5], ...late(['bull', 26, -3], ['bull', 26, 3]), ['want', 33, -7], trail(5, 41, 10), ['power', 39, 4, 1.2, 'heart']], 11).gate(38).check()
+  .walk(52, 3, [['sunbeam', 10, -6, [[10, 6], [20, -6], [28, 5]], 41], ['bull', 27, 0], trail(5, 48, 12)], 10)
+  .end({ id: 'atlantis', name: 'Atlantis', blurb: 'White streets, bronze guards, and doors that only open for the sun.', after: 'reef', optional: true,
+    boss: 'talos', bossName: 'Talos', pal: PAL.atlantis, surface: 46, open: true, pitch: .24, hills: .5, seed: 419, arena: 18,
+    turns: [[78, 0], [60, -38], [90, 70], [92, -66], [70, 58], [84, -52], [90, 40]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
 /** A dive is open once the boss it follows is beaten. The finale requires all main dives. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || l.optional || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

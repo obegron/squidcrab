@@ -16,6 +16,7 @@ import { DEEP } from './bosses3.js';
 import { FRESH } from './tarn.js';
 import { PLAIN } from './delta.js';
 import { ICY } from './arctic.js';
+import { LOST } from './atlantis.js';
 import { jets } from './rig.js';
 import { spikes, caveins, resetFalls } from './caves.js';
 import { crossed } from './lake.js';
@@ -116,7 +117,7 @@ class Game {
   clam(i) { return this.save.s.clams[LEVELS[i].id]?.check ?? -1; }
   gain(n) { this.pending += n; this.stats.pearls += n; }
   clear() { this.shots.length = 0; this.timers.length = 0; this.slow = 0; this.stop = 0; this.cut = 0; this.darkTo = 0; for (const w of this.waves) { w.on = false; w.m.visible = false; } for (const m of this.marks) { m.t = 0; m.m.visible = false; } this.bossLight.intensity = 0; }
-  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new ({ ...FRESH, ...PLAIN, ...ICY, ...ABYSS }[this.world.def.boss] || BOSSES[this.world.def.boss] || MORE[this.world.def.boss] || DEEP[this.world.def.boss] || COLD[this.world.def.boss] || IRON[this.world.def.boss])(this); if (this.rough) this.boss.max = this.boss.hp *= 1.35; if (this.pair) this.boss.max = this.boss.hp *= 1.5; this.quarry = this.heroes[0]; this.boss.update(.016); }
+  makeBoss() { if (this.boss) { this.world.g.remove(this.boss.g); this.boss.seg?.forEach(s => s.m && this.world.g.remove(s.m)); } this.boss = new ({ ...LOST, ...FRESH, ...PLAIN, ...ICY, ...ABYSS }[this.world.def.boss] || BOSSES[this.world.def.boss] || MORE[this.world.def.boss] || DEEP[this.world.def.boss] || COLD[this.world.def.boss] || IRON[this.world.def.boss])(this); if (this.rough) this.boss.max = this.boss.hp *= 1.35; if (this.pair) this.boss.max = this.boss.hp *= 1.5; this.quarry = this.heroes[0]; this.boss.update(.016); }
   respawn(first) {
     const w = this.world, p = this.player, c = this.check >= 0 ? w.checks[this.check] : null, s = c ? c.s : 2, q = w.perch?.(s) || w.path.P(s), y = q.y ?? w.ground(q.x, q.z); this.showcase(false); p.reset(V(q.x, y + (first ? .2 : 1), q.z), Math.PI - q.a); const L = this.save.s.heroes; for (const k in p.models) p.models[k].g.visible = false; p.swap(L.includes(this.save.s.hero) ? this.save.s.hero : 'crab'); if (p.dry()) p.ashore(true); p.lockSp = false; p.hp = p.maxHp; p.power = this.gift('shore') ? { shield: 1e9 } : {}; p.winded = false; p.s = s; p.u = 0; const b = this.mate(p); if (b) { const at = w.perch?.(s, 1.7) || w.path.P(s, 1.7), L = b.free; b.reset(V(at.x, (at.y ?? w.ground(at.x, at.z)) + (first ? .2 : 1), at.z), Math.PI - at.a); for (const k in b.models) b.models[k].g.visible = false; b.swap(L.includes(b.pick) ? b.pick : L[0]); if (b.dry()) b.ashore(true); b.lockSp = false; b.hp = b.maxHp; b.power = { ...p.power }; b.winded = false; b.s = s; b.u = 1.7; b.at.copy(b.pos); } p.at.copy(p.pos); this.cam.yaw = p.yaw; this.cam.pitch = w.def.pitch ?? .3; resetFalls(w); for (const e of w.events) e.reset?.(); if (!first) { this.clear(); if (!this.bossDone && (this.boss.on || this.boss.waiting || this.boss.hp < this.boss.max)) this.makeBoss(); w.bossGate.set(false); this.sound.song(w.def.id); this.ui.boss(null); this.camSnap(); }
     this.ui.hearts(); this.ui.hero(); this.ui.boss(null);

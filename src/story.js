@@ -17,6 +17,12 @@ export const TALES = {
 
 /** Per dive: `intro` on the way in, `taunt` under the boss's name, `outro` once it is beaten, `lore` for the logbook. */
 export const SCENES = {
+  atlantis: {
+    intro: [[null, 'They built it to be looked at from the sea. The sea came closer.', 'fly'], ['cuttle', 'Everybody says this place was never real.'], ['crab', 'Then who polished the mirrors?']],
+    taunt: 'NOBODY PASSES. ORDERS.', small: 'Talos',
+    outro: [['boss', 'The king said: guard the square until I am back.', 'light'], ['crab', 'When was that?'], ['boss', 'A Tuesday.'], ['cuttle', 'I think you can sit down now.']],
+    lore: 'Atlantis went under in a day and a night, and nobody told the statues. The doors still open for the sun, if somebody shows it the way.',
+  },
   geode: {
     intro: [[null, 'A mile under the ice, the mountain is hollow. Listen.', 'fly'], ['crab', 'One, two… Shouldn’t there be a third note?'], ['cuttle', 'I think somebody just swallowed it.']],
     taunt: 'Keep time or get swept away!', small: 'Carillon',
@@ -118,6 +124,9 @@ export const SCENES = {
 /** One friend in every dive. They meet you near the start and wait for you at the last clam.
  *  find: pick up three things. free: break three cages. lead: find a little one, who then follows you. */
 export const FRIENDS = {
+  atlantis: { id: 'kleito', name: 'Kleito', kind: 'Seahorse, city guide', type: 'find', thing: 'Tiles', one: 'Tile',
+    hi: [['friend', 'Welcome to Atlantis! The tour starts at noon. It has been noon for nine thousand years.'], ['friend', 'Three tiles have come off the big mosaic. Without them the king has no nose. Would you?']],
+    wait: 'Three golden tiles. They like to lie along the edges of the street.', done: [['friend', 'There he is, nose and all.'], ['crab', 'He looks surprised.'], ['friend', 'Well. You would be.']], after: 'Mind the statues. Some of them take their work seriously.' },
   geode: { id: 'lyra', name: 'Lyra', kind: 'A sea slug with perfect pitch', type: 'find', thing: 'Chimes', one: 'Chime',
     hi: [['friend', 'The last tremor knocked three chimes off my back.'], ['friend', 'Will you bring them to the far end of the cave? I’m due on stage in ten minutes.']],
     wait: 'Three golden chimes. I can hear them ringing in the side aisles.', done: [['friend', 'There! I can play the high part again.'], ['crab', 'How do you play them?'], ['friend', 'I sneeze.']], after: 'Could you tickle my nose?' },

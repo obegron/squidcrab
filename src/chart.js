@@ -1,6 +1,7 @@
 // The map: a small sea bed with a miniature of every dive on it, and you walk from one to the next.
 import * as THREE from 'three';
 import { cluster } from './geode.js';
+import './atlantis.js';
 import { World } from './world.js';
 import { std, U } from './gfx.js';
 import { make, merge, paint, tube, rock, V } from './flora.js';
@@ -24,6 +25,11 @@ const fit = (g, h, sink = 0) => { g = g.clone(); g.computeBoundingBox(); const b
 
 /** The landmarks. Each gets `put(geometry, material, x, z, turn, size, y)`, with z pointing away from the road, and `solid(x, z, r, h)`. */
 const MARK = {
+  atlantis(put, solid) {
+    const m = vc({ roughness: .62 }, { bump: .5 }); put(make.temple(1), m, 0, 11, 0, .62); solid(0, 11, 5.4, 6);
+    for (const [x, z, h, left] of [[-6, 4, 7, 1], [6, 4, 7, 1], [-8, 8, 7, .4], [8.4, 8.6, 7, .65]]) { put(make.column(h, .6, left, x), m, x, z, x); solid(x, z, .8, h * left); }
+    put(make.amphora(1), m, -3.6, 4.6, 1, .8); put(make.amphora(2), m, 3.9, 5, 2, .65);
+  },
   geode(put, solid) {
     const g = cluster();
     for (const [x, z, k, c] of [[-4, 8, 1.1, 0xff66bc], [0, 11, 1.8, 0x8e51ff], [4, 7, .9, 0x43ffff]]) {
