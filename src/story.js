@@ -17,6 +17,12 @@ export const TALES = {
 
 /** Per dive: `intro` on the way in, `taunt` under the boss's name, `outro` once it is beaten, `lore` for the logbook. */
 export const SCENES = {
+  ghost: {
+    intro: [[null, 'She was called the Vesper. She sank a hundred years ago, with all her lamps lit, and nobody has seen her since.', 'fly'], ['cuttle', 'Then who is that on the deck?'], ['mantis', 'There’s nobody on the deck.'], ['cuttle', 'There was.'], ['crab', 'The splinter is aboard. Stay close. And no running on the stairs.']],
+    taunt: 'Who struck that bell? Nobody leaves this ship!', small: 'Captain Vane',
+    outro: [['boss', 'Eight bells. I told them I would stay at the wheel until somebody came to relieve me.', 'light'], ['crab', 'We’re here. You’re relieved, Captain.'], [null, 'He looks at the wheel for a while. Then he takes off his hat.', 'light'], ['boss', 'Is it always this quiet, after a watch?'], ['cuttle', 'You get used to it.'], [null, 'One after another, the lanterns go up through the water, like bubbles.', 'light']],
+    lore: 'Captain Vane kept his crew on watch for a hundred years because nobody had struck eight bells. The splinter kept his lantern burning, so he never saw how late it was.',
+  },
   koi: {
     intro: [[null, 'An old pond in an old garden. Every spring the cherry trees let go of everything, all at once.', 'fly'], ['puffer', 'It’s raining pink!'], ['mantis', 'Shh. Somebody is raking.']],
     taunt: 'This time. This time I will do it.', small: 'Ryū',
@@ -130,6 +136,9 @@ export const SCENES = {
 /** One friend in every dive. They meet you near the start and wait for you at the last clam.
  *  find: pick up three things. free: break three cages. lead: find a little one, who then follows you. */
 export const FRIENDS = {
+  ghost: { id: 'polly', name: 'Polly', kind: 'Parrotfish, and the ship’s parrot', type: 'find', thing: 'Ship’s biscuits', one: 'Ship’s biscuit', where: 'on deck',
+    hi: [['friend', 'Awk! Who goes there? I’m the ship’s parrot. I’ve been the ship’s parrot since the last one drowned.'], ['puffer', 'You’re a fish.'], ['friend', 'Parrotfish! It’s in the name! Polly wants a cracker. There are three left on board, and I can smell them all.'], ['friend', 'I hear everything on this ship. If you don’t know where to go, ask me. Down the hole in the deck, that’s where they all start. Awk!']],
+    wait: 'Three biscuits! Round, and hard as a hatch! They keep for ever!', done: [['friend', 'Crackers! Crackers! Crackers!'], [null, 'It takes four minutes to eat the first one. It sounds like somebody chewing a chair.'], ['friend', 'Now I am a real one.']], after: 'Eight bells and all’s well! Awk!' },
   koi: { id: 'hana', name: 'Hana', kind: 'Giant salamander, and very old', type: 'find', thing: 'Teacups', one: 'Teacup',
     hi: [['friend', 'Sit down, sit down. The tea is ready. It has been ready since 1846.'], ['crab', 'We’re in a bit of a hurry.'], ['friend', 'So was the last one. But I have no cups! The koi knock them over at every meal. Three of them are lying about somewhere.']],
     wait: 'White cups with a blue wave on. Look along the edges, where the rake doesn’t reach.', done: [['friend', 'One for you, one for me, and one for whoever comes next.'], ['mantis', 'It’s cold.'], ['friend', 'It’s patient.']], after: 'When the rake comes, stand still in the right place. That is most of what I know.' },

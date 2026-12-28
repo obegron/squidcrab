@@ -37,6 +37,7 @@ export const SKILLS = {
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
   koi: { name: 'Daruma', text: 'Fall seven times, get up eight. Once in every dive you get straight back up, with two hearts.' },
+  ghost: { name: 'The night watch', text: 'When something hurts you, one of the crew hits it back.' },
   atlantis: { name: 'Orichalcum', text: 'Every half a minute, one blow bounces off you.' },
   geode: { name: 'Tuning fork', text: 'Draw pearls from a metre farther away.' },
   shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
@@ -70,6 +71,11 @@ export const POWERS = {
 /** So many friends helped earn one more heart. */
 export const KIND = 9;
 export const HINTS = {
+  haunt: 'There is no path in here. Look around, and press {attack} at anything that gets a prompt. The torn pages of the logbook tell you what to do',
+  shade: 'You can’t touch a sailor in the dark. They have to light the lantern before they strike, and then you can hit them. Where the lamps burn, they are solid all the time',
+  cargo: 'The sling goes up and down between the hold, the mess and the deck. Step on',
+  valves: 'Three valves, and black water between them. Don’t fall in. The engineer wrote down which one comes first',
+  murk: 'The black water bites. Keep to the gratings and the boilers',
   rake: 'The gardener is raking. Stand between the teeth and let them pass',
   feed: 'Feeding time. The koi rush to the ring and knock over whatever is in it. That goes for crabs with swords, too',
   crane: 'The crane stabs where you stand. Move, and hit the beak while it is stuck in the gravel',

@@ -4,6 +4,7 @@ import { keyed } from './path.js';
 
 const PAL = {
   koi: { ink: .2, deep: 0x0e3f48, mid: 0x4fa892, glow: 0xffe6ea, sun: 0xffe8d8, sunI: 2.9, amb: 1.05, fog: .012, sandA: 0xcfc6ae, sandB: 0x8c8672, rock: 0x7c847c, moss: 0x7aa83c, sunDir: [.45, 1, .3], sunSeen: [.4, .5, 1], rays: 1.1, caustic: 1.2, web: [.9, .6] },
+  ghost: { ink: .22, deep: 0x04161e, mid: 0x1c5a5e, glow: 0x9ae0cc, sun: 0xcfeee0, sunI: 1.9, amb: .75, fog: .0145, sandA: 0x9a9a84, sandB: 0x54584c, rock: 0x4e5854, moss: 0x4a6a4a, sunDir: [-.4, 1, .45], sunSeen: [-.4, .5, -1], rays: .8, caustic: .55, web: [.7, .5] },
   atlantis: { deep: 0x07305a, mid: 0x2a93b8, glow: 0xdcfff0, sun: 0xffecc4, sunI: 2.5, amb: .85, fog: .0105, sandA: 0xc4b48e, sandB: 0x8a7a5a, rock: 0xb4aea0, moss: 0x6f9c80, sunDir: [.45, 1, -.4], sunSeen: [.35, .45, -1], rays: 1.2, caustic: 1.35, web: [1, .85] },
   geode: { deep: 0x110929, mid: 0x423574, glow: 0xffaddc, sun: 0xffdbef, sunI: 2.5, amb: .95, fog: .016, sandA: 0xb9a4cd, sandB: 0x675985, rock: 0x463559, moss: 0x6094aa, sunDir: [.45, 1, -.53], sunSeen: [.3, .46, -1], rays: .8, caustic: .65, web: [.65, .8] },
   mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1, web: [.85, .6] },
@@ -504,6 +505,24 @@ const koi = new Dive()
   .end({ id: 'koi', name: 'The Koi Garden', blurb: 'Four hundred years of careful raking. Mind the rake.', boss: 'ryu', bossName: 'Ryū', after: 'mekong', optional: true, litter: { cap: 1 }, pal: PAL.koi, surface: 21, plain: 8, open: true, hills: .35, pitch: .22, seed: 887, arena: 21,
     turns: [[70, 0], [70, 50], [85, -65], [85, 60], [80, -60], [85, 62], [80, -58], [85, 50], [70, 0]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, koi, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
+// The ghost ship. No path at all: rooms, doors and holes, which src/hull.js knows about and src/ghost.js builds. Things are [kind, room number, x, y, z, ...].
+const HOLD = 0, LOWER = 9, MAIN = 18, line = (s, a, b, n) => ['pearls', s, ...a, ...b, n], crew = (s, x, y, z, room, late) => ['shade', s, x, y, z, room, late];
+const ghost = { id: 'ghost', hull: true, name: 'The Last Watch', blurb: 'A ghost ship. Nobody will tell you the way. The doors want keys, and the logbook is in pieces.', boss: 'vane', bossName: 'Captain Vane', after: 'trawler', optional: true, litter: null, pal: PAL.ghost, surface: 46, pitch: .3, seed: 1913, arena: 13, unlock: null,
+  path: [], floor: [[0, 0]], width: [[0, 60]], gaps: [], downs: [], climbs: [], items: [
+    // On the sand and up the fallen mast to the deck
+    ['hint', 3, 'haunt'], line(4, [12.5, 2.9, 44.9], [-.2, 19.4, 15.6], 13), line(6, [32, 1.2, 30], [52, 1.2, 26], 7), line(6, [-20, 1.2, 26], [-46, 1.2, 20], 8), line(6, [-51, 1.2, 15], [-52, 1.2, -1], 5), ['moon', 10, -51.5, 0, -7], ['power', 9, 54, 0, -14, 'magnet'],
+    ['npc', 20, -17, MAIN, 8, 2.4], ['home', 20, -17, MAIN, 8, 2.4], ['check', 20, 'deck'], line(20, [-24, 18.9, 4], [-24, 18.9, -8], 6), line(20, [11, 18.9, -9], [29, 18.9, -9], 8), line(20, [36, 18.9, 4], [46, 18.9, 0], 5), line(20, [31.4, 35.2, 0], [34.6, 35.2, 0], 4), ['moon', 20, 33, 34.4, 0], ['power', 20, 44, MAIN, -3, 'fury'],
+    // The crew's mess and the galley
+    ['check', 34, 'mess'], line(34, [-8, 9.8, 0], [13, 9.8, 0], 10), ['power', 34, 14, LOWER, -8.6, 'heart'], line(48, [19, 9.8, 2.6], [35, 9.8, 2.6], 9), ['want', 48, 37.4, LOWER, 8.6], crew(50, 24, LOWER, 5, 'galley', true), crew(50, 31, LOWER, -5, 'galley', true), crew(50, 27, LOWER, 0, 'galley', true),
+    // The cargo hold, with somebody in three of the four crates, and the chain locker
+    ['check', 62, 'hold'], ['hint', 60, 'cargo'], line(62, [-6, .9, 0], [8, .9, -4], 7), line(64, [18, .9, 2], [28, .9, 2], 6), line(64, [21.5, 3.3, -9.6], [21.5, 5.3, -9.6], 3), ['want', 65, 27.6, 5.1, 10], crew(60, -2, HOLD, -3, 'hold'), crew(66, 21, HOLD, 1, 'hold'), crew(66, 24, HOLD, -4.6, 'hold', 'anchor'), crew(66, 24, HOLD, 4.4, 'hold', 'star'), crew(62, 5, HOLD, -6.4, 'hold', 'whale'),
+    ['moon', 76, 39.6, HOLD, 5.6], line(76, [33, .9, -5], [39, .9, -5], 6), ['power', 76, 34, HOLD, 5, 'shield'],
+    // The captain's cabin, the chart room below it, and the bunks
+    line(90, [-30, 18.9, -6], [-30, 18.9, 6], 7), line(90, [-42, 18.9, -1], [-42, 18.9, 6], 5), line(104, [-41, 9.8, -2], [-30, 9.8, 2], 7), ['want', 102, -41.6, LOWER, -9.4], ['check', 118, 'berths'], line(120, [-25, 9.8, -8], [-15, 9.8, -8], 6), line(118, [-25, 9.8, 5], [-24, 9.8, 9], 4), crew(118, -20, LOWER, -4, 'berths'), crew(122, -14, LOWER, 4, 'berths'), ['power', 118, -24, LOWER, -9, 'heart'],
+    // The engine room
+    ['hint', 128, 'valves'], line(134, [-23.8, 5.3, 5.4], [-34, 5.3, 5.4], 6), line(130, [-39, 5.2, 4], [-39, 5.4, -4], 5), line(134, [-33, 5.3, -6.6], [-25, 5.3, -6.6], 5), line(136, [-36, .9, 0], [-14, .9, -1], 9), ['power', 130, -38.8, 4.4, .1, 'heart'], ['stoker', 132, -27, 4.4, 5.4, 'engine'], ['stoker', 137, -12.4, 4.2, -6, 'engine'],
+  ] };
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, koi, delta, fjord, trawler, ghost, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
 /** A dive is open once the boss it follows is beaten. The finale requires all main dives. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || l.optional || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

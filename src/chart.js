@@ -15,6 +15,8 @@ import { body, LIFT } from './friends.js';
 import { tower } from './ruins.js';
 import { iceM } from './arctic.js';
 import './delta.js';
+import './crew.js';
+import { ball } from './heroes.js';
 
 const C = c => new THREE.Color(c), T = V(), D = V(), PAY = 40, SURFACE = 27;
 const PAL = { ink: .2, deep: 0x04303f, mid: 0x1c8f9c, glow: 0xc4f6e4, sun: 0xfff0d0, sunI: 3.1, amb: 1.05, fog: .0088, sandA: 0xcdbb92, sandB: 0x8f7d5a, rock: 0x7d8580, moss: 0x7a9a5a, sunDir: [.45, 1, .35], sunSeen: [.4, .4, 1], rays: .8, caustic: 1, web: [1, .6] };
@@ -26,6 +28,11 @@ const fit = (g, h, sink = 0) => { g = g.clone(); g.computeBoundingBox(); const b
 
 /** The landmarks. Each gets `put(geometry, material, x, z, turn, size, y)`, with z pointing away from the road, and `solid(x, z, r, h)`. */
 const MARK = {
+  ghost(put, solid) { // her bow, coming up out of the sand
+    const m = vc({ roughness: .9 }, { bump: 1.4 }), L = [], r = i => Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; for (const q of [-1, 1]) for (let j = 0; j < 11; j++) { const y = j * .72, P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push(V(q * (3.4 + j * .1) * (1 - t ** 2.2), y + t * t * 1.4, 13 - t * 9.5)); } const s = new THREE.CatmullRomCurve3(P); for (let i = 0; i < 9; i++) { if (r(i + j * 9 + q) < .13) continue; const a = s.getPoint(i / 9), b = s.getPoint((i + 1) / 9), l = a.distanceTo(b); L.push(paint(new THREE.BoxGeometry(.16, .66, l + .05).rotateX(-Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))).rotateY(Math.atan2(b.x - a.x, b.z - a.z)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), C(0x5a4634).multiplyScalar(.7 + r(i * 3 + j) * .6))); } }
+    L.push(paint(at(cyl(.3, .45, 10), 0, 9, 10), 0x4a3828, 0x7a5c40), paint(tube([V(0, 7, 5), V(0, 9.4, 1.6), V(0, 10.6, -1.4)], .28, .12, 10, 8), 0x5a4230)); put(merge(L), m, 0, 0); solid(0, 9, 3.4, 8); solid(0, 5.4, 1.6, 8); put(make.kedge(), vc({ metalness: .3 }), -5.6, 6, .5, .8); solid(-5.6, 6, .8, 3);
+    for (const x of [-1.6, 1.6]) put(ball(.3, 14, 10), std(0xffc070, { emissive: 0xff9a3a, emissiveIntensity: 2 }), x, 5.4, 0, 1, 8.8);
+  },
   koi(put, solid) {
     const m = vc({ roughness: .85 }, { bump: .5 }); put(make.torii(8, 7), m, 0, 8, 0); for (const q of [-1, 1]) solid(q * 4, 8, .6, 7); put(make.toro(), m, -5.6, 5.6, 0, 1.3); put(make.toro(), m, 5.6, 5.6, 0, 1.3); solid(-5.6, 5.6, .8, 3); solid(5.6, 5.6, .8, 3);
     put(make.bonsai(3, true), m, -7, 9.6, .4, 2); put(make.bonsai(4, false), m, 7.2, 9.8, 2, 1.8); solid(-7, 9.6, 1.6, 4); solid(7.2, 9.8, 1.5, 4); put(make.lotuses(2, 4), vc({ side: 2 }, { leaf: .8, clear: 1 }), 3.4, 11, 1);

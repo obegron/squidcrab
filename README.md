@@ -41,19 +41,22 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 | 7 | The Okavango | Mma Kubu | The Drowned Forest |
 | 8 | Storfossen | Old Steinbit | The Drowned Forest |
 | 9 | The Trawler | Gudrun | Storfossen |
-| 10 | Näckrossjön | Gammelgäddan | Storfossen |
-| 11 | Under the Ice | Leonora | Näckrossjön |
-| 12 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 13 | Mirror Lake | Old Silver | Lantern Reef |
-| 14 | The Blue Hole | Lusca | Mirror Lake |
-| 15 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 16 | Atlantis (bonus) | Talos | Lantern Reef |
-| 17 | The Singing Geode (bonus) | Carillon | Under the Ice |
-| 18 | The Cold Trench | Anglermaw | All main dives |
+| 10 | The Last Watch (bonus) | Captain Vane | The Trawler |
+| 11 | Näckrossjön | Gammelgäddan | Storfossen |
+| 12 | Under the Ice | Leonora | Näckrossjön |
+| 13 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 14 | Mirror Lake | Old Silver | Lantern Reef |
+| 15 | The Blue Hole | Lusca | Mirror Lake |
+| 16 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 17 | Atlantis (bonus) | Talos | Lantern Reef |
+| 18 | The Singing Geode (bonus) | Carillon | Under the Ice |
+| 19 | The Cold Trench | Anglermaw | All main dives |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. The Blue Hole has no path at all: you step off the rim and sink 660 metres, steering between ledges, stone columns and sharks and through the decks of a wreck, and a clam wakes as you pass it. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
 Anglermaw swallowed the lamp that lit the trench, and splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
+
+The Last Watch is a ghost ship, and there is no path through it. You climb the fallen mast, drop through a crack in the deck and find your own way: a mess, a galley, a cargo hold, the captain's cabin and an engine room full of black water. Doors want keys, the torn pages of the logbook say what to do, and every mechanism you get running lights another part of the ship. Strike eight bells and the captain comes on deck. Polly, by the captain's door, knows where to go next.
 
 Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs, and Under the Ice has a tunnel that the seals dug. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
 
@@ -85,7 +88,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the eighteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the nineteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.

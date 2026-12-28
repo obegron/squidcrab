@@ -3,6 +3,7 @@ import { Music, songs } from './music.js';
 // The sound of the place itself. bed: how high the constant rush reaches and how loud it is. hum: a steady low note. every: seconds between the small sounds in `one`.
 const AMB = {
   koi: { bed: [260, .06], hum: [73.42, .012], every: [4, 9], one: s => { const n = [74, 75, 79, 81, 82][Math.floor(Math.random() * 5)], f = 440 * 2 ** ((n - 69) / 12); if (Math.random() < .6) s.tone(f, f * .995, 2.2, .025, 'sine', 0, s.amb, .8); else for (let i = 0; i < 3; i++) s.pop(700 + Math.random() * 500, .04, i * .09); } },
+  ghost: { bed: [150, .1], hum: [48.99, .03], every: [2.5, 7], one: s => { const q = Math.random(); if (q < .55) s.creak(44 + Math.random() * 26, .09); else if (q < .8) s.drip(); else s.tone(293.7, 220, 3.4, .012, 'sine', 0, s.amb, .9); } }, // and now and then somebody whistles
   atlantis: { bed: [300, .1], hum: [58.27, .024], every: [3, 8], one: s => Math.random() < .5 ? s.creak(58.27, .05) : s.drip() },
   geode: { bed: [175, .085], hum: [77.78, .019], every: [3, 7], one: s => Math.random() < .6 ? s.drip() : s.creak(77.78, .044) },
   kelp: { bed: [230, .12], every: [4, 9], one: s => s.swell(150, 420, 4.5, .12) },
@@ -110,6 +111,7 @@ export class Sound {
     const T = (f0, f1, t, v, type, at, o = out, wet) => this.tone(f0, f1, t, v, type, at, o, wet), H = (f0, f1, t, v, q, at, type, o = out) => this.hiss(f0, f1, t, v, q, at, type, o), r = .94 + Math.random() * .12;
     ({
       tok: () => { T(620 * r, 540 * r, .09, .3, 'triangle', 0, out, .25); T(1240 * r, 1000 * r, .04, .12, 'sine'); H(1800, 900, .03, .1, 2); T(310 * r, 290 * r, .16, .12, 'sine', .005, out, .3); },
+      bell: () => { for (const [q, v, t] of [[1, .2, 3.4], [2, .1, 2.2], [2.4, .08, 1.7], [3.01, .05, 1.1], [4.5, .03, .6], [.5, .12, 4]]) T(415 * q, 414 * q, t, v, 'sine', 0, out, .8); H(3000, 1200, .05, .16, 2); },
       mirror: () => { T(hz(74), hz(74), .9, .1, 'sine', 0, out, .5); T(hz(81), hz(81), .5, .04, 'triangle', .02); H(2600, 1200, .12, .08, 3); },
       crystal: () => {
         for (const [ratio, v, t] of [[1, .105, 1.45], [2.01, .032, .8], [3.98, .015, .35]]) {
