@@ -8,7 +8,7 @@ import { Shaft, LIP, BREATH, wide, rate, spot, ledge } from '../src/shaft.js';
 import { ROOMS, HOLES, DOORS, WAYS, DEEDS, PAGES, VALVES, YARD, LOWER as LOW, MAIN as TOP, Hull, room, beam, inner, cut } from '../src/hull.js';
 import { FRIENDS, SCENES } from '../src/story.js';
 
-let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['heike', 'kappa', 'hoplite', 'bull', 'skater', 'chimer', 'scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel', 'tin'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
+let bad = 0; const fail = m => { bad++; console.error('  ✗ ' + m); }, FOES = ['heike', 'kappa', 'hoplite', 'bull', 'bellhop', 'skater', 'chimer', 'scuttler', 'jelly', 'urchin', 'spitter', 'cuda', 'piranha', 'gull', 'hermit', 'glass', 'cleaner', 'rov', 'gulper', 'tripod', 'goblin', 'crayfish', 'perch', 'pike', 'narwhal', 'walrus', 'tiger', 'barbel', 'tin'], SWIM = ['jelly', 'spitter', 'cuda', 'piranha', 'glass', 'gulper', 'tripod', 'goblin', 'perch', 'pike', 'narwhal'];
 /** A dive that goes straight down: a way through every crust that you have time to reach, and nothing you want inside the stone. */
 function pit(def) {
   const I = def.items, of = k => I.filter(i => i[0] === k), path = new Shaft(def), L = [...of('ledge'), ...of('check').map(i => [...i.slice(0, 3), i[3]])].map(([, d, a, r]) => ({ d, deg: a, ...ledge(d, a, r) })), P = [...of('plate'), ...of('deck')].map(([, d, x, z, r]) => ({ d, x, z, r })).sort((a, b) => a.d - b.d), on = (d, a) => L.find(l => l.d === d && l.deg === a);
@@ -110,6 +110,16 @@ for (const def of LEVELS) {
   if (!banks.length || banks[0][3] || !banks.some(i => i[3])) fail('show a safe crystal sequence before the waves');
   const p = new Path(bonus);
   for (const [, s] of banks) for (const offset of [0, 3, 6]) if (p.gap(s + offset)) fail('crystal bank over a gap');
+  const keys = bonus.items.filter(it => it[0] === 'rock' && it[6] === 'key');
+  if (keys.length !== 3 || bonus.items.filter(it => it[0] === 'moon' && it[4] === 'choir').length !== 1) fail('incomplete Geode moon puzzle');
+  for (const [, s, u, y, r] of keys) {
+    const q = p.P(s, u);
+    if (p.gap(s) || reach(y - p.height(q.x, q.z)) < r) fail(`gold pillar at ${s} cannot be played from the ground`);
+  }
+  for (const [k, s] of bonus.items) {
+    if (k === 'swingBell' && (p.gap(s) || p.width(s) < 9)) fail(`no room for the bell to swing at ${s}`);
+    if (k === 'eelBed' && (p.gap(s) || p.gap(s + 13))) fail(`eel bed over a gap at ${s}`);
+  }
 }
 // The map: every dive has a place, nothing overlaps, and you can walk between all of them with any hero.
 {

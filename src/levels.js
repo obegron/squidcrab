@@ -443,26 +443,52 @@ const hole = { id: 'hole', pit: true, name: 'The Blue Hole', blurb: 'There is no
     ['hint', 548, 'fall'], ...plates([560, 4, 0, 4.4], [572, -1, 4, 4.2], [584, -4, -2, 4.2], [596, 2, -4, 4.4]), ['rocks', 554, 598], strand(544, -3, 0, 559, 4, 0, 6), ['moon', 578, 200, 10.5],
     ['check', 610, 90, 4.6], ['home', 610, 90], ['power', 610, 66, 1.2, 'heart'], ['power', 610, 116, 1.2, 'heart'], ['power', 620, 270, 3, 'fury'], ['helix', 616, 644, 16, 6, 270, 760]] };
 
-// Crystal galleries separated by open skylights. Amber clusters send a shock wave on the third note.
+// The Singing Geode. Each pillar plays its note when somebody lands on it.
+const keys = (...notes) => notes.flatMap(([s, u, y, pitch, radius = 2.15], i) => {
+  const stone = ['rock', s, u, y, radius, pitch];
+  return i ? [stone, air(...notes[i - 1].slice(0, 3), s, u, y, 3)] : [stone];
+});
 const geode = new Dive()
-  .walk(48, -5, [['chord', 16, 1], trail(5, 23), ['chimer', 27, -2], ['rock', 34, 4, 2, 2], ['moon', 34, 4, 3.2], ['skater', 40, 2]])
-  .roof(15).walk(35, -4, [['chord', 8, -1], ['want', 20, 6], ['chimer', 26, -3], trail(5, 31, 10, 3, -2)]).check()
-  .gap(30, 3, [['rock', 5, 0, .6, 2.3], ['rock', 10, -3, 1.8, 2], ['rock', 15, 0, 3, 2], ['rock', 20, 3, 4, 2], ['rock', 25, 0, 3.5, 2], air(5, 0, .6, 10, -3, 1.8, 4), air(15, 0, 3, 20, 3, 4, 4)])
-  .walk(40, 0, [['skater', 14, -3], ['skater', 18, 3], ['chimer', 27, 0], trail(5, 33, 8)], 10).gate(34).sky()
-  .walk(25, 2, [['power', 8, 1, 1, 'heart'], ...crack(14, -5), trail(5, 21)]).check()
-  .up(7, [['bounce', -3, 3, 19], ['pearls', -3, 3, -3, 3, 5, 2, 9]])
-  .walk(38, -4, [['skater', 12, 0], ['want', 20, -6], ['chimer', 29, 4], trail(9, 28, 8, -3, 3)])
-  .roof(16).gap(38, 4, [['rock', 5, 0, .6, 2.4], ['move', 11, 0, 1, 2.5, 10, 0, 2, 6], ['rock', 27, 2, 3.5, 2.2], ['rock', 33, -1, 4, 2.1], air(11, 0, 1, 21, 0, 3, 6)])
-  .walk(45, -5, [['chord', 8, 1], ['skater', 26, 2], ['chimer', 33, -4], trail(6, 37, 10)]).sky().check()
-  .walk(41, 0, [['chimer', 15, 4], ['chimer', 22, -4], ...late(['skater', 25, 1], ['skater', 28, -3]), trail(6, 34, 9)], 11).gate(35)
-  .walk(28, -2, [['want', 7, 6], ['power', 11, 0, 1, 'rush'], trail(12, 24)]).check()
-  .walk(68, 0, [['hint', 3, 'chord'], ['chord', 13, -1, true], ['chord', 34, 1, true], ['chord', 55, -1, true], trail(6, 24, 7, -2, 3), trail(25, 46, 8, 3, -3), trail(47, 63, 6, -3, 0)])
-  .walk(24, 1, [['power', 9, 0, 1, 'shield'], trail(10, 20, 5)]).check()
-  .gap(32, 4, [['rock', 5, 0, 1, 2.2], ['rock', 10, 3, 2, 2], ['rock', 16, 0, 3, 2.2], ['rock', 16, -5, 4, 1.8], ['moon', 16, -5, 5.2], ['rock', 22, -2, 4, 2.3], ['rock', 27, 1, 4, 2], air(5, 0, 1, 10, 3, 2, 4), air(16, 0, 3, 22, -2, 4, 4)])
-  .walk(36, 1, [['skater', 12, 2], ['chimer', 19, -4], ['skater', 25, 4], trail(5, 30, 9)], 10).gate(31)
+  // The otters' shell midden. Follow the notes up to the lip of the first drop.
+  .walk(38, 3, [['chord', 15, 1], ['otter', 21, -5], ['eelBed', 5, 1], trail(5, 23, 7, 0, -2), ['skater', 26, 3]], 10)
+  .up(9, keys([-12, -2, 1.6, 63], [-8, 2.6, 3.4, 66], [-4, -2.6, 5.3, 70], [-3, 3, 7.2, 75]))
+  .walk(26, 2, [trail(3, 21, 6), ['chimer', 12, 1], ['want', 18, -6.5]], 10).check()
+  // The nursery. A jelly carries you up and across the water with its brood.
+  .gap(48, 7, [['rock', 5, 0, .6, 2.4, 70], ['move', 11, -1, 1, 2.7, 25, 2, 5.2, 6],
+    air(11, -1, 1, 36, 1, 6.2, 10), ['rock', 42, -1, 6.6, 2.5, 75], ['rock', 42, -6.3, 8.6, 1.75, 78], ['moon', 42, -6.3, 9.8]])
+  .walk(35, 1, [['skater', 12, 4], ['chimer', 17, -3], ['skater', 22, -4], trail(5, 28, 8)], 11).gate(30).check()
+  .down(18)
+  // A cargo of bells. Some are still attached to their chains.
+  .walk(54, 0, [['swingBell', 14, -1], ['swingBell', 29, 1], ['swingBell', 43, -1],
+    trail(5, 16, 5, 0, 5), trail(19, 30, 5, 4, -5), trail(33, 45, 5, -4, 5), ['power', 34, -6, 1.2, 'shield']], 9.5).check()
+  .walk(48, 0, [['bellhop', 25, 0], ['power', 6, 4, 1.2, 'heart'], trail(4, 16, 5)], 13).gate(40).check()
+  .down(14)
+  .walk(30, -5, [['otter', 13, 5.4], ['eelBed', 3, -1], ['want', 19, -6.5], trail(6, 25, 7, 3, -3)], 10)
+  .roof(19)
+  .gap(49, -6, [...keys([5, 0, .8, 75], [11, -3, 2.4, 78], [17, -4, 3.9, 82], [23, -1, 2, 78]),
+    ...keys([11, 3.5, -1, 70], [17, 4, -1.7, 66], [23, 4.2, -2.3, 63]),
+    ['power', 17, -4, 5.1, 'magnet'], ...keys([29, 1, -2, 65, 2.6], [35, -2.5, -3, 66], [41, .5, -4, 65], [46, 2, -5.3, 63])])
+  .walk(38, 0, [['hint', 1, 'chord'], ['chord', 14, -1, true], ['rock', 13, 4, 1.7, 2.4, 70], ['chimer', 27, -4], trail(4, 26, 7, -2, 4)], 10).sky().check()
+  // Three gold keys in an open amphitheatre. The moon inside is optional.
+  .walk(43, 0, [['rock', 11, -5, 1.6, 2.1, 63, 'key'], ['rock', 16, .6, 2.8, 2.2, 66, 'key'],
+    ['rock', 21, 5, 1.8, 2.1, 70, 'key'], ['moon', 23, -4, 1.6, 'choir'], trail(4, 9, 3, -2, -5)], 11)
+  .up(14, [['float', -9, 0, 1.3, 2.6, 9.4], air(-9, 0, 2, -9, 0, 10.4, 5), ['rock', -3.4, 2.6, 12.2, 2.1, 75]])
+  .walk(35, 2, [['skater', 13, -4], ['chimer', 20, 1], ...late(['skater', 18, 4], ['skater', 22, -4]), trail(5, 27, 8)], 10).gate(30).check()
+  .gap(44, 9, keys([5, 0, 1, 63], [11, 2.8, 2.6, 65], [17, .5, 4.4, 66], [22, -3, 6, 70], [28, -.6, 7.6, 75], [34, 3, 9.3, 78], [40, 0, 10, 82]))
+  .walk(27, 2, [['otter', 10, -5.5], ['power', 10, 4, 1.2, 'heart'], ['rock', 16, 5, 1.9, 2, 70], ['rock', 21, .5, 3.9, 2, 75], ['rock', 18, -5, 5.9, 1.8, 78], ['moon', 18, -5, 7.1], trail(4, 22, 6)], 10).check()
+  .down(21)
+  .walk(60, 0, [['swingBell', 11, 1], ['swingBell', 23, -1], ['chord', 37, 1, true], ['rock', 37, -4, 1.5, 2.3, 75],
+    ['skater', 47, 4], trail(6, 14, 4, -5), trail(16, 25, 4, -3, 5), trail(30, 44, 6, 4, -4), ['want', 53, -6.4]], 10).check()
+  .roof(18).gap(58, 8, [['rock', 5, 0, .6, 2.4, 63], ['move', 11, 1, 1, 2.6, 13, -4, 3, 4],
+    ['rock', 30, 0, 4.5, 2.6, 70], ['move', 36, 3, 5, 2.6, 11, -4, 2, 4], ['rock', 53, 0, 7.6, 2.4, 75],
+    air(11, 1, 1, 24, -3, 4, 6), air(36, 3, 5, 47, -1, 7, 5)])
+  .walk(29, 2, [['chord', 7, 1], ['eelBed', 10, 1], ['eelBed', 9, -1], ['power', 17, -4, 1.1, 'heart'], trail(4, 24, 6)]).sky().check()
+  .up(10, keys([-12, 0, 2, 63], [-9, -5, 4, 66], [-5, -.8, 6, 70], [-4, 4.6, 8, 75]))
+  .walk(42, 0, [['chord', 12, -1, true], ['chimer', 17, 3], ['skater', 24, -4], ['skater', 28, 4], trail(6, 34, 9)], 11).gate(34)
   .end({ id: 'geode', name: 'The Singing Geode', blurb: 'A choir of crystals has lost its highest notes.', after: 'arctic', optional: true,
-    boss: 'carillon', bossName: 'Carillon', pal: PAL.geode, surface: 44, open: true, pitch: .21, hills: 1.1, seed: 163, arena: 21,
-    turns: [[55, -22], [87, 67], [68, -57], [92, 63], [85, -73], [76, 48], [60, -26]] });
+    boss: 'carillon', bossName: 'Carillon', pal: PAL.geode, surface: 51, open: true, pitch: .24, hills: .8, seed: 163, arena: 21,
+    turns: [[55, -28], [80, 52], [68, -57], [92, 63], [85, -73], [76, 48], [60, -26], [90, 70], [80, -55], [72, 50], [60, 0]] });
+
 
 // The sunken city. [sunbeam, s, u, more mirrors as [metres on, u], metres to the door]; [topple, s, u, y, radius, length].
 const atlantis = new Dive()

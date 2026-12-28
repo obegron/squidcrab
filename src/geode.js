@@ -17,12 +17,70 @@ export function cluster(foot = 0x362575, top = 0xf4ffff) {
   return merge(shards);
 }
 
+// A slice through the mountain. Bands of agate mark the change from one chamber to the next.
+function arch(W, s, color) {
+  const p = W.path, a = p.P(s), w = p.width(s) + 2.8, h = p.floor(s);
+  const geos = [];
+  for (const [offset, r, tint] of [[1.9, 2.15, 0x3e2865], [1.32, .62, color], [.55, .28, 0xffcef7], [0, .45, 0x492966]]) {
+    const points = Array.from({ length: 37 }, (_, i) => {
+      const t = (i / 36 - .5) * 3.6, radius = w + offset + Math.cos(7 * t) * .27 + Math.sin(13 * t) * .15;
+      return V(Math.sin(t) * radius, Math.cos(t) * radius * 1.18, offset > 1.8 ? -1.5 : .48);
+    });
+    geos.push(paint(tube(points, r, r, 72, 8), tint));
+  }
+  for (let i = 0; i < 17; i++) {
+    const angle = (i - 8) * .17;
+    geos.push(paint(new THREE.OctahedronGeometry(.66).scale(1, i % 2 ? 1.4 : 2.8, 1)
+      .rotateZ(-angle).translate(Math.sin(angle) * (w + 1), Math.cos(angle) * (w + 1) * 1.18, 1), i % 2 ? 0x91eaff : color));
+  }
+  W.mesh(merge(geos), std(0xffffff, { vertexColors: true, flatShading: true, roughness: .36 }, { rim: .4 }), a.x, h, a.z, -a.a);
+}
+
+// Each gold pillar lights one hoop around the moon. Any order works, including in co-op.
+function musicBox(W) {
+  const i = W.def.items.filter(it => it[0] === 'moon').findIndex(it => it[4] === 'choir');
+  const moon = W.moons[i], at = moon.at;
+  moon.shut = true;
+  const hoops = W.keys.map((_, n) => W.mesh(new THREE.TorusGeometry(1.34 + n * .12, .086, 6, 40),
+    std(0xffbb39, { emissive: 0xff9926, emissiveIntensity: .35 }), at.x, at.y, at.z));
+  let seen = false, previous = 0;
+  W.events.push({ step(g, dt) {
+    let count = 0;
+    for (const [j, hoop] of hoops.entries()) {
+      const played = W.keys[j].played;
+      if (played) count++;
+      hoop.visible = moon.on && !played;
+      hoop.rotation.y = W.t * .5 + j * 2.09;
+      hoop.rotation.x = Math.sin(W.t + j) * .4;
+    }
+    if (!moon.on || !moon.shut || g.state !== 'play') return;
+    if (!seen && g.lead.pos.distanceTo(at) < 24) {
+      seen = true;
+      g.ui.toast('Play all three gold pillars to free the moon shell');
+    }
+    if (previous === count) return;
+    previous = count;
+    if (count < hoops.length) g.ui.toast(count + ' of 3 gold notes');
+    else {
+      moon.shut = false;
+      g.ui.toast('The moon shell is free!');
+      g.sound.play('check', 1, at);
+      g.gfx.parts.burst(at, 38, { speed: 5, size: .28, color: 0xffe969, life: 1.3 });
+    }
+  } });
+}
+
 export function geode(W) {
   const p = W.path, shape = cluster(), amber = cluster(0xb04a08, 0xffd070); // the ones that send a wave must not look like any other
   const material = c => std(0xffffff, { vertexColors: true, flatShading: true, roughness: .18, emissive: c, emissiveIntensity: .28 }, { rim: .65 });
   for (const c of [0x904aff, 0x30ddff, 0xff64bc]) {
     W.scatter(shape, material(c), 82, { u: [1, 16], size: [.45, 1.85], steep: .3, y: -.22 });
   }
+  // The cut faces are tall enough to frame the path without blocking a jump.
+  arch(W, 17, 0xff70ba);
+  for (const [a, b] of W.def.gaps) arch(W, b + 3, 0x65efef);
+  arch(W, p.len - p.R - 3, 0xff70ba);
+  musicBox(W);
   W.lamps = [];
   for (const [, s, side, live] of W.def.items.filter(it => it[0] === 'chord')) {
     const notes = [0, 1, 2].map(i => {
