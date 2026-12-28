@@ -56,7 +56,7 @@ On dry land only the snow crab and the mantis shrimp can walk. A swimmer that re
 
 Anglermaw swallowed the lamp that lit the trench, and splinters of it drifted up into other waters. That is the story, and it is told by the game's own models in short scenes you can skip and watch again from the Logbook. Every dive has a friend near the start who asks a favour: three things to find, three cages to break, or a little one to bring home. They wait for you at the last clam.
 
-The Last Watch is a ghost ship, and there is no path through it. You climb the fallen mast, drop through a crack in the deck and find your own way: a mess, a galley, a cargo hold, the captain's cabin and an engine room full of black water. Doors want keys, the torn pages of the logbook say what to do, and every mechanism you get running lights another part of the ship. Strike eight bells and the captain comes on deck. Polly, by the captain's door, knows where to go next.
+The Last Watch is a sunken ocean liner with a ghost crew, and there is no path through it. You climb the fallen mast, drop through the broken glass dome onto the grand staircase and find your own way: a dining saloon, a cargo hold, the captain's cabin and an engine room full of black water. Doors want keys, the torn pages of the logbook say what to do, and every mechanism you get running lights another part of the ship. Strike eight bells and the captain comes on deck. Polly, by the captain's door, knows where to go next.
 
 Lantern Reef and the Mekong Caves each have an empty shell you can walk into and slide down instead of taking the cliffs, and Under the Ice has a tunnel that the seals dug. Steer up the walls, hop the ridges and hit the bright strips for speed. Pearls you miss tumble out after you.
 

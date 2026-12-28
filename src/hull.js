@@ -14,7 +14,7 @@ export const ROOMS = {
 };
 export const DECK = 16, LEN = 160, ARENA = 13.2, YARD = { x: 6, z: 8, r: 62 };
 /** Holes in the decks: [x0, x1, z0, z1]. `y` is the deck it is in. */
-export const HOLES = { crack: { y: MAIN, at: [1, 7, -8, -3] }, hatch: { y: MAIN, at: [9, 15, 3, 9] }, trap: { y: MAIN, at: [-40.5, -36.5, -8, -4] }, grate: { y: LOWER, at: [9, 15, 3, 9] }, gash: { y: LOWER, at: [-22, -16.5, 2.5, 8] } };
+export const HOLES = { crack: { y: MAIN, at: [-4.5, 6.5, -7, 2] }, hatch: { y: MAIN, at: [9, 15, 3, 9] }, trap: { y: MAIN, at: [-40.5, -36.5, -8, -4] }, grate: { y: LOWER, at: [9, 15, 3, 9] }, gash: { y: LOWER, at: [-22, -16.5, 2.5, 8] } };
 /** Doors in the walls across her, two metres to each side of the middle. */
 export const DOORS = { galley: { x: 16.5, y: LOWER }, bar: { x: -10.5, y: LOWER }, chart: { x: -27.5, y: LOWER }, cabin: { x: -28, y: MAIN }, bulkhead: { x: -9, y: HOLD }, boards: { x: 30.5, y: HOLD } };
 export const DOOR = 2.1, TALL = 4.6;
@@ -31,8 +31,8 @@ export const VALVES = ['green', 'red', 'white'], COURSE = 5, POINTS = ['North', 
 export const MURK = 2.7;
 /** Torn pages from the captain's log. */
 export const PAGES = {
-  mess: { title: 'Page one: the crew’s mess', text: ['Third day aground. The lamps are lit and the watch is kept, as if there were somebody to keep it for.', 'The hold is under the grating, and the capstan opens the grating. But the cook has gone off with the handle again. Try the galley.'] },
-  galley: { title: 'Page two: the galley', text: ['Note from the cook. The mate has hidden the key to the captain’s cabin in the hold. It’s in the crate with the swan on.', 'Leave the other three alone. We don’t remember what is in them, but they remember us.'] },
+  mess: { title: 'Page one: the grand staircase', text: ['Third day aground. The lamps are lit and the watch is kept, as if there were somebody to keep it for.', 'The hold is under the grating at the foot of the stairs, and the capstan opens the grating. But the cook has gone off with the handle again. Try the dining saloon.'] },
+  galley: { title: 'Page two: the dining saloon', text: ['Note from the cook. The mate has hidden the key to the captain’s cabin in the hold. It’s in the crate with the swan on.', 'Leave the other three alone. We don’t remember what is in them, but they remember us.'] },
   cabin: { title: 'Page three: the captain’s cabin', text: ['Last entry. We have steered due west all day, and there is no light to the west.', 'At eight bells I shall bring her half-way round from west to south, and nobody is to touch the wheel after that. The way below is under my table. The table goes where the ship goes.'] },
   chart: { title: 'Page four: the chief engineer', text: ['To whoever relieves me. Three valves. If you get them in the wrong order she spits, and you start again.', 'Red won’t turn until green is singing. White goes last. White always goes last. I have told the captain this.'] },
   engine: { title: 'Page five: nobody signed it', text: ['At the end of a watch you strike eight bells, and the next watch comes up, and you can go to sleep.', 'The night she sank, the clapper fell out of the bell. Nobody struck eight bells. So nobody’s watch has ended.'] },

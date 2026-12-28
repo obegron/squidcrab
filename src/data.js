@@ -73,7 +73,7 @@ export const KIND = 9;
 export const HINTS = {
   haunt: 'There is no path in here. Look around, and press {attack} at anything that gets a prompt. The torn pages of the logbook tell you what to do',
   shade: 'You can’t touch a sailor in the dark. They have to light the lantern before they strike, and then you can hit them. Where the lamps burn, they are solid all the time',
-  cargo: 'The sling goes up and down between the hold, the mess and the deck. Step on',
+  cargo: 'The lift goes up and down between the hold, the staircase and the deck. Step on',
   valves: 'Three valves, and black water between them. Don’t fall in. The engineer wrote down which one comes first',
   murk: 'The black water bites. Keep to the gratings and the boilers',
   rake: 'The gardener is raking. Stand between the teeth and let them pass',

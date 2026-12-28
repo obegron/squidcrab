@@ -99,9 +99,9 @@ const SWAY = {
  * procedural bump, plant sway and light through thin leaves.
  */
 export function aqua(mat, o = {}) {
-  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin } = o;
+  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin, grain } = o, gr3 = grain ? ` * vec3(${grain.map(v => v.toFixed(3))})` : ''; // grain: how much finer the pattern is along x, y and z, for wood
   mat.fog = false;
-  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin]);
+  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin, grain]);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     if (flash) sh.uniforms.uFlash = flash;
@@ -141,7 +141,7 @@ export function aqua(mat, o = {}) {
           diffuseColor.rgb *= mix(rock, sand, flatness);
           gB = gH = mix(n2.b * .55 + n1.b * .8, rip * .045 + n2.r * .05, flatness);
           gWet = uAir * smoothstep(uSurf + 1.25, uSurf + .35, vWP.y + (n1.r - .5) * .9); diffuseColor.rgb *= mix(1., .6, gWet * smoothstep(uSurf - .6, uSurf, vWP.y));` : ''}
-        ${bump ? `{ vec3 bp = vWP${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; vec4 b1 = tri(bp, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(bp, wN, ${(1.1 * bump).toFixed(3)}); gB = gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
+        ${bump ? `{ vec3 bp = vWP${gr3}${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; vec4 b1 = tri(bp, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(bp, wN, ${(1.1 * bump).toFixed(3)}); gB = gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
         ${mottle ? `{ float mm = tri(vOP + 3., normalize(vOP + .001), uMs).r; float m2 = tri(vOP, normalize(vOP + .001), uMs * 3.).b; diffuseColor.rgb = mix(diffuseColor.rgb, uM, smoothstep(.5, .6, mm * .75 + m2 * .25)); gH += m2 * .02; }` : ''}`)
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
         ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uSkin.rgb * (.06 + dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 2.2), uSkin.a);' : ''}`)
@@ -150,7 +150,7 @@ export function aqua(mat, o = {}) {
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         ${(ground || bump || mottle) ? `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
           vec2 dh = vec2(dFdx(gH), dFdy(gH));
-          ${ground || bump ? `if (uFine > .5) { vec3 rp = vWP${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; dh = vec2(relief(rp + dFdx(vWP), wN, ${ground ? 'flatness' : '0.'}), relief(rp + dFdy(vWP), wN, ${ground ? 'flatness' : '0.'})) - gB; } // the built-in difference is shared by 2x2 pixels, which shows as combing and sparks` : ''}
+          ${ground || bump ? `if (uFine > .5) { vec3 rp = vWP${gr3}${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; dh = vec2(relief(rp + dFdx(vWP)${gr3}, wN, ${ground ? 'flatness' : '0.'}), relief(rp + dFdy(vWP)${gr3}, wN, ${ground ? 'flatness' : '0.'})) - gB; } // the built-in difference is shared by 2x2 pixels, which shows as combing and sparks` : ''}
           vec3 gr = sign(det) * (dh.x * r1 + dh.y * r2)${flow ? ' * .35' : ''}; float fade = smoothstep(55., 12., length(vViewPosition)); vec3 pn = abs(det) * normal - gr; float pl = length(pn); if (pl > 1e-12 && pl < 1e6) normal = normalize(mix(normal, pn / pl, fade) + normal * 1e-3); } // slivers have no usable derivatives, and one NaN pixel blackens the frame through bloom` : ''}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { float ca = ripples(vWP) * uCaustic * smoothstep(-.1, .7, wN.y) * smoothstep(70., 15., length(vWP - cameraPosition)); reflectedLight.directDiffuse *= mix(.72 + ca, 1., uAir * smoothstep(uSurf - .7, uSurf + .1, vWP.y)); }
