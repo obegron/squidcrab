@@ -1,9 +1,10 @@
 // Where everything lies on the map you walk around on. No three.js here, so the tests can read it.
 import { smooth, noise3 } from './path.js';
 
-export const REACH = 82; // metres from the middle to the edge
+export const REACH = 91; // metres from the middle to the edge
 /** One place for every dive: metres east and south of the middle. `road` is where the road there comes from; without it, that is the dive that opens this one. */
 export const SPOTS = {
+  city: { x: -21, z: 79, tint: 0x9a948c },
   ghost: { x: -59, z: 45, tint: 0x6a7a78, road: 'shore' },
   koi: { x: 22, z: 68, tint: 0xd8d0b8, road: 'mangrove' },
   atlantis: { x: -16, z: -34, tint: 0xe8e0c8 },

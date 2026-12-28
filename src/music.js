@@ -6,6 +6,9 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
    lead, arp: instruments. pat: which chord notes the accompaniment picks. bass: where in two bars (in sixteenths) it plays, and which chord note.
    kit: a letter per drum, one bar of sixteenths each. swing: how late the off beats come. */
 const SONG = {
+  city: { root: 48, scale: [0, 2, 4, 5, 7, 9, 11], ch: [[0, 7, 11, 16], [-3, 4, 7, 12], [2, 9, 12, 17], [-5, 5, 11, 14]], bpm: 112, swing: .3,
+    lead: 'squeeze', arp: 'uke', pat: '..1.2...3.1.2.3.', bass: { 0: 0, 8: 1, 16: 0, 24: 1, 28: 2 }, kit: { k: 'x.......x.......', s: '....x..x....x...', h: '..x...x...x...x.', w: 'x.....x...x.....' },
+    tune: ['4:1 5:1 4:2 2:3 1:1 2:4 .:4', '3:1 4:1 5:2 7:3 5:1 4:6 .:2', '6:2 5:1 4:1 2:2 1:2 0:5 .:3', '7:3 6:1 5:2 3:2 4:3 2:1 1:4'] },
   koi: { root: 50, scale: [0, 2, 3, 7, 8], ch: [[0, 7, 12, 15], [-4, 3, 8, 15], [-5, 2, 7, 14], [0, 7, 12, 19]], bpm: 80,
     lead: 'flute', arp: 'harp', pat: '0...1.2...3.2...', bass: { 0: 0, 16: 0, 28: 1 }, kit: { T: 'x.......x..x....', t: '..............x.', w: '....x.......x...' },
     tune: ['5:4 4:1 3:3 2:2 1:4 .:2', '3:3 4:1 5:4 7:2 6:4 .:2', '8:4 7:2 6:2 5:3 4:1 3:4', '4:2 3:2 2:4 1:6 .:2'] },
@@ -54,6 +57,7 @@ const SONG = {
 // Two-bar calls in scale degrees. The main tune answers in bars three and seven.
 // Pad waveform and cutoff keep the setting audible even between phrases.
 const OPENING = {
+  city:     ['triangle', 1300, '4:1 5:1 4:2 2:3 .:1 7:2 5:2 4:4'],
   koi:      ['sine', 1050, '5:1 6:1 5:4 .:2 3:2 2:1 1:5'],
   ghost:    ['sine', 640, '4:4 .:2 2:2 1:2 0:4 .:2'],
   atlantis: ['triangle', 1250, '0:2 2:1 4:3 .:2 6:2 5:1 4:1 2:4'],

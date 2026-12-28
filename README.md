@@ -34,23 +34,24 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 |---|---|---|---|
 | 1 | Kelp Forest | The Urchin Baron | |
 | 2 | The Tideline | The Bucket King | Kelp Forest |
-| 3 | Mangrove Roots | Mudjaw | Kelp Forest |
-| 4 | The Drowned Forest | Poraquê | Mangrove Roots |
-| 5 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
-| 6 | The Koi Garden (bonus) | Ryū | The Mekong Caves |
-| 7 | The Okavango | Mma Kubu | The Drowned Forest |
-| 8 | Storfossen | Old Steinbit | The Drowned Forest |
-| 9 | The Trawler | Gudrun | Storfossen |
-| 10 | The Last Watch (bonus) | Captain Vane | The Trawler |
-| 11 | Näckrossjön | Gammelgäddan | Storfossen |
-| 12 | Under the Ice | Leonora | Näckrossjön |
-| 13 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 14 | Mirror Lake | Old Silver | Lantern Reef |
-| 15 | The Blue Hole | Lusca | Mirror Lake |
-| 16 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 17 | Atlantis (bonus) | Talos | Lantern Reef |
-| 18 | The Singing Geode (bonus) | Carillon | Under the Ice |
-| 19 | The Cold Trench | Anglermaw | All main dives |
+| 3 | A Long Way from the Sea (bonus) | Nobody | The Tideline |
+| 4 | Mangrove Roots | Mudjaw | Kelp Forest |
+| 5 | The Drowned Forest | Poraquê | Mangrove Roots |
+| 6 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
+| 7 | The Koi Garden (bonus) | Ryū | The Mekong Caves |
+| 8 | The Okavango | Mma Kubu | The Drowned Forest |
+| 9 | Storfossen | Old Steinbit | The Drowned Forest |
+| 10 | The Trawler | Gudrun | Storfossen |
+| 11 | The Last Watch (bonus) | Captain Vane | The Trawler |
+| 12 | Näckrossjön | Gammelgäddan | Storfossen |
+| 13 | Under the Ice | Leonora | Näckrossjön |
+| 14 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 15 | Mirror Lake | Old Silver | Lantern Reef |
+| 16 | The Blue Hole | Lusca | Mirror Lake |
+| 17 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 18 | Atlantis (bonus) | Talos | Lantern Reef |
+| 19 | The Singing Geode (bonus) | Carillon | Under the Ice |
+| 20 | The Cold Trench | Anglermaw | All main dives |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. The Blue Hole has no path at all: you step off the rim and sink 660 metres, steering between ledges, stone columns and sharks and through the decks of a wreck, and a clam wakes as you pass it. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
@@ -76,6 +77,8 @@ Between dives you walk around on a map: a small sea bed with a miniature of ever
 
 Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. Somebody in a rowing boat throws beer bottles in: they fill up, sink, and for a few seconds the bubbles carry you up. Halfway through lies an open tin of surströmming, haunted by its own herrings, and you don't get past until they are at peace. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
 
+The Tideline opens a bonus level called A Long Way from the Sea. A gull picks you up, loses you to a crow and drops you in a park in the middle of town. Cross when the green man is lit, and stay out of the shadow of a shoe. Holes in the street lead down to the sewers, which go the same way, and steam lifts you up again. There is no boss and there are no pearls: you only have to get home.
+
 The Mekong Caves open a bonus dive called The Koi Garden. A giant rake is pulled along the path, so stand between its teeth. Koi rush to wherever food lands and knock enemies over, and cranes stab where you stand. The boss leaves itself open every time it falls down the waterfall.
 
 Lantern Reef opens a bonus dive called Atlantis. Hit the bronze mirrors to lead sunlight to the eye above each door. A cracked column falls across the gap when you hit it. Some of the statues are awake. Bulls charge in a straight line, so let them hit a wall.
@@ -88,7 +91,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the nineteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the twenty levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.
@@ -104,6 +107,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 - `src/chart.js`, `src/spots.js`: the map you walk on, and where everything lies on it.
 - `src/deep.js`, `src/tarn.js`, `src/arctic.js`: the creatures of the Cold Trench, and everything in the Swedish lake and under the ice, bosses included.
 - `src/delta.js`: the Okavango. The herd (`Runner`, `Herd`), the elephant (`Trunk`), the drinkers (`Sip`), the lungfish (`burrow`), its fish and its boss.
+- `src/town.js`: the plan of the city: streets, drains, holes, lanes, lights and clams, as numbers. `src/city.js` builds it, `src/street.js` has what stands in it, `src/bustle.js` what moves (traffic, people, steam, the sweeper), `src/vermin.js` the mice, rats, cockroaches, pigeons and the cat, and `src/snatch.js` the gull, the crow and the jump into the sea.
 - `src/fruit.js`: fruit, nuts and the fish that eat them (`fruit` in the level data).
 - `src/whirl.js`: the whirlpool that carries you from the Drowned Forest to the Mekong Caves.
 - `src/raft.js`, `src/lamp.js`: the raft ride and the searching light (`raft` and `search`).

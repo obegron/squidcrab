@@ -36,6 +36,7 @@ export const SKILLS = {
 
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
+  city: { name: 'Gull’s feather', text: 'Hold jump while you fall and you come down slowly.' },
   koi: { name: 'Daruma', text: 'Fall seven times, get up eight. Once in every dive you get straight back up, with two hearts.' },
   ghost: { name: 'The night watch', text: 'When something hurts you, one of the crew hits it back.' },
   atlantis: { name: 'Orichalcum', text: 'Every half a minute, one blow bounces off you.' },
@@ -71,6 +72,9 @@ export const POWERS = {
 /** So many friends helped earn one more heart. */
 export const KIND = 9;
 export const HINTS = {
+  giants: 'Nobody in this town looks down. When the shadow of a shoe falls on you, be somewhere else',
+  cross: 'The cars stop for the green man, and only for him. That hole in the ground goes to the sea as well',
+  drain: 'The water knows the way to the sea. Follow it, and let the steam lift you when you want to go up again',
   haunt: 'There is no path in here. Look around, and press {attack} at anything that gets a prompt. The torn pages of the logbook tell you what to do',
   shade: 'You can’t touch a sailor in the dark. They have to light the lantern before they strike, and then you can hit them. Where the lamps burn, they are solid all the time',
   cargo: 'The lift goes up and down between the hold, the staircase and the deck. Step on',

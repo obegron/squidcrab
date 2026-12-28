@@ -14,7 +14,7 @@ export const U = {
   uSun: { value: new THREE.Vector3(0, 1, 0) }, uFogD: { value: .015 }, uCaustic: { value: 1 }, uSurf: { value: 30 },
   uHero: { value: new THREE.Vector3() },
   uSkin: { value: new THREE.Vector4(1, 1, 1, 0) }, // the heroes' colour, and how much of it
-  uWeb: { value: new THREE.Vector2(1, .6) }, uFar: { value: 0 }, uFine: { value: 1 }, // ripples: how fine, how much they blur with depth. Extra haze at the rim of open levels. Full-detail relief, on High and up
+  uWeb: { value: new THREE.Vector2(1, .6) }, uDim: { value: .0038 }, uFar: { value: 0 }, uFine: { value: 1 }, // ripples: how fine, how much they blur with depth. Extra haze at the rim of open levels. Full-detail relief, on High and up
   uAir: { value: 0 }, uUp: { value: 0 }, uSkyA: { value: new THREE.Color() }, uSkyB: { value: new THREE.Color() }, // is there a sky in this level, and is the lens out in it
   uSunV: { value: new THREE.Vector3(0, 1, 0) }, // where the sun appears; can sit lower than the light that casts shadows
 };
@@ -39,7 +39,7 @@ function noiseTexture(N = 512) {
 }
 
 export const WATER = /* glsl */`
-uniform float uTime, uFogD, uCaustic, uSurf; uniform sampler2D uNoise; uniform vec3 uDeep, uMid, uGlow, uSun, uSunV, uHero, uSkyA, uSkyB; uniform float uAir, uUp, uFar, uFine; uniform vec2 uWeb;
+uniform float uTime, uFogD, uCaustic, uSurf; uniform sampler2D uNoise; uniform vec3 uDeep, uMid, uGlow, uSun, uSunV, uHero, uSkyA, uSkyB; uniform float uAir, uUp, uFar, uFine, uDim; uniform vec2 uWeb;
 vec3 waterCol(vec3 d){
   vec3 c = mix(uDeep, uMid, smoothstep(-.55, .22, d.y));
   c = mix(c, uGlow, pow(smoothstep(.05, 1.05, d.y), 1.7) * .75);
@@ -68,7 +68,7 @@ vec3 inWater(vec3 c, vec3 wp, vec3 cam){
   float f = max(1. - exp(-pow(max(wet, 0.) * uFogD, 1.35)), smoothstep(32., 78., d) * uFar);
   c *= mix(vec3(1.), vec3(.62, .93, 1.), clamp(wet * uFogD * .9, 0., 1.)); // red light dies first
   c = mix(c, uAir > .5 && cam.y > uSurf ? mix(uDeep, uMid, .7) : waterCol(dir), f);
-  if (uAir > .5) c = mix(c, uSkyB, 1. - exp(-pow((d - wet) * .0038, 1.5)));
+  if (uAir > .5) c = mix(c, uSkyB, 1. - exp(-pow((d - wet) * uDim, 1.5)));
   return c;
 }
 vec4 tri(vec3 p, vec3 n, float s){ vec3 b = pow(abs(n), vec3(4.)); b /= b.x + b.y + b.z; return texture2D(uNoise, p.zy * s) * b.x + texture2D(uNoise, p.xz * s) * b.y + texture2D(uNoise, p.xy * s) * b.z; }
@@ -99,9 +99,9 @@ const SWAY = {
  * procedural bump, plant sway and light through thin leaves.
  */
 export function aqua(mat, o = {}) {
-  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin, grain } = o, gr3 = grain ? ` * vec3(${grain.map(v => v.toFixed(3))})` : ''; // grain: how much finer the pattern is along x, y and z, for wood
+  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin, grain, pave, wet } = o, gr3 = grain ? ` * vec3(${grain.map(v => v.toFixed(3))})` : ''; // grain: how much finer the pattern is along x, y and z, for wood
   mat.fog = false;
-  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin, grain]);
+  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin, grain, pave, wet]);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     if (flash) sh.uniforms.uFlash = flash;
@@ -125,6 +125,10 @@ export function aqua(mat, o = {}) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\n${WATER}\nvarying vec3 vWP, vWN, vOP; float gH, gB; float gWet = 0.;
         ${ground ? `float relief(vec3 p, vec3 n, float fl){ vec4 a = tri(p, n, .045), b = tri(p, n, .21); return mix(b.b * .55 + a.b * .8, (sin((p.x * .8 + p.z * .35 + a.r * 14.) * 3.4) * .5 + .5) * .045 + b.r * .05, fl); }` : bump ? `float relief(vec3 p, vec3 n, float fl){ return (tri(p, n, ${(.35 * bump).toFixed(3)}).b * .3 + tri(p, n, ${(1.1 * bump).toFixed(3)}).r * .12) / ${bump.toFixed(2)}; }` : ''}
+        ${pave ? `/** Laid stone, on the ground or up a wall. x: how high, y: a number for each stone. */
+        vec2 stones(vec3 p, vec3 n){ vec2 q = abs(n.y) > .6 ? p.xz : abs(n.x) > abs(n.z) ? p.zy : p.xy; q /= vec2(${pave[0].toFixed(2)}, ${pave[1].toFixed(2)}); float row = floor(q.y); q.x += fract(row * .5) + fract(sin(row * 91.7) * 43.3) * ${pave[2] > .5 ? '.35' : '0.'}; vec2 c = floor(q), f = abs(fract(q) - .5) * 2.; float id = fract(sin(dot(c, vec2(12.99, 78.23))) * 43758.5);
+          ${pave[2] > .5 ? 'float r = pow(pow(f.x, 3.) + pow(f.y, 3.), .3333) * (1. + id * .1); return vec2(sqrt(max(0., 1. - r * r * .92)), id);' : `vec2 e = (1. - f) * vec2(${pave[0].toFixed(2)}, ${pave[1].toFixed(2)}); return vec2(smoothstep(.0, .11, min(e.x, e.y)), id);`} }
+        float puddle(vec3 p){ return ${wet ? `smoothstep(.56, .63, texture2D(uNoise, p.xz * .021).r * .75 + texture2D(uNoise, p.xz * .11).b * .3 + ${(wet * .1).toFixed(3)})` : '0.'}; }` : ''}
         ${flash ? 'uniform vec4 uFlash;' : ''} ${skin ? 'uniform vec4 uSkin;' : ''} ${mottle ? 'uniform vec3 uM; uniform float uMs;' : ''} ${ground ? 'uniform vec3 uSandA, uSandB, uRock, uMoss;' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 wN = dot(vWN, vWN) > 1e-12 ? normalize(vWN) : vec3(0., 1., 0.); gH = 0.;
@@ -142,12 +146,14 @@ export function aqua(mat, o = {}) {
           gB = gH = mix(n2.b * .55 + n1.b * .8, rip * .045 + n2.r * .05, flatness);
           gWet = uAir * smoothstep(uSurf + 1.25, uSurf + .35, vWP.y + (n1.r - .5) * .9); diffuseColor.rgb *= mix(1., .6, gWet * smoothstep(uSurf - .6, uSurf, vWP.y));` : ''}
         ${bump ? `{ vec3 bp = vWP${gr3}${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; vec4 b1 = tri(bp, wN, ${(.35 * bump).toFixed(3)}); vec4 b2 = tri(bp, wN, ${(1.1 * bump).toFixed(3)}); gB = gH = (b1.b * .3 + b2.r * .12) / ${bump.toFixed(2)}; diffuseColor.rgb *= .55 + b1.r * .6 + b2.b * .3; }` : ''}
+        ${pave ? `float pvF = smoothstep(75., 18., length(vWP - cameraPosition)), pvW = puddle(vWP) * step(.8, wN.y); vec2 pvS = stones(vWP, wN); { vec4 d1 = tri(vWP, wN, .06), d2 = tri(vWP, wN, .5); diffuseColor.rgb *= mix(.82, (.66 + pvS.y * .5) * mix(.42, 1., pvS.x), pvF) * (.62 + d1.r * .5 + d2.b * .22); diffuseColor.rgb *= 1. - pvW * .55; }` : ''}
         ${mottle ? `{ float mm = tri(vOP + 3., normalize(vOP + .001), uMs).r; float m2 = tri(vOP, normalize(vOP + .001), uMs * 3.).b; diffuseColor.rgb = mix(diffuseColor.rgb, uM, smoothstep(.5, .6, mm * .75 + m2 * .25)); gH += m2 * .02; }` : ''}`)
       .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
         ${skin ? 'diffuseColor.rgb = mix(diffuseColor.rgb, uSkin.rgb * (.06 + dot(diffuseColor.rgb, vec3(.3, .59, .11)) * 2.2), uSkin.a);' : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        ${ground ? 'roughnessFactor = mix(roughnessFactor, .32, gWet * .8);' : ''}`)
+        ${ground ? 'roughnessFactor = mix(roughnessFactor, .32, gWet * .8);' : ''}${pave ? 'roughnessFactor = mix(roughnessFactor, .07, pvW);' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        ${pave ? `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); vec2 dh = vec2(stones(vWP + dFdx(vWP), wN).x, stones(vWP + dFdy(vWP), wN).x) - pvS.x; vec3 pn = abs(det) * normal - sign(det) * (dh.x * r1 + dh.y * r2) * ${pave[3].toFixed(3)}; float pl = length(pn); if (pl > 1e-12 && pl < 1e6) normal = normalize(mix(normal, pn / pl, smoothstep(60., 14., length(vViewPosition)) * (1. - pvW)) + normal * 1e-3); }` : ''}
         ${(ground || bump || mottle) ? `{ vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1);
           vec2 dh = vec2(dFdx(gH), dFdy(gH));
           ${ground || bump ? `if (uFine > .5) { vec3 rp = vWP${gr3}${flow ? ' + uTime * vec3(.22, 0., .13)' : ''}; dh = vec2(relief(rp + dFdx(vWP)${gr3}, wN, ${ground ? 'flatness' : '0.'}), relief(rp + dFdy(vWP)${gr3}, wN, ${ground ? 'flatness' : '0.'})) - gB; } // the built-in difference is shared by 2x2 pixels, which shows as combing and sparks` : ''}
@@ -332,7 +338,7 @@ export class Gfx {
   }
   palette(p, surface) {
     this.ink = p.ink ?? .2; // how dark a pixel must be to count as ink in an impact frame
-    U.uDeep.value.set(p.deep); U.uMid.value.set(p.mid); U.uGlow.value.set(p.glow); U.uSun.value.set(...p.sunDir).normalize(); U.uSunV.value.set(...(p.sunSeen || p.sunDir)).normalize(); this.rayAmt = p.rays ?? .5; if (this.rays) this.rays.strength = this.rayAmt; U.uFogD.value = p.fog; U.uCaustic.value = p.caustic; U.uWeb.value.set(...(p.web || [1, .6])); U.uFar.value = p.far || 0; U.uSurf.value = surface; this.surface.position.y = surface; this.air = !!p.skyA; U.uAir.value = this.air ? 1 : 0; U.uUp.value = 0; this.surface.visible = !this.air; U.uSkyA.value.set(p.skyA || 0); U.uSkyB.value.set(p.skyB || 0);
+    U.uDeep.value.set(p.deep); U.uMid.value.set(p.mid); U.uGlow.value.set(p.glow); U.uSun.value.set(...p.sunDir).normalize(); U.uSunV.value.set(...(p.sunSeen || p.sunDir)).normalize(); this.rayAmt = p.rays ?? .5; if (this.rays) this.rays.strength = this.rayAmt; U.uFogD.value = p.fog; U.uCaustic.value = p.caustic; U.uWeb.value.set(...(p.web || [1, .6])); U.uFar.value = p.far || 0; U.uDim.value = p.haze ?? .0038; U.uSurf.value = surface; this.surface.position.y = surface; this.air = !!p.skyA; U.uAir.value = this.air ? 1 : 0; U.uUp.value = 0; this.surface.visible = !this.air; U.uSkyA.value.set(p.skyA || 0); U.uSkyB.value.set(p.skyB || 0);
     this.base = [U.uDeep.value.clone(), U.uMid.value.clone(), U.uGlow.value.clone(), new THREE.Color(p.salt ?? p.mid), p.caustic]; this.sun.color.set(p.sun); this.sunI = this.sun.intensity = p.sunI; this.hemiI = this.hemi.intensity = p.amb; this.hemi.color.copy(U.uMid.value).lerp(U.uGlow.value, .45); this.hemi.groundColor.copy(U.uDeep.value).lerp(new THREE.Color(p.sandB), .35);
     this.shafts.material.uniforms.uAmt.value = this.shaftAmt = p.caustic < .5 ? .35 : 1;
     for (const t of this.baked || []) t.dispose(); this.baked = []; const bake = () => { const t = this.pmrem.fromScene(es, 0, .1, 500); this.baked.push(t); return t.texture; }; /* the target owns the memory, not its texture */ const es = new THREE.Scene(); es.add(new THREE.Mesh(this.sky.geometry, new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: U, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: this.sky.material.fragmentShader })));

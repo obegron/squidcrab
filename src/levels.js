@@ -3,6 +3,7 @@
 import { keyed } from './path.js';
 
 const PAL = {
+  city: { ink: .24, deep: 0x0a3440, mid: 0x3a7a80, glow: 0xffdcae, sun: 0xffc78a, sunI: 3.5, amb: 1.1, fog: .016, sandA: 0xe0c498, sandB: 0xb0946c, rock: 0x857a70, moss: 0x7a8a4a, sunDir: [.62, .66, -.5], sunSeen: [.62, .2, -1], rays: .28, caustic: .7, web: [1.2, .3], skyA: 0x4a6ea8, skyB: 0xf6c79c, haze: .0021 },
   koi: { ink: .2, deep: 0x0e3f48, mid: 0x4fa892, glow: 0xffe6ea, sun: 0xffe8d8, sunI: 2.9, amb: 1.05, fog: .012, sandA: 0xcfc6ae, sandB: 0x8c8672, rock: 0x7c847c, moss: 0x7aa83c, sunDir: [.45, 1, .3], sunSeen: [.4, .5, 1], rays: 1.1, caustic: 1.2, web: [.9, .6] },
   ghost: { ink: .22, deep: 0x04141f, mid: 0x175060, glow: 0x9adcd8, sun: 0xd4ece8, sunI: 1.9, amb: .75, fog: .0145, sandA: 0xb0aa98, sandB: 0x64645c, rock: 0x5a605e, moss: 0x5a6660, sunDir: [-.4, 1, .45], sunSeen: [-.4, .5, -1], rays: .8, caustic: .55, web: [.7, .5] },
   atlantis: { deep: 0x07305a, mid: 0x2a93b8, glow: 0xdcfff0, sun: 0xffecc4, sunI: 2.5, amb: .85, fog: .0105, sandA: 0xc4b48e, sandB: 0x8a7a5a, rock: 0xb4aea0, moss: 0x6f9c80, sunDir: [.45, 1, -.4], sunSeen: [.35, .45, -1], rays: 1.2, caustic: 1.35, web: [1, .85] },
@@ -549,6 +550,24 @@ const ghost = { id: 'ghost', hull: true, name: 'The Last Watch', blurb: 'A ghost
     ['hint', 128, 'valves'], line(134, [-23.8, 5.3, 5.4], [-34, 5.3, 5.4], 6), line(130, [-39, 5.2, 4], [-39, 5.4, -4], 5), line(134, [-33, 5.3, -6.6], [-25, 5.3, -6.6], 5), line(136, [-36, .9, 0], [-14, .9, -1], 9), ['power', 130, -38.8, 4.4, .1, 'heart'], ['stoker', 132, -27, 4.4, 5.4, 'engine'], ['stoker', 137, -12.4, 4.2, -6, 'engine'],
   ] };
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, koi, delta, fjord, trawler, ghost, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
+// The city. No path here either, but two ways through: along the street or underneath it. src/town.js knows where everything lies and src/city.js builds it. Things are [kind, metres from the far end of the park, x, y, z, ...].
+// Nobody to beat, nothing to collect: you only want to go home.
+const UP = 24, WALK = 9.1, some = (k, L, y) => L.map(([x, z]) => [k, 64 - z, x, y, z]);
+const city = { id: 'city', city: true, shore: true, name: 'A Long Way from the Sea', blurb: 'A gull has other plans for you. It is a big town, and you are very small.', after: 'shore', optional: true, litter: null, pal: PAL.city, surface: 8.8, pitch: .27, seed: 1621, arena: 8, unlock: null,
+  path: [], floor: [[0, 0]], width: [[0, 100]], gaps: [], downs: [], climbs: [], items: [
+    ['hint', 142, 'cross'], ['npc', 66, -8, UP, -2, .6], ['home', 422, 15, UP, -358, .4], ['want', 224, -20, UP + 5.15, -160], ['want', 241, -3, WALK, -177], ['want', 354, -18.8, UP + 6.4, -290.2],
+    // The park, and the pavements
+    ...some('mouse', [[27, -4], [30, -20], [40, -18], [25, -9]], UP), ...some('pigeon', [[-2, -34], [4, -40], [1, -47], [-3, -62], [5, -66]], UP), ...some('mouse', [[-18, -86], [-22, -83], [28, -87]], UP), ['power', 118, 20, UP, -54, 'shield'],
+    // The square
+    ...some('pigeon', [[-6, -160], [6, -156], [-10, -174], [12, -186], [-2, -192]], UP), ...some('mouse', [[-26, -164], [-28, -176], [-27, -192], [30, -157], [28, -170]], UP), ['rat', 208, 38, UP, -144], ['power', 248, 44, UP, -184, 'heart'],
+    // Between the tram and the market
+    ...some('mouse', [[12, -274], [18, -275]], UP), ['cat', 366, -8, UP, -302], ...some('mouse', [[-15, -308], [0, -306]], UP), ...some('rat', [[2, -318], [10, -330], [12, -346]], UP), ['power', 386, 18, UP, -322, 'heart'],
+    ...some('pigeon', [[2, -384], [-4, -394], [10, -400]], UP), ...some('mouse', [[-18, -360], [22, -372], [-16, -396]], UP), ['rat', 460, 20, UP, -397], ['power', 516, 0, UP, -452, 'rush'],
+    // Underneath
+    ...some('rat', [[15.5, -112], [2.6, -124], [15.6, -146]], WALK), ...some('roach', [[2.4, -104], [2.6, -108], [15.4, -130], [15.8, -134], [2.4, -152]], WALK), ...some('rat', [[20, -170], [-2, -186]], WALK), ...some('roach', [[18, -186], [0, -168]], WALK), ['power', 249, 19, WALK, -185, 'heart'],
+    ...some('roach', [[7, -221], [11, -223], [7, -236], [11, -249], [8, -262], [10, -276]], 8), ...some('crayfish', [[3, -314], [15, -322], [26, -330]], 1.4), ['power', 390, 9, 1.4, -326, 'shield'], ...some('rat', [[-4, -368], [22, -370]], 9.7), ['power', 440, 24, 9.7, -376, 'heart'],
+  ] };
+
+export const LEVELS = [kelp, shore, city, mangrove, river, mekong, koi, delta, fjord, trawler, ghost, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
 /** A dive is open once the boss it follows is beaten. The finale requires all main dives. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || l.optional || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);

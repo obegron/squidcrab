@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { cluster } from './geode.js';
 import './atlantis.js';
 import './koi.js';
+import './street.js';
 import { World } from './world.js';
 import { std, U } from './gfx.js';
 import { make, merge, paint, tube, rock, V } from './flora.js';
@@ -28,6 +29,10 @@ const fit = (g, h, sink = 0) => { g = g.clone(); g.computeBoundingBox(); const b
 
 /** The landmarks. Each gets `put(geometry, material, x, z, turn, size, y)`, with z pointing away from the road, and `solid(x, z, r, h)`. */
 const MARK = {
+  city(put, solid) { // what falls off a quay: a street lamp, a parasol, a traffic cone and a bicycle
+    const m = vc({ metalness: .3, roughness: .6 }, { bump: .3 }), k = .34; put(make.lamppost(), m, -5, 8, 0, k); put(make.lampglass(), std(0xffc070, { emissive: 0xffa040, emissiveIntensity: 1.6 }), -5, 8, 0, k); solid(-5, 8, .6, 9); put(make.lamppost(), m, 5.4, 9, .4, k); put(make.lampglass(), std(0xffc070, { emissive: 0xffa040, emissiveIntensity: 1.6 }), 5.4, 9, .4, k); solid(5.4, 9, .6, 9);
+    put(make.parasol(), vc(), 0, 9.4, .3, .62); solid(0, 9.4, .6, 8); put(make.bistro(), m, -2.6, 8.6, 0, .42); solid(-2.6, 8.6, 1, 2); put(make.cafechair(), vc(), -1.4, 6.6, 2.4, .42); put(make.bicycle(0xb83a34), m, 4.2, 5.4, .5, .5); solid(4.2, 5.4, 1.4, 2.6); put(make.cone(), vc(), -6.2, 4.4, 1, .55); solid(-6.2, 4.4, .6, 2); put(make.hydrant(), m, 7.4, 6, 0, .5); solid(7.4, 6, .6, 2.6);
+  },
   ghost(put, solid) { // her bow, coming up out of the sand
     const m = vc({ roughness: .9 }, { bump: 1.4 }), L = [], r = i => Math.abs(Math.sin(i * 12.9898) * 43758.5) % 1; for (const q of [-1, 1]) for (let j = 0; j < 11; j++) { const y = j * .72, P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push(V(q * (3.4 + j * .1) * (1 - t ** 2.2), y + t * t * 1.4, 13 - t * 9.5)); } const s = new THREE.CatmullRomCurve3(P); for (let i = 0; i < 9; i++) { if (r(i + j * 9 + q) < .13) continue; const a = s.getPoint(i / 9), b = s.getPoint((i + 1) / 9), l = a.distanceTo(b); L.push(paint(new THREE.BoxGeometry(.16, .66, l + .05).rotateX(-Math.atan2(b.y - a.y, Math.hypot(b.x - a.x, b.z - a.z))).rotateY(Math.atan2(b.x - a.x, b.z - a.z)).translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2), C(0x5a4634).multiplyScalar(.7 + r(i * 3 + j) * .6))); } }
     L.push(paint(at(cyl(.3, .45, 10), 0, 9, 10), 0x4a3828, 0x7a5c40), paint(tube([V(0, 7, 5), V(0, 9.4, 1.6), V(0, 10.6, -1.4)], .28, .12, 10, 8), 0x5a4230)); put(merge(L), m, 0, 0); solid(0, 9, 3.4, 8); solid(0, 5.4, 1.6, 8); put(make.kedge(), vc({ metalness: .3 }), -5.6, 6, .5, .8); solid(-5.6, 6, .8, 3);

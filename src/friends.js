@@ -23,6 +23,8 @@ const ray = (a, b) => { const g = new THREE.SphereGeometry(1, 48, 24); warp(g, v
 
 /** Models, each about the size of the hero and looking along +Z. */
 const BODY = {
+  /** She has a coffee cup where others have a shell. */
+  ebba() { const g = new THREE.LatheGeometry([[.02, 0], [.42, 0], [.46, .06], [.62, .5], [.68, 1.02], [.63, 1.04], [.56, .5], [.38, .12], [.02, .1]].map(p => new THREE.Vector2(...p)), 44), P = [paint(g, (x, y, z) => y > .94 || Math.abs(y - .78) < .035 || y < .07 ? C(0xf4ead8) : Math.sin(Math.atan2(z, x) * 7) * Math.cos((y - .42) * 11) > .72 ? C(0xf4ead8) : C(0x1f5f94)), paint(new THREE.TorusGeometry(.29, .085, 12, 30, 4.4).rotateZ(-2.2).translate(.76, .56, 0), 0x1f5f94)]; for (const p of P) { p.rotateY(.9).scale(1.12, 1.12, 1.12).rotateX(2.02); at(p, 0, 1.12, -.98); } const s = tube([V(-.34, .66, .5), V(0, .52, .66), V(.34, .66, .5)], .09, .09, 16, 8); return merge([...crabby(0xe88a5a, 0xffc890), ...P, paint(s, 0xe0b030), paint(tube([V(.16, .54, .66), V(.2, .3, .78), V(.18, .12, .74)], .08, .06, 8, 7), 0xe0b030)]); },
   /** A Japanese giant salamander in a shawl. She sits, because standing is for the young. */
   hana() {
     const skin = (x, y, z) => new THREE.Color(0x8a5a44).lerp(new THREE.Color(0x3a2620), noise3(x * 7, y * 7, z * 7) > .08 ? .8 : 0).lerp(new THREE.Color(0xe0b898), y < .2 ? .3 : 0), hd = warp(ball(.62, 30, 20), v => { v.x *= 1.2; v.y *= .52; v.z *= 1.05; }).translate(0, 1.12, .32), b = tube([V(0, 1, .1), V(0, .62, -.12), V(0, .34, -.5), V(.3, .22, -1.1), V(.9, .2, -1.3)], .42, .1, 26, 14), L = [paint(hd, skin), paint(b, skin)];
@@ -95,6 +97,7 @@ const KID = {
 };
 const THING = {
   /** Hard tack: flour, water, and a hundred years. */
+  ebba() { const g = make.shell().clone(), b = (g.computeBoundingBox(), g.boundingBox), k = .8 / (b.max.x - b.min.x); g.translate(-(b.max.x + b.min.x) / 2, -(b.max.y + b.min.y) / 2, -(b.max.z + b.min.z) / 2).scale(k, k, k).rotateX(1.2); return paint(g, 0xffd8c8, 0xf08a7a); },
   polly() { const g = new THREE.CylinderGeometry(.42, .42, .13, 34, 1).rotateX(Math.PI / 2); warp(g, v => { const a = Math.atan2(v.y, v.x), k = 1 + Math.cos(a * 17) * .035; if (Math.hypot(v.x, v.y) > .2) { v.x *= k; v.y *= k; } }); const L = [paint(g, 0xc8964e, 0xe8c07a)]; for (let i = 0; i < 9; i++) L.push(paint(ball(.032, 7, 5).translate((i % 3 - 1) * .18, (Math.floor(i / 3) - 1) * .18, .062), 0x6a4420), paint(ball(.032, 7, 5).translate((i % 3 - 1) * .18, (Math.floor(i / 3) - 1) * .18, -.062), 0x6a4420)); return merge(L); },
   hana() { const g = new THREE.LatheGeometry([[.02, -.24], [.17, -.24], [.17, -.18], [.3, 0], [.36, .28], [.33, .28], [.27, .02], [.02, -.1]].map(p => new THREE.Vector2(...p)), 30); return merge([paint(g, (x, y, z) => new THREE.Color(0xfbf8f0).lerp(new THREE.Color(0x2a5ab0), Math.abs(y - .06 - Math.sin(Math.atan2(z, x) * 5) * .05) < .035 ? 1 : 0)), paint(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2).translate(0, .14, 0), 0x8ab83a)]); },
   kleito() { const p = (x, y, w, h, c) => paint(new THREE.BoxGeometry(w, h, .09).translate(x, y, 0), c); return merge([p(0, 0, .72, .72, 0xffc23a), p(-.16, .16, .26, .26, 0x2a7ac8).translate(0, 0, .02), p(.16, .16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(-.16, -.16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(.16, -.16, .26, .26, 0xd8482a).translate(0, 0, .02)]); },
@@ -117,7 +120,7 @@ const CAGE = {
   river() { return CAGE.bars(0x7a4a20, 0xc89050); }, trawler() { return CAGE.bars(0x2a6fb8, 0x8ac0f0); }, trench() { return CAGE.bars(0x3a4460, 0x9ab8e0); },
 };
 const INSIDE = { trawler: () => merge(lango(0xf0905a, 0xffd0b0)).scale(.5, .5, .5), shore: () => merge(crabby(0xf0a050, 0xffe0a0)).scale(.42, .42, .42), river: () => make.fish(0x20d0ff, 0xff2a3a).scale(1.5, 1.5, 1.5), trench: () => merge(crabby(0x8ac8f0, 0xf4fbff)).scale(.45, .45, .45) };
-const SIZE = { kare: .95, tove: 1.05, rio: 1.25, pla: 1, hugo: 1.05, knut: .95, eira: .85, dipa: 1.05, fia: .95, sture: 1.1, pula: 1, pontus: .95, nestor: 1.1, polly: 1.25 }; export const LIFT = { polly: 1.35, rio: 1.35, pla: 1.3, dipa: 1.1, sture: 1.25, nestor: 1.3 };
+const SIZE = { kare: .95, tove: 1.05, rio: 1.25, pla: 1, hugo: 1.05, knut: .95, eira: .85, dipa: 1.05, fia: .95, sture: 1.1, pula: 1, pontus: .95, nestor: 1.1, polly: 1.25, ebba: .95 }; export const LIFT = { polly: 1.35, rio: 1.35, pla: 1.3, dipa: 1.1, sture: 1.25, nestor: 1.3 };
 const skin = (o = {}, a = {}) => std(0xffffff, { vertexColors: true, roughness: .5, side: 2, ...o }, { rim: .45, ...a });
 /** Four flippers for Tove, paddling slowly. They reach the sand. */
 const flippers = b => { for (const [q, z, k, y] of [[1, .55, .95, .5], [-1, .55, .95, .5], [1, -1.15, .55, .42], [-1, -1.15, .55, .42]]) { const f = new THREE.Mesh(paint(make.flipper().clone(), (x, y, z) => C(0x6a8040).lerp(C(0xb8c078), noise3(x * 5, 1, z * 5) > .1 ? .7 : 0)), b.material), o = z > 0 ? 0 : 1.6; f.scale.set(q * k, k, k); f.position.set(q * .82, y, z); f.castShadow = true; f.onBeforeRender = () => { const t = performance.now() * .0016 + o; f.rotation.set(0, q * Math.cos(t) * .16, q * (-.2 + Math.sin(t) * .24), 'YXZ'); }; b.add(f); } };
@@ -158,8 +161,8 @@ export class Friends {
   }
   talk() {
     const g = this.game, F = this.def, one = t => [['friend', t]]; let L; if (this.done) L = one(g.world.tip?.() || F.after); else if (this.ready) { L = F.done; this.done = true; this.keep(q => { q.done = q.met = true; }); } else if (!this.met) { L = F.hi; this.met = true; this.keep(q => { q.met = true; q.got = this.got.slice(); }); } else L = [...one(F.wait), ...(g.world.tip?.() ? one(g.world.tip()) : [])];
-    const paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === KIND; if (paid) g.gain(THANKS);
-    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? `${KIND} friends helped. You have one more heart` : `${F.name} gives you ${THANKS} pearls`); });
+    const pay = g.world.def.boss ? THANKS : 0, paid = L === F.done, all = paid && Object.values(g.save.s.quests).filter(q => q.done).length === KIND; if (paid) g.gain(pay);
+    g.ui.drop('friend'); g.scene.play(L, () => { if (!paid) return; g.bank(); g.sound.play('win'); g.gfx.parts.burst(T.copy(this.pos).setY(this.pos.y + 1.6), 50, { speed: 7, size: .4, color: 0xffd86a, life: 1.2 }); if (all) { for (const p of g.heroes) p.hp++; g.ui.hearts(); } g.ui.toast(all ? `${KIND} friends helped. You have one more heart` : pay ? `${F.name} gives you ${pay} pearls` : `${F.name} has a friend at sea now`); });
   }
   open(b) { this.light.position.copy(b.pos).setY(b.fy + 1.6); this.light.visible = true; this.exit.visible = !this.game.world.whirl; }
   update(dt) {
