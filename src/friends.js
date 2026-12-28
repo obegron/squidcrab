@@ -23,6 +23,12 @@ const ray = (a, b) => { const g = new THREE.SphereGeometry(1, 48, 24); warp(g, v
 
 /** Models, each about the size of the hero and looking along +Z. */
 const BODY = {
+  /** A Japanese giant salamander in a shawl. She sits, because standing is for the young. */
+  hana() {
+    const skin = (x, y, z) => new THREE.Color(0x8a5a44).lerp(new THREE.Color(0x3a2620), noise3(x * 7, y * 7, z * 7) > .08 ? .8 : 0).lerp(new THREE.Color(0xe0b898), y < .2 ? .3 : 0), hd = warp(ball(.62, 30, 20), v => { v.x *= 1.2; v.y *= .52; v.z *= 1.05; }).translate(0, 1.12, .32), b = tube([V(0, 1, .1), V(0, .62, -.12), V(0, .34, -.5), V(.3, .22, -1.1), V(.9, .2, -1.3)], .42, .1, 26, 14), L = [paint(hd, skin), paint(b, skin)];
+    for (const q of [-1, 1]) L.push(paint(tube([V(q * .34, .72, .1), V(q * .58, .5, .3), V(q * .42, .42, .58)], .12, .09, 8, 8), skin), paint(ball(.17, 12, 8).scale(1, .4, 1.4).translate(q * .4, .08, .3), 0x5a3a30), paint(ball(.07, 12, 8).translate(q * .46, 1.32, .6), 0x100808), paint(ball(.024, 6, 5).translate(q * .47, 1.35, .66), 0xffffff));
+    const sh = warp(new THREE.CylinderGeometry(.4, .72, .56, 30, 4, true), v => { v.z *= .9; v.y += Math.cos(Math.atan2(v.x, v.z)) * -.06; }).translate(0, .74, .02); L.push(paint(sh, (x, y, z) => new THREE.Color(0x2a3a7a).lerp(new THREE.Color(0xf4f4ff), Math.sin(Math.atan2(x, z) * 10) * Math.sin(y * 24) > .62 ? 1 : 0)), paint(tube([V(-.5, 1.02, .86), V(0, .94, .98), V(.5, 1.02, .86)], .018, .018, 12, 5), 0x2a1614)); return merge(L);
+  },
   /** A seahorse with a guide's cap. */
   kleito() {
     const c = (x, y, z) => new THREE.Color(0xffa63a).lerp(new THREE.Color(0xe0563a), Math.sin(y * 17) * .5 + .5 > .72 ? .8 : 0).lerp(new THREE.Color(0xfff0c0), z > .22 && y < 1.5 ? .6 : 0), L = [tube([V(0, 1.72, -.02), V(0, 1.35, .02), V(0, .95, .1), V(0, .55, -.05), V(0, .22, -.02), V(0, .1, .22), V(0, .28, .36), V(0, .4, .24)], .2, .035, 34, 12)]; const belly = ball(.34).scale(.8, 1.25, 1).translate(0, 1.02, .1);
@@ -82,6 +88,7 @@ const KID = {
   hugo() { return merge(horse(0xffc84a, 0xfff0b0)).translate(0, -1, 0).scale(.5, .5, .5); }, dipa() { return merge(ray(0x5a9a4a, 0xe0ff9a)).scale(.55, .55, .55); },
 };
 const THING = {
+  hana() { const g = new THREE.LatheGeometry([[.02, -.24], [.17, -.24], [.17, -.18], [.3, 0], [.36, .28], [.33, .28], [.27, .02], [.02, -.1]].map(p => new THREE.Vector2(...p)), 30); return merge([paint(g, (x, y, z) => new THREE.Color(0xfbf8f0).lerp(new THREE.Color(0x2a5ab0), Math.abs(y - .06 - Math.sin(Math.atan2(z, x) * 5) * .05) < .035 ? 1 : 0)), paint(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2).translate(0, .14, 0), 0x8ab83a)]); },
   kleito() { const p = (x, y, w, h, c) => paint(new THREE.BoxGeometry(w, h, .09).translate(x, y, 0), c); return merge([p(0, 0, .72, .72, 0xffc23a), p(-.16, .16, .26, .26, 0x2a7ac8).translate(0, 0, .02), p(.16, .16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(-.16, -.16, .26, .26, 0xfff2d0).translate(0, 0, .02), p(.16, -.16, .26, .26, 0xd8482a).translate(0, 0, .02)]); },
   lyra() { return merge([paint(new THREE.CylinderGeometry(.13, .43, .6, 12), 0xffbc28), paint(ball(.13).translate(0, -.34, 0), 0xfff3a5), paint(new THREE.TorusGeometry(.13, .045, 6, 16).translate(0, .39, 0), 0xffd85a)]); },
   /** A tag off the divers' line. */

@@ -17,6 +17,12 @@ export const TALES = {
 
 /** Per dive: `intro` on the way in, `taunt` under the boss's name, `outro` once it is beaten, `lore` for the logbook. */
 export const SCENES = {
+  koi: {
+    intro: [[null, 'An old pond in an old garden. Every spring the cherry trees let go of everything, all at once.', 'fly'], ['puffer', 'It’s raining pink!'], ['mantis', 'Shh. Somebody is raking.']],
+    taunt: 'This time. This time I will do it.', small: 'Ryū',
+    outro: [['boss', 'Four hundred times I have tried that waterfall. If a koi gets to the top, it becomes a dragon.', 'light'], ['crab', 'You had horns. You were on fire.'], ['boss', 'Was I?'], ['cuttle', 'Maybe it isn’t the waterfall that does it.']],
+    lore: 'Ryū has tried to swim up the waterfall every spring since the garden was made. The splinter told Ryū to be angry about it.',
+  },
   atlantis: {
     intro: [[null, 'They built it to be looked at from the sea. The sea came closer.', 'fly'], ['cuttle', 'Everybody says this place was never real.'], ['crab', 'Then who polished the mirrors?']],
     taunt: 'NOBODY PASSES. ORDERS.', small: 'Talos',
@@ -124,6 +130,9 @@ export const SCENES = {
 /** One friend in every dive. They meet you near the start and wait for you at the last clam.
  *  find: pick up three things. free: break three cages. lead: find a little one, who then follows you. */
 export const FRIENDS = {
+  koi: { id: 'hana', name: 'Hana', kind: 'Giant salamander, and very old', type: 'find', thing: 'Teacups', one: 'Teacup',
+    hi: [['friend', 'Sit down, sit down. The tea is ready. It has been ready since 1846.'], ['crab', 'We’re in a bit of a hurry.'], ['friend', 'So was the last one. But I have no cups! The koi knock them over at every meal. Three of them are lying about somewhere.']],
+    wait: 'White cups with a blue wave on. Look along the edges, where the rake doesn’t reach.', done: [['friend', 'One for you, one for me, and one for whoever comes next.'], ['mantis', 'It’s cold.'], ['friend', 'It’s patient.']], after: 'When the rake comes, stand still in the right place. That is most of what I know.' },
   atlantis: { id: 'kleito', name: 'Kleito', kind: 'Seahorse, city guide', type: 'find', thing: 'Tiles', one: 'Tile',
     hi: [['friend', 'Welcome to Atlantis! The tour starts at noon. It has been noon for nine thousand years.'], ['friend', 'Three tiles have come off the big mosaic. Without them the king has no nose. Would you?']],
     wait: 'Three golden tiles. They like to lie along the edges of the street.', done: [['friend', 'There he is, nose and all.'], ['crab', 'He looks surprised.'], ['friend', 'Well. You would be.']], after: 'Mind the statues. Some of them take their work seriously.' },

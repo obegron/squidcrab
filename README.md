@@ -37,18 +37,19 @@ You share the screen, the pearls and the skills, and never the same hero. On lan
 | 3 | Mangrove Roots | Mudjaw | Kelp Forest |
 | 4 | The Drowned Forest | Poraquê | Mangrove Roots |
 | 5 | The Mekong Caves | The Riverbed Queen | The Drowned Forest |
-| 6 | The Okavango | Mma Kubu | The Drowned Forest |
-| 7 | Storfossen | Old Steinbit | The Drowned Forest |
-| 8 | The Trawler | Gudrun | Storfossen |
-| 9 | Näckrossjön | Gammelgäddan | Storfossen |
-| 10 | Under the Ice | Leonora | Näckrossjön |
-| 11 | Lantern Reef | Queen Volitans | Mangrove Roots |
-| 12 | Mirror Lake | Old Silver | Lantern Reef |
-| 13 | The Blue Hole | Lusca | Mirror Lake |
-| 14 | Deepwater Nine | The Old Roughneck | Lantern Reef |
-| 15 | Atlantis (bonus) | Talos | Lantern Reef |
-| 16 | The Singing Geode (bonus) | Carillon | Under the Ice |
-| 17 | The Cold Trench | Anglermaw | All main dives |
+| 6 | The Koi Garden (bonus) | Ryū | The Mekong Caves |
+| 7 | The Okavango | Mma Kubu | The Drowned Forest |
+| 8 | Storfossen | Old Steinbit | The Drowned Forest |
+| 9 | The Trawler | Gudrun | Storfossen |
+| 10 | Näckrossjön | Gammelgäddan | Storfossen |
+| 11 | Under the Ice | Leonora | Näckrossjön |
+| 12 | Lantern Reef | Queen Volitans | Mangrove Roots |
+| 13 | Mirror Lake | Old Silver | Lantern Reef |
+| 14 | The Blue Hole | Lusca | Mirror Lake |
+| 15 | Deepwater Nine | The Old Roughneck | Lantern Reef |
+| 16 | Atlantis (bonus) | Talos | Lantern Reef |
+| 17 | The Singing Geode (bonus) | Carillon | Under the Ice |
+| 18 | The Cold Trench | Anglermaw | All main dives |
 
 On dry land only the snow crab and the mantis shrimp can walk. A swimmer that reaches the beach is swapped for one of them. On the oil rig, pressure chambers refill hearts and tide and act as checkpoints. The Blue Hole has no path at all: you step off the rim and sink 660 metres, steering between ledges, stone columns and sharks and through the decks of a wreck, and a clam wakes as you pass it. In the caves, loose stalactites shake before they fall. Mirror Lake has fresh water lying on salt, and below the line you jump higher and further.
 
@@ -72,6 +73,8 @@ Between dives you walk around on a map: a small sea bed with a miniature of ever
 
 Näckrossjön is a brown Swedish forest lake with water lilies, crayfish, perch, pike, roach and tench. Somebody in a rowing boat throws beer bottles in: they fill up, sink, and for a few seconds the bubbles carry you up. Halfway through lies an open tin of surströmming, haunted by its own herrings, and you don't get past until they are at peace. None of the heroes should survive in fresh water, and they know it. Under the Ice has slippery floors, belugas to ride on, seals that come and look at you, and penguins from the wrong end of the world. The Cold Trench has real deep-sea fish: gulper eels, tripod fish, goblin sharks, viperfish, hatchetfish and an oarfish.
 
+The Mekong Caves open a bonus dive called The Koi Garden. A giant rake is pulled along the path, so stand between its teeth. Koi rush to wherever food lands and knock enemies over, and cranes stab where you stand. The boss leaves itself open every time it falls down the waterfall.
+
 Lantern Reef opens a bonus dive called Atlantis. Hit the bronze mirrors to lead sunlight to the eye above each door. A cracked column falls across the gap when you hit it. Some of the statues are awake. Bulls charge in a straight line, so let them hit a wall.
 
 Under the Ice opens a bonus dive called The Singing Geode. Follow the flashes between crystal banks. Jump over the wave after the third amber flash. The skates fire in fans and the jewel crabs ring like bells. The Geode is optional for the Cold Trench.
@@ -82,7 +85,7 @@ Every dive keeps its own checkpoint, so you can leave one half done and come bac
 
 ## Where things are
 
-- `src/levels.js`: the seventeen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
+- `src/levels.js`: the eighteen levels as data, built segment by segment (`walk`, `gap`, `up`, `down`). Positions are metres along the segment, metres right of centre, and height above its start.
 - `src/data.js`: jump tuning, heroes, skills, power-ups and hints.
 - `src/story.js`: everything anybody says, and what each friend asks for. `src/friends.js` has the friends, `src/scene.js` plays conversations and cutscenes, and `src/stage.js` stages the opening and the ending.
 - `src/slide.js`: the shell slides and the Trawler's fish chute. `RIDES` lists the bends and what is in the way.

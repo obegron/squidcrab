@@ -36,6 +36,7 @@ export const SKILLS = {
 
 /** What the later bosses leave behind. Always on, and yours from the moment they are beaten. */
 export const GIFTS = {
+  koi: { name: 'Daruma', text: 'Fall seven times, get up eight. Once in every dive you get straight back up, with two hearts.' },
   atlantis: { name: 'Orichalcum', text: 'Every half a minute, one blow bounces off you.' },
   geode: { name: 'Tuning fork', text: 'Draw pearls from a metre farther away.' },
   shore: { name: 'Bucket lid', text: 'You set out from every clam behind a bubble shield.' },
@@ -69,6 +70,11 @@ export const POWERS = {
 /** So many friends helped earn one more heart. */
 export const KIND = 9;
 export const HINTS = {
+  rake: 'The gardener is raking. Stand between the teeth and let them pass',
+  feed: 'Feeding time. The koi rush to the ring and knock over whatever is in it. That goes for crabs with swords, too',
+  crane: 'The crane stabs where you stand. Move, and hit the beak while it is stuck in the gravel',
+  heike: 'A Heike crab stands quite still before it cuts. Step off the line, then strike',
+  kappa: 'A kappa is guarded by the shell on its back. Jump on its head to spill the water, and it is helpless',
   mirror: 'Hit a bronze mirror to turn it. Lead the sunlight from mirror to mirror, up to the eye above the door',
   topple: 'This column is cracked at the foot. Hit it, and stand clear',
   hoplite: 'Not all of these statues are only statues. Their shields stop you from the front. Step aside from the spear, then strike',

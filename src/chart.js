@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { cluster } from './geode.js';
 import './atlantis.js';
+import './koi.js';
 import { World } from './world.js';
 import { std, U } from './gfx.js';
 import { make, merge, paint, tube, rock, V } from './flora.js';
@@ -25,6 +26,10 @@ const fit = (g, h, sink = 0) => { g = g.clone(); g.computeBoundingBox(); const b
 
 /** The landmarks. Each gets `put(geometry, material, x, z, turn, size, y)`, with z pointing away from the road, and `solid(x, z, r, h)`. */
 const MARK = {
+  koi(put, solid) {
+    const m = vc({ roughness: .85 }, { bump: .5 }); put(make.torii(8, 7), m, 0, 8, 0); for (const q of [-1, 1]) solid(q * 4, 8, .6, 7); put(make.toro(), m, -5.6, 5.6, 0, 1.3); put(make.toro(), m, 5.6, 5.6, 0, 1.3); solid(-5.6, 5.6, .8, 3); solid(5.6, 5.6, .8, 3);
+    put(make.bonsai(3, true), m, -7, 9.6, .4, 2); put(make.bonsai(4, false), m, 7.2, 9.8, 2, 1.8); solid(-7, 9.6, 1.6, 4); solid(7.2, 9.8, 1.5, 4); put(make.lotuses(2, 4), vc({ side: 2 }, { leaf: .8, clear: 1 }), 3.4, 11, 1);
+  },
   atlantis(put, solid) {
     const m = vc({ roughness: .62 }, { bump: .5 }); put(make.temple(1), m, 0, 11, 0, .62); solid(0, 11, 5.4, 6);
     for (const [x, z, h, left] of [[-6, 4, 7, 1], [6, 4, 7, 1], [-8, 8, 7, .4], [8.4, 8.6, 7, .65]]) { put(make.column(h, .6, left, x), m, x, z, x); solid(x, z, .8, h * left); }

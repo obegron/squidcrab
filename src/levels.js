@@ -3,6 +3,7 @@
 import { keyed } from './path.js';
 
 const PAL = {
+  koi: { ink: .2, deep: 0x0e3f48, mid: 0x4fa892, glow: 0xffe6ea, sun: 0xffe8d8, sunI: 2.9, amb: 1.05, fog: .012, sandA: 0xcfc6ae, sandB: 0x8c8672, rock: 0x7c847c, moss: 0x7aa83c, sunDir: [.45, 1, .3], sunSeen: [.4, .5, 1], rays: 1.1, caustic: 1.2, web: [.9, .6] },
   atlantis: { deep: 0x07305a, mid: 0x2a93b8, glow: 0xdcfff0, sun: 0xffecc4, sunI: 2.5, amb: .85, fog: .0105, sandA: 0xc4b48e, sandB: 0x8a7a5a, rock: 0xb4aea0, moss: 0x6f9c80, sunDir: [.45, 1, -.4], sunSeen: [.35, .45, -1], rays: 1.2, caustic: 1.35, web: [1, .85] },
   geode: { deep: 0x110929, mid: 0x423574, glow: 0xffaddc, sun: 0xffdbef, sunI: 2.5, amb: .95, fog: .016, sandA: 0xb9a4cd, sandB: 0x675985, rock: 0x463559, moss: 0x6094aa, sunDir: [.45, 1, -.53], sunSeen: [.3, .46, -1], rays: .8, caustic: .65, web: [.65, .8] },
   mekong: { ink: .14, deep: 0x0c1c14, mid: 0x5a7a48, glow: 0xf4e8a8, sun: 0xffe8b8, sunI: 3.3, amb: 1, fog: .0135, sandA: 0xc09a68, sandB: 0x7c5c3c, rock: 0x7a6a54, moss: 0x5a6a34, sunDir: [-.32, 1, -.45], sunSeen: [-.3, .42, -1], rays: 1, caustic: 1.1, web: [.85, .6] },
@@ -24,7 +25,7 @@ const PAL = {
 
 
 const Y = { topple: [3], rock: [3], knot: [3], coral: [3], leaf: [3], move: [3], log: [3], moon: [3], power: [3], bounceon: [3], float: [3], vent: [3], jet: [3], root: [3, 6], pipe: [3, 6], lava: [3], raft: [3], pearls: [6, 7] };
-const SPAN = ['belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin', 'herd', 'fruit']; // these run from one s to another
+const SPAN = ['rake', 'feed', 'crane', 'hanabi', 'belt', 'ice', 'rapids', 'roll', 'bottles', 'search', 'slide', 'cavein', 'stream', 'drift', 'surf', 'tunnel', 'cave', 'line', 'ruin', 'herd', 'fruit']; // these run from one s to another
 class Dive {
   constructor() { this.s = 0; this.y = 0; this.floor = [[0, 0]]; this.gaps = []; this.items = []; this.flat = []; this.climbs = []; this.downs = []; this.tight = []; this.width = [[0, 9]]; }
   put(items, at, base) { for (const it of items) { const q = it.slice(); q[1] += at; const long = q[0] === 'root' || q[0] === 'pipe'; if (long) q[4] += at; if (q[0] === 'pearls') q[3] += at; if (SPAN.includes(q[0])) q[2] += at; for (const i of Y[q[0]] || []) q[i] += base(long && i === 6 ? q[4] : q[0] === 'pearls' && i === 7 ? q[3] : q[1]); this.items.push(q); } }
@@ -481,6 +482,28 @@ const atlantis = new Dive()
     boss: 'talos', bossName: 'Talos', pal: PAL.atlantis, surface: 46, open: true, pitch: .24, hills: .5, seed: 419, arena: 18,
     turns: [[78, 0], [60, -38], [90, 70], [92, -66], [70, 58], [84, -52], [90, 40]] });
 
-export const LEVELS = [kelp, shore, mangrove, river, mekong, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
+// The Koi Garden. [rake, from, to], [feed, from, to], [crane, from, to] and [hanabi, from, to] are things that happen up there. A bounce is a deer scarer, a move is a koi.
+const koi = new Dive()
+  .walk(42, 1, [trail(6, 22, 6), ['heike', 28, 1.5], trail(26, 36, 4)], 9.5)
+  .up(5, [['bounce', -4.4, 0, 17], ['pearls', -4.4, 0, -4.4, 0, 4, 3, 7]])
+  .walk(50, 0, [['feed', 8, 44], ['heike', 15, -3], ['heike', 26, 3], ['heike', 29, -2], trail(5, 44, 9), ['want', 35, 6.8]], 10).check()
+  .gap(46, 3, [['leaf', 5, 0, .4, 2.2], ['move', 11.4, 0, .8, 2.2, 9, -3, 1.2, 6.5], ['leaf', 27, -2.4, 2.4, 2.1], ['rock', 27, 4, 4.2, 1.9], ['moon', 27, 4, 5.4], ['leaf', 33, 0, 2.8, 2.1], ['rock', 39.6, 0, 3, 2.3], air(5, 0, .4, 11, 0, .8, 3), air(27, -2.4, 2.4, 39.6, 0, 3, 6)])
+  .walk(62, 0, [['rake', 8, 56], trail(12, 22, 4, 3), trail(26, 38, 5, -3), trail(42, 54, 5, 2), ['power', 32, 6.4, 1.2, 'heart'], ['heike', 44, 0]], 10).check()
+  .down(9)
+  .walk(48, -1, [['kappa', 16, 0], ['heike', 24, -4], ['heike', 25, 4], ...late(['kappa', 25, 0], ['heike', 20, -4]), trail(5, 42, 9), ['power', 41, -4, 1.2, 'shield']], 10.5).gate(37).check()
+  .walk(56, 0, [['crane', 6, 50], ['heike', 22, 3], ['heike', 36, -3], ['want', 30, -7], trail(6, 48, 10), ...crack(42, 6)], 10)
+  .up(9, [['bounce', -4.4, 0, 21.5], ['pearls', -4.4, 0, -4.4, 0, 4, 4, 10]])
+  .walk(24, 0, [trail(4, 20, 5), ['power', 14, 4, 1.2, 'rush'], ['heike', 12, -2]], 9.5).check()
+  .gap(58, 2, [['rock', 5, 0, .4, 2.3], ['move', 11.6, 1, .8, 2.3, 11, 0, .8, 6.5], ['rock', 29.4, 0, 1.6, 2.2], ['move', 36, 0, 1.6, 2.3, 9, 3, .8, 6], ['leaf', 51.6, 1.4, 2.2, 2.3], ['leaf', 29.4, -6.6, 3.2, 1.9], ['power', 29.4, -6.6, 4.4, 'magnet'], air(5, 0, .4, 11, 1, .8, 3), air(22, 1, 1.8, 29, 0, 1.8, 3), air(36, 0, 1.8, 45, 3, 2.6, 4)])
+  .walk(54, 0, [['feed', 6, 48], ['kappa', 20, 2], ['heike', 30, -4], ['heike', 33, 3], trail(5, 48, 10), ...ledge(44, 7, 6.6)], 10.5).check()
+  .down(8)
+  .walk(60, 0, [['rake', 6, 54], ['crane', 30, 56], ['want', 26, 6.8], trail(8, 20, 5, -2), trail(24, 40, 6, 3), trail(44, 56, 5, -1), ['power', 16, -6, 1.2, 'shield']], 10).check()
+  .walk(48, 0, [['kappa', 15, -4], ['kappa', 17, 4], ...late(['heike', 20, -5], ['heike', 22, 0], ['heike', 20, 5], ['kappa', 28, 0]), trail(5, 42, 10), ['power', 41, 4, 1.2, 'heart']], 11).gate(38).check()
+  .up(6, [['bounce', -4.4, 0, 18.5], ['pearls', -4.4, 0, -4.4, 0, 4, 3, 8]])
+  .walk(44, 0, [['hanabi', 0, 90], ['heike', 14, -3], ['heike', 22, 3], ['heike', 30, 0], trail(5, 40, 11)], 10)
+  .end({ id: 'koi', name: 'The Koi Garden', blurb: 'Four hundred years of careful raking. Mind the rake.', boss: 'ryu', bossName: 'Ryū', after: 'mekong', optional: true, litter: { cap: 1 }, pal: PAL.koi, surface: 21, plain: 8, open: true, hills: .35, pitch: .22, seed: 887, arena: 21,
+    turns: [[70, 0], [70, 50], [85, -65], [85, 60], [80, -60], [85, 62], [80, -58], [85, 50], [70, 0]] });
+
+export const LEVELS = [kelp, shore, mangrove, river, mekong, koi, delta, fjord, trawler, tarn, arctic, reef, lake, hole, rig, atlantis, geode, trench];
 /** A dive is open once the boss it follows is beaten. The finale requires all main dives. */
 export const isOpen = (def, save) => (def.last ? LEVELS.every(l => l === def || l.optional || save.cleared.includes(l.id)) : !def.after) || save.cleared.includes(def.after) || save.cleared.includes(def.id);
