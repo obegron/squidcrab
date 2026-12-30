@@ -10,14 +10,14 @@ import { damp, noise3, smooth, wrapAngle, clamp, lerp } from './path.js';
 
 const T = V(), blob = (r, x, y, z, c, d, sx = 1, sy = 1, sz = 1, n = 18) => paint(ball(r, n, Math.round(n * .7)).scale(sx, sy, sz).translate(x, y, z), c, d), hair = (x, y, z) => .82 + noise3(x * 5, y * 5, z * 11) * .4;
 /** A small furry thing, looking along +z, middle at 0. `o` says how long, how fat, how pointed and how big its ears are. */
-const fur = o => {
+export const fur = o => {
   const [back, belly] = o.coat, L = [], b = ball(1, 40, 28); warp(b, v => { const z = v.z, w = o.fat * (1 - Math.max(0, z) ** 2 * .5) * (1 + Math.max(0, -z - .1) * .3), up = Math.sin((z + 1) * 1.7) * o.hump; v.x *= w; v.y = v.y * w * .95 + up; v.z = z * o.len; }); L.push(paint(b, (x, y, z) => C(belly).lerp(C(back), smooth(-.3, .1, y / o.fat - .1)).multiplyScalar(hair(x, y, z))));
   const hz = o.len * .92, hy = o.hump * .5 + o.high, h = ball(1, 30, 22); warp(h, v => { const t = Math.max(0, v.z); v.x *= o.head * (1 - t * o.point); v.y = v.y * o.head * .95 * (1 - t * o.point * .85) - t * t * o.head * .3; v.z *= o.head * (1.15 + t * o.snout); }); L.push(paint(h.translate(0, hy, hz), (x, y, z) => C(belly).lerp(C(back), smooth(-.2, .12, (y - hy) / o.head)).multiplyScalar(hair(x, y, z)))); const nz = hz + o.head * (1.15 + o.snout) * .99, ny = hy - o.head * .3; L.push(blob(o.head * .13, 0, ny, nz, 0xe88a8a));
   for (const q of [-1, 1]) { const e = ball(1, 18, 12); e.scale(o.ear, o.ear * o.tip, o.ear * .22); if (o.tip > 1.2) warp(e, v => { v.x *= 1 - Math.max(0, v.y / (o.ear * o.tip)) * .75; }); L.push(paint(e, (x, y, z) => z > 0 ? C(0xe8a8a0) : C(back)).rotateY(q * .5).rotateZ(-q * .28).translate(q * o.head * .66, hy + o.head * .82, hz - o.head * .1), blob(o.head * o.eye, q * o.head * .52, hy + o.head * .24, hz + o.head * .72, o.iris ?? 0x0c0808), blob(o.head * o.eye * .32, q * o.head * .55, hy + o.head * .34, hz + o.head * (.72 + o.eye * .8), 0xffffff)); if (o.iris) L.push(blob(o.head * o.eye * .8, q * o.head * .57, hy + o.head * .24, hz + o.head * .79, 0x080808, undefined, .36, 1, .8)); for (const a of [-.25, .05, .35]) L.push(paint(tube([V(q * o.head * .2, ny - .02, nz - o.head * .3), V(q * o.head * .9, ny + a * .5, nz - o.head * .1), V(q * o.head * 1.5, ny + a, nz - o.head * .3)], .012 * o.head / .3, .004, 6, 4), 0xf0ece4)); }
   return merge(L);
 };
-const paw = (l, r, c, d = 0xe8a098) => merge([paint(tube([V(0, .05, 0), V(0, -l * .55, -l * .18), V(0, -l, l * .05)], r, r * .6, 9, 8), c), blob(r * .85, 0, -l, l * .16, d, undefined, .9, .5, 1.5, 12)]);
-const cord = (l, r, c, d) => paint(tube([V(0, 0, 0), V(0, .04, -l * .3), V(0, .02, -l * .65), V(0, .1, -l)], r, r * .22, 22, 8), c, d);
+export const paw = (l, r, c, d = 0xe8a098) => merge([paint(tube([V(0, .05, 0), V(0, -l * .55, -l * .18), V(0, -l, l * .05)], r, r * .6, 9, 8), c), blob(r * .85, 0, -l, l * .16, d, undefined, .9, .5, 1.5, 12)]);
+export const cord = (l, r, c, d) => paint(tube([V(0, 0, 0), V(0, .04, -l * .3), V(0, .02, -l * .65), V(0, .1, -l)], r, r * .22, 22, 8), c, d);
 Object.assign(GEO, {
   mouse() { return fur({ coat: [0x8a7460, 0xe8dccc], len: .62, fat: .42, hump: .12, high: .04, head: .32, point: .55, snout: .3, ear: .27, tip: 1, eye: .2 }); },
   rat() { return fur({ coat: [0x4a4038, 0x9a8a78], len: 1.12, fat: .56, hump: .22, high: .06, head: .42, point: .62, snout: .75, ear: .22, tip: 1.1, eye: .14 }); },

@@ -99,9 +99,9 @@ const SWAY = {
  * procedural bump, plant sway and light through thin leaves.
  */
 export function aqua(mat, o = {}) {
-  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin, grain, pave, wet } = o, gr3 = grain ? ` * vec3(${grain.map(v => v.toFixed(3))})` : ''; // grain: how much finer the pattern is along x, y and z, for wood
+  const { clear, sway, bump, leaf, mottle, rim, ground, flash, glowN, wob, flow, skin, grain, pave, wet, rides } = o, gr3 = grain ? ` * vec3(${grain.map(v => v.toFixed(3))})` : ''; // grain: how much finer the pattern is along x, y and z, for wood. rides: the pattern goes with the object when it moves, instead of staying where it is in the world
   mat.fog = false;
-  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin, grain, pave, wet]);
+  mat.customProgramCacheKey = () => JSON.stringify([clear, sway, bump, leaf, !!mottle, rim, !!ground, !!flash, glowN, wob, flow, !!skin, grain, pave, wet, rides]);
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     if (flash) sh.uniforms.uFlash = flash;
@@ -167,6 +167,7 @@ export function aqua(mat, o = {}) {
         ${flash ? 'outgoingLight = mix(outgoingLight, uFlash.rgb, uFlash.a);' : ''}
         #include <opaque_fragment>
         gl_FragColor.rgb = inWater(gl_FragColor.rgb, vWP, cameraPosition);`);
+    if (rides) { sh.vertexShader = sh.vertexShader.replace('varying vec3 vWP, vWN, vOP;', 'varying vec3 vWP, vWN, vOP, vOff;').replace('vWP = (modelMatrix * wp4).xyz;', 'vWP = (modelMatrix * wp4).xyz; vOff = modelMatrix[3].xyz;'); sh.fragmentShader = sh.fragmentShader.replace('varying vec3 vWP, vWN, vOP;', 'varying vec3 vWP, vWN, vOP, vOff;').replace(/\b(tri|stones|puddle)\(vWP\b/g, '$1(vWP - vOff').replace(/vec3 (bp|rp) = vWP\b/g, 'vec3 $1 = (vWP - vOff)'); }
   };
   return mat;
 }

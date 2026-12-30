@@ -552,7 +552,7 @@ const ghost = { id: 'ghost', hull: true, name: 'The Last Watch', blurb: 'A ghost
 
 // The city. No path here either, but two ways through: along the street or underneath it. src/town.js knows where everything lies and src/city.js builds it. Things are [kind, metres from the far end of the park, x, y, z, ...].
 // Nobody to beat, nothing to collect: you only want to go home.
-const UP = 24, WALK = 9.1, some = (k, L, y) => L.map(([x, z]) => [k, 64 - z, x, y, z]);
+const UP = 24, WALK = 9.1, ROOF = 45.64, some = (k, L, y) => L.map(([x, z]) => [k, 64 - z, x, y, z]);
 const city = { id: 'city', city: true, shore: true, name: 'A Long Way from the Sea', blurb: 'A gull has other plans for you. It is a big town, and you are very small.', after: 'shore', optional: true, litter: null, pal: PAL.city, surface: 8.8, pitch: .27, seed: 1621, arena: 8, unlock: null,
   path: [], floor: [[0, 0]], width: [[0, 100]], gaps: [], downs: [], climbs: [], items: [
     ['hint', 142, 'cross'], ['npc', 66, -8, UP, -2, .6], ['home', 422, 15, UP, -358, .4], ['want', 224, -20, UP + 5.15, -160], ['want', 241, -3, WALK, -177], ['want', 354, -18.8, UP + 6.4, -290.2],
@@ -563,6 +563,10 @@ const city = { id: 'city', city: true, shore: true, name: 'A Long Way from the S
     // Between the tram and the market
     ...some('mouse', [[12, -274], [18, -275]], UP), ['cat', 366, -8, UP, -302], ...some('mouse', [[-15, -308], [0, -306]], UP), ...some('rat', [[2, -318], [10, -330], [12, -346]], UP), ['power', 386, 18, UP, -322, 'heart'],
     ...some('pigeon', [[2, -384], [-4, -394], [10, -400]], UP), ...some('mouse', [[-18, -360], [22, -372], [-16, -396]], UP), ['rat', 460, 20, UP, -397], ['power', 516, 0, UP, -452, 'rush'],
+    // The long way round: the bus, the playground, the roof of the next bus
+    ['mouse', 480.9, -5.2, UP, 425.6], ['mouse', 484.3, -5.6, UP, 384.2], ['roach', 481.3, -5.4, UP, 420.4], ['roach', 483.9, 5.4, UP, 389], ['roach', 484.4, 5.6, UP, 383], ['power', 483.4, -5.8, UP, 395, 'heart'],
+    ['mouse', 489.7, -32, UP, 694], ['mouse', 490.6, -34, UP, 684], ['mouse', 489.1, 12, UP, 700], ['mouse', 492.1, 30, UP, 668], ['mouse', 494.2, -20, UP, 646], ['mouse', 494.8, -8, UP, 640], ['pigeon', 491.4, 6, UP, 676], ['pigeon', 491.8, 9, UP, 672], ['pigeon', 490.4, -38, UP, 686], ['rat', 493.9, -32, UP, 650], ['power', 490.7, 25, UP + 1, 683, 'heart'],
+    ['pigeon', 503.1, -3, ROOF, 990], ['pigeon', 504.2, 4, ROOF, 973], ['power', 504.4, 0, ROOF, 970, 'shield'],
     // Underneath
     ...some('rat', [[15.5, -112], [2.6, -124], [15.6, -146]], WALK), ...some('roach', [[2.4, -104], [2.6, -108], [15.4, -130], [15.8, -134], [2.4, -152]], WALK), ...some('rat', [[20, -170], [-2, -186]], WALK), ...some('roach', [[18, -186], [0, -168]], WALK), ['power', 249, 19, WALK, -185, 'heart'],
     ...some('roach', [[7, -221], [11, -223], [7, -236], [11, -249], [8, -262], [10, -276]], 8), ...some('crayfish', [[3, -314], [15, -322], [26, -330]], 1.4), ['power', 390, 9, 1.4, -326, 'shield'], ...some('rat', [[-4, -368], [22, -370]], 9.7), ['power', 440, 24, 9.7, -376, 'heart'],

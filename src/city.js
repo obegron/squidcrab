@@ -7,14 +7,16 @@ import { make, merge, paint, tube, warp, rock, V } from './flora.js';
 import { ball } from './heroes.js';
 import { box, cyl, ring, lathe, put, vc, C, TAU } from './liner.js';
 import { slab, shape, blob, leg, torso } from './street.js';
-import { STREET, KERB, THICK, SEWER, SEA, DEEP, DOCK, END, OFF, ZONES, BEACH, DRAINS, HOLES, CLAMS, HOUSES, CROSS, LANES, Town, slabs, height, below } from './town.js';
+import { STREET, KERB, THICK, SEWER, SEA, DEEP, DOCK, END, OFF, ZONES, BEACH, DRAINS, HOLES, CLAMS, HOUSES, CROSS, LANES, Town, slabs, height, below, along, place } from './town.js';
 import { traffic, Walkers, Steam, Scald, Drift, Sweep } from './bustle.js';
 import { Snatch, Leap } from './snatch.js';
+import { Trip } from './bus.js';
+import { Yard } from './playground.js';
 import { clamp, damp, lerp, noise3, smooth } from './path.js';
 
 const HP = Math.PI / 2, T = V(), Q = new THREE.Quaternion(), E = new THREE.Euler(), M = new THREE.Matrix4(), P0 = V(), S0 = V(), tick = () => new Promise(r => setTimeout(r));
 const WALLS = [0xd8a24c, 0xc8745a, 0xe4cfa4, 0x8a9a80, 0xd88a6a, 0xb8c0b4, 0xe0b878, 0xa85a48, 0xcfc4b0], ROOFS = [0x8a4632, 0x3e4648, 0x9a5238];
-const SHOPS = [['KONDITORI', 0xb83a3a, 'cake'], ['BÖCKER', 0x2a5a4a, 'book'], ['BLOMMOR', 0x4a7a4a, 'flower'], ['CAFÉ KRABBAN', 0xd87a30, 'cake'], ['LEKSAKER', 0x2a5a8a, 'toy'], ['OST & VIN', 0x8a2a3a, 'cheese'], ['URMAKARE', 0x3a3a44, 'clock'], ['BAGERI', 0xc8903a, 'bread'], ['GARN', 0x7a4a8a, 'yarn'], ['TOBAK', 0x5a3a24, 'book'], ['FISK', 0x2a6a8a, 'fish'], ['CYKLAR', 0x3a6a5a, 'toy'], ['MÅNSSONS SKOR', 0x8a4a2a, 'shoe'], ['TE & KAFFE', 0x4a3020, 'cake']];
+export const SHOPS = [['KONDITORI', 0xb83a3a, 'cake'], ['BÖCKER', 0x2a5a4a, 'book'], ['BLOMMOR', 0x4a7a4a, 'flower'], ['CAFÉ KRABBAN', 0xd87a30, 'cake'], ['LEKSAKER', 0x2a5a8a, 'toy'], ['OST & VIN', 0x8a2a3a, 'cheese'], ['URMAKARE', 0x3a3a44, 'clock'], ['BAGERI', 0xc8903a, 'bread'], ['GARN', 0x7a4a8a, 'yarn'], ['TOBAK', 0x5a3a24, 'book'], ['FISK', 0x2a6a8a, 'fish'], ['CYKLAR', 0x3a6a5a, 'toy'], ['MÅNSSONS SKOR', 0x8a4a2a, 'shoe'], ['TE & KAFFE', 0x4a3020, 'cake']];
 
 /** Things that shine by themselves: shop windows, lamps, brake lights. Takes vertex colours, and works for instances. */
 export const lume = (k = 1, shade = 0, o = {}) => { const u = { ...U, k: { value: k } }, m = new THREE.ShaderMaterial({ uniforms: u, side: 2, ...o, vertexShader: 'attribute vec3 color; varying vec3 c, w, n; void main(){ vec4 p = vec4(position, 1.); vec3 q = normal; c = color;\n#ifdef USE_INSTANCING\np = instanceMatrix * p; q = mat3(instanceMatrix) * q;\n#ifdef USE_INSTANCING_COLOR\nc *= instanceColor;\n#endif\n#endif\np = modelMatrix * p; n = mat3(modelMatrix) * q; w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }', fragmentShader: WATER + `uniform float k; varying vec3 c, w, n; void main(){ vec3 q = normalize(n + 1e-5); gl_FragColor = vec4(inWater(c * k * mix(1., .55 + .45 * abs(q.y) + .2 * q.x, ${shade.toFixed(2)}), w, cameraPosition), 1.); }` }); m.k = u.k; return m; };
@@ -28,17 +30,21 @@ const waters = (deep, dark, flow, a) => new THREE.ShaderMaterial({ transparent: 
 
 export class City extends World {
   constructor(def, gfx) {
-    super({ ...def }, gfx); this.path = new Town(def); this.shore = true; this.lamps = []; this.bins = new Map(); this.many = new Map(); this.over = []; this.signs = []; this.schools = []; this.cars = []; this.crumbs = [];
+    super({ ...def }, gfx); this.path = new Town(def); this.shore = true; this.lamps = []; this.bins = new Map(); this.many = new Map(); this.over = []; this.signs = []; this.schools = []; this.cars = []; this.crumbs = []; this.atlases = []; this.halls = {};
     this.bossGate = { open: true, s: 1e9, box: { x: 0, y: 0, z: 0 }, me: { visible: false }, set() { } };
   }
   async build(progress) {
-    const P = this.def.pal; progress(.04); this.sand = std(0xffffff, { roughness: .95 }, { ground: { uSandA: P.sandA, uSandB: P.sandB, uRock: P.rock, uMoss: P.moss } }); this.stock(); this.streets(); progress(.1); await tick(); this.houses(); progress(.25); await tick(); this.park(); await tick(); this.square(); progress(.35); await tick(); this.crossings(); this.alley(); await tick(); this.market(); this.quay(); progress(.5); await tick(); this.sewers(); progress(.6); await tick(); this.coast(); this.things(); progress(.7); await tick(); this.finish(); progress(.85); await tick();
+    const P = this.def.pal; progress(.04); this.sand = std(0xffffff, { roughness: .95 }, { ground: { uSandA: P.sandA, uSandB: P.sandB, uRock: P.rock, uMoss: P.moss } }); this.stock(); this.streets(); progress(.1); await tick(); this.houses(); progress(.25); await tick(); this.park(); await tick(); this.square(); progress(.35); await tick(); this.crossings(); this.alley(); await tick(); this.market(); this.quay(); progress(.5); await tick(); this.sewers(); progress(.6); await tick(); this.coast(); this.trip = new Trip(this); await tick(); this.yard = new Yard(this); this.things(); progress(.7); await tick(); this.finish(); progress(.85); await tick();
     this.pearly(); this.index(); this.gfx.palette(P, this.def.surface); this.gfx.scene.add(this.g); this.gfx.thin(); this.dusk = [U.uSkyA.value.clone(), U.uSkyB.value.clone()]; progress(1);
   }
-  stock() {
-    const m = this.mats = { stone: vc({}, { bump: 1.6 }), plaster: vc({ roughness: .92 }, { bump: .7, rim: 0 }), brick: vc({}, { pave: [2.1, .74, 0, .05], rim: 0 }), cobble: vc({ roughness: .62 }, { pave: [1.5, 1.35, 1, .22], wet: .35, rim: 0 }), flags: vc({ roughness: .75 }, { pave: [5.4, 3.6, 0, .07], wet: .3, rim: 0 }), tar: vc({ roughness: .86 }, { pave: [.5, .5, 1, .035], wet: .7, rim: 0 }), roof: vc({ roughness: .8 }, { pave: [1.7, 2.1, 0, .12], rim: 0 }), wood: vc({ side: 2 }, { bump: 6, grain: [.25, 1, 1], clear: 1 }), iron: vc({ metalness: .35, roughness: .5, side: 2 }, { clear: 1 }), soft: vc({ side: 2, roughness: .85 }, { clear: 1 }), plain: vc({ side: 2, roughness: .6 }), china: vc({ side: 2, roughness: .25 }), leaf: vc({ side: 2, roughness: .7 }, { leaf: .35, clear: 1 }), bark: vc({}, { bump: 2.4, clear: 1 }), blade: vc({ side: 2 }, { sway: 'soft', leaf: .4 }), pane: vc({ metalness: .5, roughness: .08 }), lit: lume(1.1), lamp: lume(2.4), shop: lume(.95, 1), glass: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 2.4 }), moss: vc({}, { pave: [2.1, .74, 0, .06], wet: .6, rim: 0 }), silt: std(0xffffff, { roughness: .95 }, { ground: { uSandA: 0x6a6448, uSandB: 0x3a3a2c, uRock: 0x4a4a40, uMoss: 0x4a5a30 } }) };
-    m.sign = null; m.glass.fog = false;
+  stock() { this.mats = this.kit(false); }
+  /** What the town is made of. `rides` is for houses that move. */
+  kit(rides) {
+    const m = { stone: vc({}, { rides, bump: 1.6 }), plaster: vc({ roughness: .92 }, { rides, bump: .7, rim: 0 }), brick: vc({}, { rides, pave: [2.1, .74, 0, .05], rim: 0 }), cobble: vc({ roughness: .62 }, { rides, pave: [1.5, 1.35, 1, .22], wet: .35, rim: 0 }), flags: vc({ roughness: .75 }, { rides, pave: [5.4, 3.6, 0, .07], wet: .3, rim: 0 }), tar: vc({ roughness: .86 }, { rides, pave: [.5, .5, 1, .035], wet: .7, rim: 0 }), roof: vc({ roughness: .8 }, { rides, pave: [1.7, 2.1, 0, .12], rim: 0 }), wood: vc({ side: 2 }, { rides, bump: 6, grain: [.25, 1, 1], clear: 1 }), iron: vc({ metalness: .35, roughness: .5, side: 2 }, { clear: 1 }), soft: vc({ side: 2, roughness: .85 }, { clear: 1 }), plain: vc({ side: 2, roughness: .6 }), china: vc({ side: 2, roughness: .25 }), leaf: vc({ side: 2, roughness: .7 }, { leaf: .35, clear: 1 }), bark: vc({}, { rides, bump: 2.4, clear: 1 }), blade: vc({ side: 2 }, { sway: 'soft', leaf: .4 }), pane: vc({ metalness: .5, roughness: .08 }), lit: lume(1.1), lamp: lume(2.4), shop: lume(.95, 1), glass: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .16, envMapIntensity: 2.4 }), moss: vc({}, { rides, pave: [2.1, .74, 0, .06], wet: .6, rim: 0 }), silt: std(0xffffff, { roughness: .95 }, { ground: { uSandA: 0x6a6448, uSandB: 0x3a3a2c, uRock: 0x4a4a40, uMoss: 0x4a5a30 } }) };
+    m.sign = null; m.glass.fog = false; return m;
   }
+  /** Whatever fn builds goes into the group `to` instead of the town, with nothing to bump into, so that it can move. */
+  apart(to, fn, mats = this.mats) { const K = ['bins', 'many', 'mats', 'over', 'signs', 'solid', 'lamps', 'g', 'obst'], old = K.map(k => this[k]); this.bins = new Map(); this.many = new Map(); this.mats = mats; this.over = []; this.signs = []; this.solid = []; this.lamps = []; this.obst = []; this.g = to; fn(); this.finish(); K.forEach((k, i) => { this[k] = old[i]; }); return to; }
 
   // ---- lists that become a few big meshes --------------------------------------------
   /** Add a painted shape to material `k`. Everything in the same hundred metres becomes one mesh. */
@@ -53,9 +59,9 @@ export class City extends World {
   sign(text, w, h, x, y, z, ry, bg, fg = 0xfff2d0, rx = 0) { this.signs.push({ text, w, h, x, y, z, ry, rx, bg, fg }); }
   letter() {
     const N = Math.ceil(this.signs.length / 2), H = 128, c = document.createElement('canvas'); c.width = 2048; c.height = N * H; const g = c.getContext('2d'), L = []; this.signs.forEach((s, i) => { const x = (i % 2) * 1024, y = Math.floor(i / 2) * H, wide = Math.min(1024, H * s.w / s.h); g.fillStyle = '#' + C(s.bg).getHexString(); g.fillRect(x, y, 1024, H); g.strokeStyle = g.fillStyle; g.fillStyle = '#' + C(s.fg).getHexString(); g.textAlign = 'center'; g.textBaseline = 'middle'; let f = 84; do g.font = `600 ${f}px Georgia, serif`; while (g.measureText(s.text).width > wide - 60 && (f -= 4) > 20); g.fillText(s.text, x + wide / 2, y + H / 2 + 5); g.strokeStyle = g.fillStyle; g.lineWidth = 4; g.strokeRect(x + 10, y + 10, wide - 20, H - 20); const p = new THREE.PlaneGeometry(s.w, s.h), u = p.attributes.uv; for (let k = 0; k < 4; k++) u.setXY(k, (x + 1 + u.getX(k) * (wide - 2)) / 2048, 1 - (y + 1 + (1 - u.getY(k)) * (H - 2)) / c.height); L.push(put(paint(p, 0xffffff), s.x, s.y, s.z, s.ry, s.rx)); });
-    const t = this.atlas = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.mats.sign = vc({ map: t, roughness: .6, side: 2 }); this.signs = []; const me = this.mesh(merge(L), this.mats.sign, 0, 0, 0); me.castShadow = false; this.over.push({ me, low: 0, z: -260, r: 400 });
+    const t = new THREE.CanvasTexture(c); this.atlases.push(t); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; this.mats.sign = vc({ map: t, roughness: .6, side: 2 }); const by = {}; this.signs.forEach((s, i) => { (by[place(s.z)] ||= []).push(L[i]); }); this.signs = []; for (const k in by) { const me = this.mesh(merge(by[k]), this.mats.sign, 0, 0, 0); me.castShadow = false; this.over.push({ me, low: 0, z: k === 'null' ? -260 : { bus: 400, yard: 660, deck: 1000 }[k], r: 400 }); }
   }
-  dispose() { this.atlas?.dispose(); super.dispose(); }
+  dispose() { for (const t of this.atlases) t.dispose(); super.dispose(); }
   lens(cam, look, p, dt) { this.sweep?.lens(cam, look, p, dt); }
 
   // ---- collision, borrowed from the ship ------------------------------------------------
@@ -71,11 +77,12 @@ export class City extends World {
   /** Nothing in this town is worth a pearl. */
   dropPearls() { return 0; }
   get gloomy() { const h = this.game?.lead?.at; if (!h) return 0; return below(h.x, h.y, h.z) ? .34 : h.z < -278 && h.z > -352 ? .1 : 0; }
-  get inside() { const h = this.game?.lead?.pos; return !!h && below(h.x, h.y, h.z); }
+  get inside() { const h = this.game?.lead?.pos; return !!h && (place(h.z) === 'bus' || below(h.x, h.y, h.z)); }
   tone(g) { const k = smooth(.12, .3, g.final ? this.game.cave : 0); U.uSkyA.value.lerpColors(this.dusk[0], T0.set(0x0a0c0a), k); U.uSkyB.value.lerpColors(this.dusk[1], T1.set(0x14160f), k); g.hemi.intensity *= 1 + k * .5; }
   update(dt, hero, magnet, up) {
     super.update(dt, hero, magnet, up); if (this.tick % 6 !== 1) return; const cam = this.gfx.cam.position, h = this.game.lead?.pos || hero, low = below(h.x, h.y, h.z) || below(cam.x, cam.y, cam.z), near = Object.values(HOLES).some(({ at: a }) => Math.hypot(h.x - (a[0] + a[1]) / 2, h.z - (a[2] + a[3]) / 2) < 46);
-    for (const o of this.over) o.me.visible = o.low ? low || near : !low || near && Math.abs(o.z - h.z) < o.r + 30; this.deepOn = low;
+    const here = place(h.z); for (const k in this.halls) this.halls[k].visible = here === k; if (here) { for (const o of this.over) o.me.visible = place(o.z) === here; this.deepOn = false; return; }
+    for (const o of this.over) o.me.visible = o.z > 200 ? false : o.low ? low || near : !low || near && Math.abs(o.z - h.z) < o.r + 30; this.deepOn = low;
   }
   fly(t, cam, L) { const k = smooth(0, 10, t); cam.position.set(lerp(34, 86, k), lerp(64, 17, k), lerp(-690, -508, k)); L.set(lerp(-14, 107, k), lerp(42, 13, k), lerp(-440, -468, k)); } // in from the sea, over the harbour and down to the beach
 
@@ -214,7 +221,7 @@ export class City extends World {
   }
   market() {
     const r = this.r; [[-26, -366, HP, 0x2a6a8a, 'RÄKOR'], [-26, -384, HP, 0xc8483a, 'DAGENS FÅNGST'], [-26, -401, HP, 0x3a7a5a, 'SILL & STRÖMMING'], [30, -364, -HP, 0xd89a3a, 'KRABBA'], [30, -383, -HP, 0x2a6a8a, 'MUSSLOR'], [30, -401, -HP, 0x8a3a5a, 'RÖKT ÅL']].forEach((s, i) => this.stall(...s, i + 1));
-    this.steamgrate(HOLES.steam.at); for (const [x, z, s] of [[-10, -372, 0], [-12, -392, 1], [18, -392, 2], [17, -372.6, 1], [3, -404, 0]]) { this.many1('china', 'fishbox' + s, () => make.fishbox(s), x, STREET, z, x); this.solid.push({ x, z, a: -x, hx: 3.5, hz: 2.5, y0: STREET, y1: STREET + 2.1, still: true, flat: true }); } for (const [x, z] of [[-14, -408], [16, -408], [-40, -374], [42, -392]]) this.lamp(x, z);
+    this.steamgrate(HOLES.steam.at); for (const [x, z, s] of [[-10, -372, 0], [-12, -392, 1], [18, -392, 2], [17, -372.6, 1], [13, -404, 0]]) { this.many1('china', 'fishbox' + s, () => make.fishbox(s), x, STREET, z, x); this.solid.push({ x, z, a: -x, hx: 3.5, hz: 2.5, y0: STREET, y1: STREET + 2.1, still: true, flat: true }); } for (const [x, z] of [[-38, -404], [40, -404], [-40, -374], [42, -392]]) this.lamp(x, z);
     for (let i = 0; i < 60; i++) this.put('china', paint(new THREE.IcosahedronGeometry(.2 + r() * .3, 0).translate((r() - .5) * 50, STREET + .15, lerp(-408, -358, r())), 0xe0f4fc)); // ice, all over the place
   }
   steamgrate(a) { for (const [x, z, w, d] of [[a[0] - .35, (a[2] + a[3]) / 2, .7, a[3] - a[2] + 1.4], [a[1] + .35, (a[2] + a[3]) / 2, .7, a[3] - a[2] + 1.4], [(a[0] + a[1]) / 2, a[2] - .35, a[1] - a[0], .7], [(a[0] + a[1]) / 2, a[3] + .35, a[1] - a[0], .7]]) this.put('iron', paint(box(w, .34, d, x, STREET + .06, z), 0x4a4e50)); }
@@ -286,9 +293,9 @@ export class City extends World {
 
   // ---- who and what ----------------------------------------------------------------------------------------------------
   things() {
-    for (const [k, x, y, z] of CLAMS) { const c = this.addCheck(OFF - z, { x, y, z, a: 0 }); c.name = k; } this.checks.forEach((c, i) => { c.s += i * .001; }); // two can be as far along as each other, one above the other
+    for (const [k, x, y, z] of CLAMS) { const c = this.addCheck(along(z), { x, y, z, a: 0 }); c.name = k; } this.checks.forEach((c, i) => { c.s += i * .001; }); // two can be as far along as each other, one above the other
     for (const it of this.def.items) { const [k, s, x, y, z] = it; if (['npc', 'home', 'want', 'hint'].includes(k)) { if (k === 'hint') this.hints.push({ s, key: x }); continue; } if (k === 'power') this.powers.push(this.makePower(it[5], x, y + 1.2, z)); else this.enemies.push({ kind: k, x, y, z, a: Math.PI * (s % 2), s, n: it[5] }); }
-    this.events.push(this.snatch = new Snatch(this), this.walkers = new Walkers(this), this.sweep = new Sweep(this), this.leap = new Leap(this));
+    this.events.push(this.snatch = new Snatch(this), this.walkers = new Walkers(this), this.sweep = new Sweep(this), this.leap = new Leap(this), this.trip, this.yard);
   }
 }
 /** The green man. */

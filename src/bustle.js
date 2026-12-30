@@ -10,11 +10,11 @@ import { clamp, damp, lerp, wrapAngle } from './path.js';
 
 const T = V(), ROAD = STREET - KERB, HP = Math.PI / 2, CYCLE = LIGHTS.go + LIGHTS.amber + LIGHTS.walk + 1.4;
 /** What the lights on a road show at time t: 'go', 'amber', 'clear' (nobody moves) or 'walk', and how long that lasts. */
-export const light = (road, t) => { let k = (t + road * 5.3) % CYCLE; for (const [s, d] of [['go', LIGHTS.go], ['amber', LIGHTS.amber], ['clear', 1.4], ['walk', LIGHTS.walk]]) { if (k < d) return { s, left: d - k }; k -= d; } return { s: 'walk', left: 0 }; };
-const gloss = {}, body = c => gloss[c] ||= aqua(new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, metalness: .25, clearcoat: 1, clearcoatRoughness: .08, side: 2 }), { rim: .1 });
+export const light = (road, t) => { if (road === 3) return { s: 'go', left: 9 }; /* that crossing is closed */ let k = (t + road * 5.3) % CYCLE; for (const [s, d] of [['go', LIGHTS.go], ['amber', LIGHTS.amber], ['clear', 1.4], ['walk', LIGHTS.walk]]) { if (k < d) return { s, left: d - k }; k -= d; } return { s: 'walk', left: 0 }; };
+const gloss = {}; export const body = c => gloss[c] ||= aqua(new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, metalness: .25, clearcoat: 1, clearcoatRoughness: .08, side: 2 }), { rim: .1 });
 
 /** Knock a hero off its feet, away from something heavy. */
-const knock = (g, p, d, nx, nz, up = 9) => { if (p.inv > 0 || p.ride || p.dash > 0 && p.sly) return false; const hit = p.hurt(d, V(p.pos.x - nx, p.pos.y, p.pos.z - nz)); if (p.inv <= 0) return false; p.vel.set(nx * 13, up, nz * 13); p.grounded = false; p.on = null; p.punch = Math.max(p.punch || 0, .25); g.gfx.shake = Math.max(g.gfx.shake, .5); g.sound.play('heavy', 1, p.pos); return hit || true; };
+export const knock = (g, p, d, nx, nz, up = 9) => { if (p.inv > 0 || p.ride || p.dash > 0 && p.sly) return false; const hit = p.hurt(d, V(p.pos.x - nx, p.pos.y, p.pos.z - nz)); if (p.inv <= 0) return false; p.vel.set(nx * 13, up, nz * 13); p.grounded = false; p.on = null; p.punch = Math.max(p.punch || 0, .25); g.gfx.shake = Math.max(g.gfx.shake, .5); g.sound.play('heavy', 1, p.pos); return hit || true; };
 
 /** Everybody on wheels. Cars keep their distance, brake for the lights and come round again from the far end. */
 class Traffic {
@@ -29,13 +29,14 @@ class Traffic {
     return { kind, L, w, H, g, glow: gl, solids, q: 0, v: 0 };
   }
   drive(l, dt) {
+    if (l.off) { for (const c of l.cars) { c.q = -FAR - 200; c.v = 0; } return; }
     const s = light(l.road, this.W.t).s, L = l.cars; L.sort((a, b) => b.q - a.q); L.forEach((c, i) => {
       const nose = c.q + c.L / 2; let v = l.v; if (s !== 'go') { const d = l.stop - nose; if (d > -.5 && (d > c.v * c.v / 60 - 1 || c.v < 4)) v = Math.min(v, Math.sqrt(Math.max(0, 2 * 18 * (d - .4)))); }
       const f = L[i - 1]; if (f) v = Math.min(v, Math.sqrt(Math.max(0, 2 * 14 * (f.q - f.L / 2 - nose - 4)) + f.v * f.v * .8)); c.v = v > c.v ? Math.min(v, c.v + 11 * dt) : Math.max(v, c.v - 42 * dt); c.q += c.v * dt;
     });
     const c = L[0]; if (c.q > FAR + c.L / 2) { const back = Math.min(...L.slice(1).map(o => o.q - o.L / 2), 1e9); c.q = Math.min(-FAR - c.L / 2, back - c.L / 2 - 12 - Math.random() * 40); c.v = l.v * .8; c.told = false; }
   }
-  reset() { }
+  reset() { for (const l of this.lanes) if (l.off) { l.off = false; const n = l.cars.length; l.cars.forEach((c, i) => { c.q = FAR - (i + .5) * 2 * FAR / n; c.v = l.v; }); } }
   step(g, dt) {
     const W = this.W, h = g.lead.pos; for (const b of W.bulbs) { const { s, left } = light(b.road, W.t); if (b.i === 9) { const go = s === 'walk' && (left > 2.4 || Math.sin(W.t * 16) > 0); if (go !== b.go) { b.go = go; paint(b.me.geometry, go ? 0x40ff90 : 0xff4030); b.me.geometry.attributes.color.needsUpdate = true; } b.me.material.k.value = 2; } else b.me.material.k.value = (b.i === 0 ? s === 'go' : b.i === 1 ? s === 'amber' : s === 'clear' || s === 'walk') ? 2.6 : .13; }
     for (const m of W.blink) m.material.k.value = Math.sin(W.t * 6 + m.position.x) > .2 ? 3 : .2;
@@ -50,27 +51,35 @@ export const traffic = W => W.events.push(W.cars = new Traffic(W));
 
 // ---- people --------------------------------------------------------------------
 const STRIDE = 4.5, HIP = 6.3;
+/** Somebody to walk about in this town, seen from below: two legs, a coat, and the shadows of two shoes. */
+const DISC = new THREE.CircleGeometry(1, 24).rotateX(-HP);
+export const person = (W, i, size = 1, top = torso(i * 3 + 2)) => { const g = new THREE.Group(), t = new THREE.Mesh(top, W.mats.soft), legs = [1, -1].map(q => { const m = new THREE.Mesh(leg(i + 11), W.mats.soft); m.castShadow = true; g.add(m); return { m, q, was: 0, shade: null }; }); t.castShadow = true; g.add(t); g.scale.setScalar(size); W.g.add(g); for (const l of legs) { l.shade = new THREE.Mesh(DISC, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0, depthWrite: false })); l.shade.renderOrder = 1; W.g.add(l.shade); } return { g, t, legs, size, k: 0, now: 0 }; };
+export const hide = (w, on) => { w.g.visible = on; for (const l of w.legs) l.shade.visible = on; };
+/** One step after another, at x, z. `w.k` is how far they have walked and `w.now` how fast they go. */
+export const tread = (W, g, dt, w, x, z) => {
+    const S = w.size || 1, SD = STRIDE * S, HI = HIP * S, h = g.lead.pos, far = Math.hypot(x - h.x, z - h.z), c = Math.cos(w.yaw), s = Math.sin(w.yaw), walk = Math.min(1, w.now / 3);
+      const ph = w.k / SD, bob = Math.abs(Math.sin(ph * Math.PI)) * .28 * S * walk; w.g.position.set(x, w.y, z); w.g.rotation.y = w.yaw; w.t.position.y = (HI + bob) / S - .25; w.t.rotation.set(.05, Math.sin(ph * Math.PI) * .09 * walk, 0);
+      w.legs.forEach((l, i) => {
+        const f = (((ph - i) / 2) % 1 + 1) % 1, air = f > .5, k = air ? (f - .5) * 2 : 0, off = (air ? lerp(-.5, .5, k * k * (3 - 2 * k)) : .5 - f * 2) * SD * walk, lift = air ? Math.sin(k * Math.PI) * 1.7 * S * walk : 0, hy = HI + bob - .1 * S, fy = hy - lift; l.m.position.set(l.q * .72, hy / S, 0); l.m.rotation.x = -Math.atan2(off, fy); l.m.scale.y = Math.hypot(off, fy) / HI;
+        const ahead = SD * .5 * walk + (air ? (1 - k) * SD * .5 : 0), sx = x + s * (air ? ahead : off) + c * l.q * .72 * S, sz = z + c * (air ? ahead : off) - s * l.q * .72 * S; l.shade.position.set(sx, w.y + .06, sz); l.shade.rotation.y = w.yaw; l.shade.scale.set(.75 * S, 1, 1.5 * S); l.shade.material.opacity = air ? k * .55 : .3; // the shadow of the shoe is there before the shoe
+        if (l.was > .8 && f < .2 && walk > .5) { if (far < 9) g.gfx.shake = Math.max(g.gfx.shake, .1 * (1 - far / 9)); if (far < 30) { g.sound.play('tread', 1, T.set(sx, w.y, sz)); if (far < 22) g.gfx.parts.burst(T, 5, { speed: 2.4, size: .5, color: 0xa89a88, life: .5, kind: 2, grow: 1 }); } for (const p of g.up) { const dx = p.pos.x - sx, dz = p.pos.z - sz, a = dx * c - dz * s, b = dx * s + dz * c; if (!p.ride && Math.abs(a) < .55 * S + p.r && Math.abs(b) < 1.3 * S + p.r && p.pos.y < w.y + 1.3 && p.pos.y > w.y - 1) { knock(g, p, 1, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1), 7); g.ui.hint('giants'); } } } l.was = f;
+      });
+};
 /** People, walking. They look at shop windows and telephones and never at their feet, and that is where you are. */
 export class Walkers {
   constructor(W) {
-    this.W = W; const disc = new THREE.CircleGeometry(1, 24).rotateX(-HP), dm = () => new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0, depthWrite: false }); this.all = [
+    this.W = W; this.all = [
       { a: [-150, -131.6], b: [150, -131.6], v: 7.2 }, { a: [130, -128.8], b: [-150, -128.8], v: 6.4 }, { a: [-150, -273.4], b: [150, -273.4], v: 7 }, { a: [150, -276], b: [-150, -276], v: 6.2 }, { a: [21, -139], b: [21, -209], v: 5.8 }, { a: [-13.6, -208], b: [-13.6, -140], v: 5.4 },
-      { a: [-6, -82.4], b: [-6, -133], v: 7.6, road: 1, wait: [7.8], back: [5.4] }, { a: [-3.4, -134], b: [-3.4, -205], v: 6 }, { a: [-10, -209.4], b: [-10, -276.5], v: 8.2, road: 2, wait: [1.2, 25], back: [5, 38.8] }, { a: [4.6, -409.4], b: [4.6, -452], v: 7.6, road: 3, wait: [1.2], back: [4.4] }, { a: [-4.4, -355], b: [-4.4, -408], v: 5.2 },
+      { a: [-6, -82.4], b: [-6, -133], v: 7.6, road: 1, wait: [7.8], back: [5.4] }, { a: [-3.4, -134], b: [-3.4, -205], v: 6 }, { a: [-10, -209.4], b: [-10, -276.5], v: 8.2, road: 2, wait: [1.2, 25], back: [5, 38.8] }, { a: [-4.4, -355], b: [-4.4, -402], v: 5.2 },
       { a: [-40, -374], b: [36, -374], v: 5 }, { a: [5, 36], b: [3, -74], v: 6 },
-    ].map((w, i) => { const g = new THREE.Group(), t = new THREE.Mesh(torso(i * 3 + 2), W.mats.soft), legs = [1, -1].map(q => { const m = new THREE.Mesh(leg(i + 11), W.mats.soft); m.castShadow = true; g.add(m); return { m, q, was: 0, shade: null }; }); t.castShadow = true; g.add(t); W.g.add(g); for (const l of legs) { l.shade = new THREE.Mesh(disc, dm()); l.shade.renderOrder = 1; W.g.add(l.shade); } const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], len = Math.hypot(dx, dz); return { ...w, g, t, legs, len, dx: dx / len, dz: dz / len, d: (i * 37 % 100) / 100 * len, dir: 1, k: 0, turn: 0, yaw: Math.atan2(dx, dz) }; });
+    ].map((w, i) => { const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], len = Math.hypot(dx, dz); return { ...w, ...person(W, i), len, dx: dx / len, dz: dz / len, d: (i * 37 % 100) / 100 * len, dir: 1, k: 0, turn: 0, yaw: Math.atan2(dx, dz) }; });
   }
   reset() { }
   step(g, dt) {
     const W = this.W, h = g.lead.pos; for (const w of this.all) {
       let go = w.v; if (w.road) { const at = w.dir > 0 ? w.d : w.len - w.d, stops = w.dir > 0 ? w.wait : w.back; const { s, left } = light(w.road, W.t); for (const q of stops) if (at < q && at > q - 1 && !(s === 'walk' && left > 5)) go = 0; }
       w.now = damp(w.now ?? go, go, 5, dt); w.d += w.now * w.dir * dt; w.k += w.now * dt; if (w.d > w.len || w.d < 0) { w.d = clamp(w.d, 0, w.len); w.dir *= -1; }
-      const x = w.a[0] + w.dx * w.d, z = w.a[1] + w.dz * w.d, far = Math.hypot(x - h.x, z - h.z), on = !W.deepOn && far < 150 && Math.abs(x) < 145; w.g.visible = on; for (const l of w.legs) l.shade.visible = on && far < 40; if (!on) continue; const y = /road/.test(zone(z).id) && !(z < -229.6 && z > -236) ? ROAD : STREET; w.y = damp(w.y ?? y, y, 9, dt); const to = Math.atan2(w.dx * w.dir, w.dz * w.dir); w.yaw += wrapAngle(to - w.yaw) * Math.min(1, dt * 4); const c = Math.cos(w.yaw), s = Math.sin(w.yaw), walk = Math.min(1, w.now / 3);
-      const ph = w.k / STRIDE, bob = Math.abs(Math.sin(ph * Math.PI)) * .28 * walk; w.g.position.set(x, w.y, z); w.g.rotation.y = w.yaw; w.t.position.y = HIP - .25 + bob; w.t.rotation.set(.05, Math.sin(ph * Math.PI) * .09 * walk, 0);
-      w.legs.forEach((l, i) => {
-        const f = (((ph - i) / 2) % 1 + 1) % 1, air = f > .5, k = air ? (f - .5) * 2 : 0, off = (air ? lerp(-.5, .5, k * k * (3 - 2 * k)) : .5 - f * 2) * STRIDE * walk, lift = air ? Math.sin(k * Math.PI) * 1.7 * walk : 0, hy = HIP + bob - .1, fy = hy - lift; l.m.position.set(l.q * .72, hy, 0); l.m.rotation.x = -Math.atan2(off, fy); l.m.scale.y = Math.hypot(off, fy) / HIP;
-        const ahead = STRIDE * .5 * walk + (air ? (1 - k) * STRIDE * .5 : 0), sx = x + s * (air ? ahead : off) + c * l.q * .72, sz = z + c * (air ? ahead : off) - s * l.q * .72; l.shade.position.set(sx, w.y + .06, sz); l.shade.rotation.y = w.yaw; l.shade.scale.set(.75, 1, 1.5); l.shade.material.opacity = air ? k * .55 : .3; // the shadow of the shoe is there before the shoe
-        if (l.was > .8 && f < .2 && walk > .5) { if (far < 9) g.gfx.shake = Math.max(g.gfx.shake, .1 * (1 - far / 9)); if (far < 30) { g.sound.play('tread', 1, T.set(sx, w.y, sz)); if (far < 22) g.gfx.parts.burst(T, 5, { speed: 2.4, size: .5, color: 0xa89a88, life: .5, kind: 2, grow: 1 }); } for (const p of g.up) { const dx = p.pos.x - sx, dz = p.pos.z - sz, a = dx * c - dz * s, b = dx * s + dz * c; if (!p.ride && Math.abs(a) < .55 + p.r && Math.abs(b) < 1.3 + p.r && p.pos.y < w.y + 1.3 && p.pos.y > w.y - 1) { knock(g, p, 1, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1), 7); g.ui.hint('giants'); } } } l.was = f;
-      });
+      const x = w.a[0] + w.dx * w.d, z = w.a[1] + w.dz * w.d, far = Math.hypot(x - h.x, z - h.z), on = !W.deepOn && far < 150 && Math.abs(x) < 145; w.g.visible = on; for (const l of w.legs) l.shade.visible = on && far < 40; if (!on) continue; const y = /road/.test(zone(z).id) && !(z < -229.6 && z > -236) ? ROAD : STREET; w.y = damp(w.y ?? y, y, 9, dt); const to = Math.atan2(w.dx * w.dir, w.dz * w.dir); w.yaw += wrapAngle(to - w.yaw) * Math.min(1, dt * 4); tread(W, g, dt, w, x, z);
     }
   }
 }

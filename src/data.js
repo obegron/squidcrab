@@ -74,6 +74,11 @@ export const KIND = 9;
 export const HINTS = {
   giants: 'Nobody in this town looks down. When the shadow of a shoe falls on you, be somewhere else',
   cross: 'The cars stop for the green man, and only for him. That hole in the ground goes to the sea as well',
+  halt: 'The crossing is closed. The bus goes to the sea too, only the long way round. Hop in through the lit door',
+  bus: 'Round town with line 2. When the bus brakes, everything in it slides forwards, and so do you',
+  stop: 'The board says Lekparken next. That is where you get off, so climb up and press a red STOP button',
+  yard: 'Line 4 to the harbour leaves from the other side of the hedge. The seesaw throws you up to the first tower, and a zip line starts from the second',
+  roof: 'Hold on. Jump the branches, step round the signs and stay down under the washing',
   drain: 'The water knows the way to the sea. Follow it, and let the steam lift you when you want to go up again',
   haunt: 'There is no path in here. Look around, and press {attack} at anything that gets a prompt. The torn pages of the logbook tell you what to do',
   shade: 'You can’t touch a sailor in the dark. They have to light the lantern before they strike, and then you can hit them. Where the lamps burn, they are solid all the time',
