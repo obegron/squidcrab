@@ -5,6 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { SunRays } from './sunrays.js';
+import { Lens } from './lens.js';
 import { rng, damp } from './path.js';
 
 // Shared by every material, so one write per frame updates the whole sea.
@@ -301,8 +302,8 @@ const FINAL = {
 export const TIERS = [
   { name: 'Low', px: .6, msaa: 0, bloom: false, shadow: 0, shafts: 8, snow: 300 },
   { name: 'Medium', px: .85, msaa: 0, bloom: true, shadow: 1024, shafts: 18, snow: 800 },
-  { name: 'High', px: 1, msaa: 4, bloom: true, shadow: 2048, shafts: 34, snow: 3600 },
-  { name: 'Ultra', px: 1.5, msaa: 4, bloom: true, shadow: 4096, shafts: 34, snow: 5000 },
+  { name: 'High', px: 1, msaa: 4, bloom: true, shadow: 2048, shafts: 34, snow: 3600, fine: true },
+  { name: 'Ultra', px: 1.5, msaa: 4, bloom: true, shadow: 4096, shafts: 34, snow: 5000, fine: true },
 ];
 
 export class Gfx {
@@ -323,7 +324,7 @@ export class Gfx {
   setTier(i) {
     this.tier = i; const t = TIERS[i]; U.uFine.value = i > 1 ? 1 : 0; this.composer?.renderTarget1.dispose(); this.composer?.renderTarget2.dispose();
     const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: t.msaa, depthTexture: new THREE.DepthTexture(4, 4) });
-    const c = this.composer = new EffectComposer(this.r, rt); c.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4); /* a cloned depth texture shares its storage, and the sun pass would then read the buffer it is drawing into: a black screen without MSAA */ c.addPass(new RenderPass(this.scene, this.cam)); this.rays?.dispose(); this.rays = null; if (i) { c.addPass(this.rays = new SunRays(this.cam, U)); this.rays.strength = this.rayAmt || 0; }
+    const c = this.composer = new EffectComposer(this.r, rt); c.renderTarget2.depthTexture = new THREE.DepthTexture(4, 4); /* a cloned depth texture shares its storage, and the sun pass would then read the buffer it is drawing into: a black screen without MSAA */ c.addPass(new RenderPass(this.scene, this.cam)); this.rays?.dispose(); this.rays = null; if (i) { c.addPass(this.rays = new SunRays(this.cam, U)); this.rays.strength = this.rayAmt || 0; } this.focal?.dispose(); this.focal = null; if (t.fine) c.addPass(this.focal = new Lens());
     if (t.bloom) c.addPass(this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .75, .92));
     c.addPass(this.final = new ShaderPass(FINAL)); for (const k of ['uTime']) this.final.uniforms[k] = U[k];
     this.sun.castShadow = t.shadow > 0; if (t.shadow) { this.sun.shadow.mapSize.set(t.shadow, t.shadow); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
@@ -352,9 +353,11 @@ export class Gfx {
   lens() { const up = this.air && this.cam.position.y > U.uSurf.value ? 1 : 0; if (up === U.uUp.value) return up; U.uUp.value = up; this.scene.environment = up ? this.envAir : this.env; const h = up ? this.dryHemi : this.wetHemi; this.hemi.color.copy(h[0]); this.hemi.groundColor.copy(h[1]); return up; }
   /** One or two frames of stark ink-and-paper, thrown up at the instant of a heavy hit. */
   impactFrame(at, t = .055) { if (!this.flashes) return; const p = at.clone().project(this.cam); this.final.uniforms.uC.value.set(p.x * .5 + .5, p.y * .5 + .5); this.impact = t; }
+  /** Who the lens is looking at, in metres. Asked for anew every frame; without it everything is sharp. */
+  focus(d, k = 1) { this.fd = d; this.fk = k; }
   /** Draw everything once while the loading screen is up, seen or not. Otherwise the first glimpse of each new thing stutters. */
   warm(...looks) {
-    const was = []; this.scene.traverse(o => { if (!o.isLight) was.push([o, o.visible, o.frustumCulled]); }); for (const [o] of was) { o.visible = true; o.frustumCulled = false; } for (const f of looks.length ? looks : [() => { }]) { f(); this.render(0, 0); } for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; }
+    const was = []; this.scene.traverse(o => { if (!o.isLight) was.push([o, o.visible, o.frustumCulled]); }); for (const [o] of was) { o.visible = true; o.frustumCulled = false; } for (const f of looks.length ? looks : [() => { }]) { f(); this.focus(9, .01); this.render(0, 0); } for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; }
   }
   render(dt, raw) {
     this.lens();
@@ -362,6 +365,7 @@ export class Gfx {
     const u = this.final.uniforms; u.uImpact.value = this.impact > 0 ? 1 : 0; u.uInk.value = this.ink; u.uHurt.value = this.hurt; u.uFade.value = this.fade < .004 ? 0 : this.fade; u.uRush.value = this.rush;
     this.sun.position.copy(U.uHero.value).addScaledVector(U.uSun.value, 55); this.sun.target.position.copy(U.uHero.value);
     const c = this.cam, s = this.shake * (this.sway ?? 1); if (s > .001) { c.position.x += (Math.random() - .5) * s; c.position.y += (Math.random() - .5) * s; c.rotateZ((Math.random() - .5) * s * .05); }
+    if (this.focal) { this.focal.enabled = this.fk > 0; this.rays.out.uniforms.focus.value.set(this.fd || 9, this.fk || 0); this.fk = 0; }
     this.composer.render(raw);
     if (this.auto && raw < .25) { // step down after ~1.5 s of slow frames, never flip back and forth
       if (raw > 1 / 42) this.slow += raw; else this.slow = Math.max(0, this.slow - raw * 2);
