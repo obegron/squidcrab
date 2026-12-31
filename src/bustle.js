@@ -11,7 +11,7 @@ import { clamp, damp, lerp, wrapAngle } from './path.js';
 const T = V(), ROAD = STREET - KERB, HP = Math.PI / 2, CYCLE = LIGHTS.go + LIGHTS.amber + LIGHTS.walk + 1.4;
 /** What the lights on a road show at time t: 'go', 'amber', 'clear' (nobody moves) or 'walk', and how long that lasts. */
 export const light = (road, t) => { if (road === 3) return { s: 'go', left: 9 }; /* that crossing is closed */ let k = (t + road * 5.3) % CYCLE; for (const [s, d] of [['go', LIGHTS.go], ['amber', LIGHTS.amber], ['clear', 1.4], ['walk', LIGHTS.walk]]) { if (k < d) return { s, left: d - k }; k -= d; } return { s: 'walk', left: 0 }; };
-const gloss = {}; export const body = c => gloss[c] ||= aqua(new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, metalness: .25, clearcoat: 1, clearcoatRoughness: .08, side: 2 }), { rim: .1 });
+const gloss = {}; export const body = c => gloss[c] ||= aqua(new THREE.MeshPhysicalMaterial({ color: c, roughness: .38, metalness: .25, clearcoat: 1, clearcoatRoughness: .08, side: 2 }), { rim: .1, clear: 1 });
 
 /** Knock a hero off its feet, away from something heavy. */
 export const knock = (g, p, d, nx, nz, up = 9) => { if (p.inv > 0 || p.ride || p.dash > 0 && p.sly) return false; const hit = p.hurt(d, V(p.pos.x - nx, p.pos.y, p.pos.z - nz)); if (p.inv <= 0) return false; p.vel.set(nx * 13, up, nz * 13); p.grounded = false; p.on = null; p.punch = Math.max(p.punch || 0, .25); g.gfx.shake = Math.max(g.gfx.shake, .5); g.sound.play('heavy', 1, p.pos); return hit || true; };
@@ -23,7 +23,7 @@ class Traffic {
     for (const l of this.lanes) { const n = l.cars.length; l.cars.forEach((c, i) => { c.q = FAR - (i + .5) * 2 * FAR / n; c.v = l.v; }); W.movers.push({ c: { x: 0, y1: 0, z: 0 }, step: (m, dt) => this.drive(l, dt) }); for (const c of l.cars) for (const b of c.solids) W.movers.push({ c: b, step: () => { b.x = l.dir * c.q + l.dir * b.off0; b.off = Math.abs(c.q) > FAR - 2; } }); }
   }
   car(l, kind, i, j) {
-    const { W } = this, S = carShape(kind), [L, w, H] = SIZES[kind], cols = PAINT[kind], g = new THREE.Group(), me = new THREE.Mesh(S.body, body(cols[(i * 2 + j) % cols.length])), tr = new THREE.Mesh(S.trim, this.trim ||= vc({ side: 2, roughness: .35, metalness: .2 })), gl = new THREE.Mesh(S.glow); g.add(me, tr, gl); me.castShadow = tr.castShadow = me.receiveShadow = true; g.position.set(0, ROAD, l.z); g.rotation.y = l.dir > 0 ? 0 : Math.PI; W.g.add(g);
+    const { W } = this, S = carShape(kind), [L, w, H] = SIZES[kind], cols = PAINT[kind], g = new THREE.Group(), me = new THREE.Mesh(S.body, body(cols[(i * 2 + j) % cols.length])), tr = new THREE.Mesh(S.trim, this.trim ||= vc({ side: 2, roughness: .35, metalness: .2 }, { clear: 1 })), gl = new THREE.Mesh(S.glow); g.add(me, tr, gl); me.castShadow = tr.castShadow = me.receiveShadow = true; g.position.set(0, ROAD, l.z); g.rotation.y = l.dir > 0 ? 0 : Math.PI; W.g.add(g);
     const tall = ['van', 'bus', 'tram', 'lorry'].includes(kind), a = L / 2, belt = kind === 'mini' ? 6 : 6.2, mk = (x0, x1, y0, y1, hz) => { const c = { x: 0, z: l.z, a: 0, hx: (x1 - x0) / 2, hz, y0: ROAD + y0, y1: ROAD + y1, mover: true, off0: (x0 + x1) / 2, off: true }; W.solid.push(c); return c; };
     const solids = tall ? [mk(-a + .3, a - .3, kind === 'tram' ? .3 : 1.75, H - (kind === 'tram' ? 1.4 : .4), w / 2 - .2)] : [mk(-a + .3, a - .3, 1.75, belt, w / 2 - .2), kind === 'mini' ? mk(-a + 2, 3, belt, H, w / 2 - 1.3) : mk(-a + (kind === 'taxi' ? 9 : 2), 4, belt, H, w / 2 - 1.4)];
     return { kind, L, w, H, g, glow: gl, solids, q: 0, v: 0 };
@@ -114,7 +114,7 @@ export class Drift {
 /** Somebody has switched on the street sweeper. It is a little slower than you, as long as you don't stop. */
 export class Sweep {
   constructor(W) {
-    this.W = W; const S = sweeper(), g = this.g = new THREE.Group(), o = new THREE.Group(); for (const [k, m] of [['body', body(0xe8882a)], ['trim', this.m = vc({ side: 2, roughness: .5 })], ['glow', lume(1.8)]]) { const e = new THREE.Mesh(S[k], m); e.castShadow = k !== 'glow'; o.add(e); } this.br = [-1, 1].map(q => { const b = new THREE.Mesh(S.brush, this.m); b.position.set(15, 0, q * 7.2); o.add(b); return { b, q }; }); o.rotation.y = HP; g.add(o); W.g.add(g); g.visible = false; this.c = { x: 0, z: 0, a: 0, hx: 7.6, hz: 11.6, y0: STREET - 1, y1: STREET + 9.4, mover: true, off: true }; W.solid.push(this.c); W.movers.push({ c: this.c, step: (m, dt) => this.drive(dt) }); this.reset();
+    this.W = W; const S = sweeper(), g = this.g = new THREE.Group(), o = new THREE.Group(); for (const [k, m] of [['body', body(0xe8882a)], ['trim', this.m = vc({ side: 2, roughness: .5 }, { clear: 1 })], ['glow', lume(1.8)]]) { const e = new THREE.Mesh(S[k], m); e.castShadow = k !== 'glow'; o.add(e); } this.br = [-1, 1].map(q => { const b = new THREE.Mesh(S.brush, this.m); b.position.set(15, 0, q * 7.2); o.add(b); return { b, q }; }); o.rotation.y = HP; g.add(o); W.g.add(g); g.visible = false; this.c = { x: 0, z: 0, a: 0, hx: 7.6, hz: 11.6, y0: STREET - 1, y1: STREET + 9.4, mover: true, off: true }; W.solid.push(this.c); W.movers.push({ c: this.c, step: (m, dt) => this.drive(dt) }); this.reset();
   }
   /** First a look over the shoulder at what is coming. After that the camera keeps ahead of the brushes, and climbs when there is no room left. */
   lens(cam, look, p, dt) {
